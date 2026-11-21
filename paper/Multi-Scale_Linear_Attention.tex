@@ -266,7 +266,7 @@ itself, and because there is only one of it the exchange stays linear in
 sequence length.
 (3) A purely data-driven predictor drifts once the target leaves its training
 range; the rate head anchors each step on the last observed capacity,
-$\hat{Q}_t = Q_{t-1} - r$, with $r$ partly driven by measured internal
+$\hat{c}_{t+1} = c_t - r$, with $r$ partly driven by measured internal
 resistance (dashed: an auxiliary input), so its output is monotone by
 construction.
 (4) The end-of-life crossing of a noisy trajectory is not a single cycle;
@@ -1171,7 +1171,7 @@ the main results. The rate head reaches $R^2 = 0.7745$ on the tail (ten
 seeds, spread below $10^{-5}$), more than doubling the main-model readout
 ($0.374$) and far
 beyond last-value continuation ($-5.28$). The mechanism is explicit:
-the head predicts $\hat{Q}_t = Q_{t-1} - r$, so it never drifts
+the head predicts $\hat{c}_{t+1} = c_t - r$, so it never drifts
 away from the last observed capacity, and the IR term, correlated
 with capacity at $-0.98$ on three of the four CALCE cells, senses the
 contemporaneous degradation signal, so the head reacts to the EOL

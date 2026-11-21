@@ -119,7 +119,7 @@
 \node[note] at (6.95,4.78) {drift};
 
 % answer: the state is updated by a rate, never re-predicted from scratch
-\foreach \x/\t in {10.20/{$Q_{\text{last}}$}, 12.55/{$-r$}, 14.90/{$\hat{Q}_t$}}{
+\foreach \x/\t in {10.20/{$c_t$}, 12.55/{$-r$}, 14.90/{$\hat{c}_{t+1}$}}{
   \draw[form, fink!70, fill=teal] (\x,4.36) rectangle ++(1.85,0.56);
   \node[font=\scriptsize, text=white] at (\x+0.925,4.64) {\t};
 }
