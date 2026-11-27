@@ -57,7 +57,8 @@ Every such decision requires three capabilities that current monitoring
 technology cannot deliver simultaneously: models accurate enough to
 support a maintenance decision, yet small enough to run on the microcontrollers
 inside battery management systems rather than in the cloud;
-remaining-life predictions that stay trustworthy even when field data are corrupted;
+remaining-life predictions that stay accurate through the end-of-life
+tail, where maintenance decisions concentrate;
 and uncertainty statements that let operators trade risk against cost explicitly.
 
 To address these limitations, we propose a capacity-only battery monitoring loop built
@@ -168,9 +169,8 @@ either over-smooth the recoveries or lose the global trend
 \cite{ref_omnitie}. Third, purely data-driven models are assessed on clean laboratory data, 
 yet their performance deteriorates precisely when field operation departs from laboratory conditions. 
 The end-of-life acceleration tail, where maintenance decisions concentrate, 
-is the region whose values fall outside the trained range; consequently, 
-learned predictors tend to flatten or drift there. Moreover, 
-corrupted or noisy sensor streams markedly degrade prediction accuracy.
+is the region whose values fall outside the trained range; consequently,
+learned predictors tend to flatten or drift there.
 
 Even an
 accurate SOH/RUL estimate is an intermediate product: translating
@@ -385,10 +385,9 @@ forecasts are evaluated as point trajectories, yet the operational
 consumer of a forecast is a maintenance schedule, which requires an
 explicit statement of risk; few works report calibrated intervals
 suitable for scheduling. Third, evaluations are confined to clean
-laboratory data: the end-of-life acceleration tail and the
-corrupted-sensor regimes, where field decisions concentrate, are
-rarely tested, so reported accuracy says little about how a
-predictor will behave in deployment. The model is designed around
+laboratory data: the end-of-life acceleration tail, where field
+decisions concentrate, is rarely tested, so reported accuracy says
+little about how a predictor will behave in deployment. The model is designed around
 these three operational gaps rather than around a single benchmark
 number.
 
