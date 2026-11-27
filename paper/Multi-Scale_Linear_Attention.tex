@@ -10,7 +10,7 @@
 \usepackage{subcaption}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{xcolor}
@@ -62,18 +62,14 @@ and uncertainty statements that let operators trade risk against cost explicitly
 
 To address these limitations, we propose a capacity-only battery monitoring loop built
 for deployment. Our work makes the following innovations: a multi-scale linear-attention encoder,
-deployed in C on a Cortex-M3 with a fixed-size recurrent state, whose host build matches the
-PyTorch forward and whose Cortex-M3 binary matches the host build to within floating-point
-rounding error;
-conformal-calibrated prediction intervals with verified coverage;
-and a physics-consistent degradation-rate head driven by measured internal resistance
-which acts as a constraint on the decay direction.
+deployed in C on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz) with a fixed-size recurrent state,
+whose C implementation matches the PyTorch forward within floating-point rounding and runs in
+$0.10\,\mathrm{s}$ per inference while using at most $56$\,KB of working memory;
+and conformal-calibrated prediction intervals with verified coverage.
 Across six public battery datasets spanning multiple chemistries,
 the model's mean per-SP MAE ranks first on PANASONIC, TJU, GOTION and MIT
 and second on NASA and CALCE among protocol-matched baselines. Interval coverage
-is lifted to $93.5\%\pm0.9\%$ at nominal $95\%$, and the physics rate head more than
-doubles unseen-tail extrapolation fidelity while winning every corruption-robustness
-setting tested on MAE.  The source code and
+is lifted to $93.5\%\pm0.9\%$ at nominal $95\%$.  The source code and
 datasets are available at \url{https://github.com/wangyuanxty/MultiScaleLinearAttentionNetwork}.
 
 \end{abstract}
@@ -197,9 +193,17 @@ deployment.} We adopt Gated DeltaNet-2, a recurrent linear
 attention layer with a fixed-size matrix state ($8$\,KB per layer,
 independent of the window), and ship a full C
 implementation that matches the PyTorch forward within
-floating-point rounding, and whose Cortex-M3 binary matches the host
-build to about half a float32 ULP. The weights fit $504$\,KB at INT8
-and $268$\,KB at INT4. Because the state
+floating-point rounding. The weights fit $504$\,KB at INT8.
+On an STM32F407ZGT6 (Cortex-M4F, 168\,MHz, 1\,MB flash, 192\,KB SRAM)
+the INT8 image occupies $528$\,KB of flash and one inference takes
+$17.2$M core cycles ($0.10$\,s), while using at most $56.1$\,KB of working
+memory; the build agrees with the host C build to within a few ULPs
+($\mathtt{0xBF42A78B}$ against $\mathtt{0xBF42A797}$), the difference
+coming from the two math libraries. The deployed kernel processes one token at a time,
+reuses a fixed memory pool, stores the recurrent state in 16-bit
+integers, and keeps the INT8 weights in flash; the SRAM requirement is
+fixed and known at compile time.
+Because the state
 does not grow with the window, the deployed model can represent a
 longer history at full resolution where a quadratic attention buffer
 would force either more SRAM or a coarser representation.
@@ -232,29 +236,13 @@ at a nominal $95\%$ level. The interval---not the point estimate---is
 what downstream replacement policies consume: the calibrated band bounds the missed-EOL rate
 that risk-averse schedulers actually care about.
 
-\item \textbf{A physics-consistent degradation-rate head.} The third
-limitation above is the motivation:
-learned predictors flatten or drift exactly where the target values
-leave the trained range, and physics supplies an inductive bias that remains valid
-outside the observed distribution: capacity decay is monotonic, and
-internal resistance can only accelerate it. The challenge is
-injecting that bias without breaking the standard evaluation
-protocol. A systematic injection-route study shows why conventional
-physics injection fails under that protocol (the z-score target
-space is structurally incompatible with monotone predictors), and
-yields the mechanism that \emph{does} work: a rate head driven
-by measured internal resistance, constrained so that resistance can
-only accelerate decay, trained in absolute capacity space. The contribution is the
-physics itself, and its value is demonstrated where physics should
-matter: unseen-tail extrapolation fidelity doubles and the head wins
-every corruption-robustness setting tested.
 \end{enumerate}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
-\caption{The four limitations this work answers, and the answer to each.
-Left column, the limitation; right column, what we do about it.
+\caption{The three design problems this work answers, and the answer to each.
+Left column, the problem; right column, what we do about it.
 (1) A quadratic attention mask costs $4HL^{2}$ bytes per layer, 64\,KB at
 $W=64$ and 1\,MB at $W=256$; the recurrent state costs $HD_kD_v$ bytes per
 layer and is therefore the same size at both windows.
@@ -264,12 +252,7 @@ and, at every layer, the coarse branch's state becomes a single query that
 reads the other two and is added back as a residual --- the query is the state
 itself, and because there is only one of it the exchange stays linear in
 sequence length.
-(3) A purely data-driven predictor drifts once the target leaves its training
-range; the rate head anchors each step on the last observed capacity,
-$\hat{c}_{t+1} = c_t - r$, with $r$ partly driven by measured internal
-resistance (dashed: an auxiliary input), so its output is monotone by
-construction.
-(4) The end-of-life crossing of a noisy trajectory is not a single cycle;
+(3) The end-of-life crossing of a noisy trajectory is not a single cycle;
 the readout emits a conformal interval in one forward pass and its lower edge
 defines the crossing.}
 \label{fig:overview}
@@ -344,11 +327,10 @@ line are given in \cite{ref_lipu_review,ref_he_review}.
 Mamba \cite{ref_mamba} is a selective state space model with
 linear-time inference, extensively surveyed in \cite{ref_mamba_survey}
 and evaluated for general time-series forecasting in
-\cite{ref_samamba_tsf}. For batteries, MambaLithium \cite{ref_mambalithium}
-applies a pure Mamba network to SOH/RUL/SOC estimation, and RUL-Mamba
-\cite{ref_rulmamba} combines a Mamba encoder with a feature attention
-network and a gated residual decoder, reporting state-of-the-art
-results on NASA, Oxford, and TJU datasets. While these works emphasize
+\cite{ref_samamba_tsf}. For batteries, RUL-Mamba \cite{ref_rulmamba}
+combines a Mamba encoder with a feature attention network and a gated
+residual decoder, reporting state-of-the-art results on NASA, Oxford,
+and TJU datasets. While these works emphasize
 efficient training and fast inference, their efficiency claims are
 based on GPU measurements; none of them validates execution on
 embedded hardware, which is the target of the present work.
@@ -375,15 +357,7 @@ into the learning objective. Wang et al.\ \cite{ref_wang_pinn}
 proposed a physics-informed network for stable degradation modeling,
 and PiDDM \cite{ref_piddm} incorporates Arrhenius degradation kinetics
 into the training objective, reporting improved extrapolation at the
-end of life. Our systematic injection-route study (Section
-\ref{sec:exp-phys}) revisits this question for a sequence model that
-already ingests the capacity trajectory: objective regularization,
-input feature concatenation, and structural heads all fail: the
-per-window z-score target space is structurally incompatible with
-monotone predictors, and the features are redundant with capacity
-history. The remaining route is a degradation-rate head driven by
-measured internal resistance, trained in absolute capacity space
-(Section~\ref{sec:rate-head}).
+end of life.
 
 \subsection{Linear attention and recurrent mixing}
 
@@ -428,18 +402,14 @@ We formulate battery prognostics as a sliding-window capacity
 forecasting problem. Let $c_t$ denote the measured capacity at cycle
 $t$. Given a fixed-length input window
 $\mathbf{X}_{t} = [c_{t-W+1}, \ldots, c_t]$ of historical capacity,
-the model predicts future capacity values. The main model
+the model predicts future capacity values. The model
 deliberately consumes capacity only, for a deployment-driven
 reason: at inference the future values of voltage, current,
 temperature and internal resistance are unavailable, so a model that
 consumes them cannot predict to the end of life without information
 leakage. Capacity is the only health indicator that is both
 measurable online and sufficient on its own for long-horizon
-prediction. The physics-consistent extension of
-Section~\ref{sec:rate-head} additionally consumes the per-cycle
-measured internal resistance, a quantity the BMS records in
-situ and that is available at inference without future information, so the
-extension remains deployable under the same constraint.
+prediction.
 
 \subsection{Linear-attention backbone}
 \label{sec:gdn2}
@@ -581,59 +551,12 @@ grown to the same parameter count on PANASONIC, the exchange lowers
 per-SP MAE by $5.7\,\%$ on average ($p=0.014$), winning $22$ of the $30$
 (starting point, seed) pairs.
 
-An interpretability analysis (Section \ref{sec:exp-phys}) reveals that
+An interpretability analysis (Section~\ref{sec:stages}) reveals that
 the coarse branch (patch 8) spontaneously encodes the degradation
 stage: its pooled representation is $93.2\%$ linearly separable into
 early/mid/late life stages on the PANASONIC dataset ($2.9\times$
 chance), providing stage-aware state awareness at no additional
 supervision cost.
-
-\subsection{Physics-consistent extension: the rate head}
-\label{sec:rate-head}
-
-The main architecture of Section~\ref{sec:multiscale} is trained
-purely data-driven under the baseline-consistent per-window protocol.
-Here we present a physics-consistent extension whose design is the
-outcome of a systematic injection-route study (Section
-\ref{sec:exp-phys}): a degradation-rate head driven by a measured
-physical feature. Lithium-ion capacity fade is governed by
-thermally activated processes (solid-electrolyte-interface growth,
-loss of lithium inventory and active-material loss), and internal
-resistance (IR) is a direct, independently measured observable of
-these aging processes that rises as the cell degrades. We therefore
-decompose the per-cycle decay rate into a learned component and a
-physics-feature component:
-\begin{equation}
-\label{eq:rate_head}
-r \;=\; \operatorname{softplus}(\mathbf{w}^{\top}\mathbf{h})
-\;+\; \operatorname{softplus}(\gamma)\cdot \mathrm{IR}_{\text{last}},
-\qquad
-\hat{c}_{t+1} \;=\; c_t - r,
-\end{equation}
-where $\mathbf{h}$ is the last-token recurrent state, $c_t$ the current
-capacity, $\mathrm{IR}_{\text{last}}$ the measured internal
-resistance at the current cycle, and $\gamma$ a learned scalar. The
-softplus makes the coefficient $\operatorname{softplus}(\gamma)$
-non-negative, so internal-resistance growth can only \emph{accelerate}
-decay, never decelerate it. This is the physical direction of SEI-driven
-aging. The formulation is structurally monotonic
-($\hat{c}_{t+1} \le c_t$) and therefore cannot emit nonphysical
-regeneration artifacts by construction.
-
-The rate head is trained in \emph{absolute} capacity space
-($\mathcal{L} = \operatorname{MAE}(\hat{c}, c)$) rather than the
-per-window z-score protocol: z-score targets include positive values
-(plateau segments where the next observation lies above the window
-mean) that a monotone predictor can never produce, so the constraint
-is unsatisfiable in that space; the absolute-space objective removes
-the sign conflict. A control experiment confirms the mechanism, not
-the objective, is responsible for the gain: over ten seeds a free head
-trained in absolute space reaches MAE $0.0089\pm0.0058$ (worse than
-the z-score free head at $0.0065\pm0.0003$), while the rate head
-reaches $0.00424\pm0.00002$. The extension
-further improves the unseen-tail extrapolation ($R^2$ $0.775$ vs
-$0.374$) and robustness to corrupted inputs (Section
-\ref{sec:exp-phys}).
 
 \subsection{Readout and training protocol}
 \label{sec:readout}
@@ -713,25 +636,24 @@ different chemistries, capacities, and degradation behaviors
 capacity times convention: 70\% for small cells and 80\% for
 large-format cells; for the MIT/Stanford set we follow the 80\% convention of its
 original publications \cite{ref_severson}. For MIT we use a 10-cell subset (8 training, 2 test) for this study.
-All models use pure capacity input; internal resistance is used only
-as an auxiliary input of the physics-extension rate head
-(Section~\ref{sec:rate-head}).
+All models use pure capacity input.
 
 \begin{table}[htbp]
 \centering
 \caption{Dataset overview.}
 \label{tab:datasets}
-\tiny
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lccccc}
 \toprule
 Dataset & Chemistry & Rated & Cells & EOL (Ah) & Role \\
 \midrule
-CALCE & LCO & 1.1 Ah & 4 & 0.77 & primary, physics (IR) \\
-NASA & LCO & 2.0 Ah & 4 & 1.40 & short-history \\
-MIT & LFP & 1.07 Ah & 10$^{\ast}$ & 0.86 & cross-battery \\
-PANASONIC & NCA & 3.03 Ah & 3 & 2.12 & regeneration \\
+CALCE & LCO & 1.1 Ah & 4 & 0.77 & primary (IR) \\
+NASA & LCO & 2.0 Ah & 4 & 1.40 & short hist. \\
+MIT & LFP & 1.07 Ah & 10$^{\ast}$ & 0.86 & cross-cell \\
+PANASONIC & NCA & 3.03 Ah & 3 & 2.12 & regen. \\
 TJU & NCM+NCA & 2.5 Ah & 3 & 1.75 & long-cycle \\
-GOTION & LFP (large-format) & 27 Ah & 3 & 21.60 & large-format fleet \\
+GOTION & LFP & 27 Ah & 3 & 21.60 & large-format \\
 \bottomrule
 \multicolumn{6}{@{}p{\dimexpr\columnwidth-6pt\relax}@{}}{\footnotesize
 $^{\ast}$MIT results use a 10-cell subset (8 training, 2 test); every other
@@ -760,7 +682,7 @@ window convention of the baseline literature). These settings were
 fixed during the ablation stage and held constant across datasets,
 seeds, and model variants: no per-dataset or per-variant tuning is
 applied to the reported results, so every variant compared in
-Sections~\ref{sec:ablation}--\ref{sec:exp-phys} shares the same optimizer
+Section~\ref{sec:ablation} shares the same optimizer
 budget. A sensitivity note on these choices is in
 Section~\ref{sec:limitations}.
 The main results (Table~\ref{tab:tableA}) additionally follow the
@@ -769,10 +691,8 @@ and random seed, a separate model with randomly initialized weights is trained f
 with no pre-trained weights or cross-set parameter reuse allowed. We use ten seeds per
 SP (1--10), so each table cell aggregates ten independently trained
 models. The ablation studies (Section~\ref{sec:ablation}) use the
-same optimizer budget with ten seeds. The physics extension is
-reported over the same ten seeds for its head, extrapolation, and
-robustness studies, and the uncertainty study uses the ten-seed
-full-data training described above (coverage
+same optimizer budget with ten seeds, and the uncertainty study uses
+the ten-seed full-data training described above (coverage
 $93.5\%\pm0.9\%$).
 
 Every method in Table~\ref{tab:lit_all} is either rerun from an official
@@ -821,30 +741,30 @@ PatchFormer/RUL-Mamba; gray: other baselines.}
 over ten seeds (1--10) per SP under the PatchFormer-consistent
 per-SP protocol (a fresh model per (SP, seed)).}
 \label{tab:tableA}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{1pt}
 \begin{tabular}{lr rrrrr}
 \toprule
 Dataset & SP & TRUL & MAE & RMSE & R\textsuperscript{2} & AE \\
 \midrule
-CALCE & 300 & 339 & 0.0065$\pm$0.0007 & 0.0145$\pm$0.0013 & 0.9951$\pm$0.0008 & 3.2 \\
-  & 400 & 239 & 0.0077$\pm$0.0010 & 0.0169$\pm$0.0019 & 0.9933$\pm$0.0015 & 2.5 \\
-  & 500 & 139 & 0.0091$\pm$0.0016 & 0.0194$\pm$0.0028 & 0.9898$\pm$0.0030 & 2.4 \\
-NASA & 50 & 73 & 0.0086$\pm$0.0016 & 0.0128$\pm$0.0011 & 0.9908$\pm$0.0018 & 0.9 \\
-  & 70 & 53 & 0.0078$\pm$0.0008 & 0.0130$\pm$0.0004 & 0.9822$\pm$0.0011 & 0.4 \\
-  & 90 & 33 & 0.0071$\pm$0.0008 & 0.0101$\pm$0.0010 & 0.9804$\pm$0.0036 & 0.5 \\
-PANASONIC & 300 & 287 & 0.0038$\pm$0.0003 & 0.0098$\pm$0.0001 & 0.9976$\pm$0.0001 & 0.8 \\
-  & 400 & 187 & 0.0037$\pm$0.0002 & 0.0103$\pm$0.0001 & 0.9965$\pm$0.0001 & 0.8 \\
-  & 500 & 87 & 0.0041$\pm$0.0003 & 0.0113$\pm$0.0003 & 0.9936$\pm$0.0003 & 0.9 \\
-TJU & 200 & 577 & 0.0010$\pm$0.0002 & 0.0015$\pm$0.0001 & 0.9999$\pm$0.0000 & 0.2 \\
-  & 300 & 477 & 0.0011$\pm$0.0002 & 0.0016$\pm$0.0002 & 0.9998$\pm$0.0000 & 0.9 \\
-  & 400 & 377 & 0.0014$\pm$0.0003 & 0.0020$\pm$0.0004 & 0.9996$\pm$0.0001 & 1.6 \\
-MIT & 200 & 406 & 0.0005$\pm$0.0002 & 0.0008$\pm$0.0003 & 0.9998$\pm$0.0002 & 0.9 \\
-  & 300 & 306 & 0.0007$\pm$0.0002 & 0.0009$\pm$0.0004 & 0.9997$\pm$0.0004 & 0.9 \\
-  & 400 & 206 & 0.0008$\pm$0.0004 & 0.0010$\pm$0.0004 & 0.9995$\pm$0.0004 & 1.1 \\
-GOTION & 450 & 921 & 0.0473$\pm$0.0006 & 0.0645$\pm$0.0013 & 0.9970$\pm$0.0001 & 18.2 \\
-  & 600 & 771 & 0.0518$\pm$0.0019 & 0.0697$\pm$0.0026 & 0.9958$\pm$0.0003 & 10.7 \\
-  & 750 & 621 & 0.0550$\pm$0.0006 & 0.0735$\pm$0.0019 & 0.9938$\pm$0.0003 & 15.1 \\
+CALCE & 300 & 339 & 0.0065$_{\pm0.0007}$ & 0.0145$_{\pm0.0013}$ & 0.9951$_{\pm0.0008}$ & 3.2 \\
+  & 400 & 239 & 0.0077$_{\pm0.0010}$ & 0.0169$_{\pm0.0019}$ & 0.9933$_{\pm0.0015}$ & 2.5 \\
+  & 500 & 139 & 0.0091$_{\pm0.0016}$ & 0.0194$_{\pm0.0028}$ & 0.9898$_{\pm0.0030}$ & 2.4 \\
+NASA & 50 & 73 & 0.0086$_{\pm0.0016}$ & 0.0128$_{\pm0.0011}$ & 0.9908$_{\pm0.0018}$ & 0.9 \\
+  & 70 & 53 & 0.0078$_{\pm0.0008}$ & 0.0130$_{\pm0.0004}$ & 0.9822$_{\pm0.0011}$ & 0.4 \\
+  & 90 & 33 & 0.0071$_{\pm0.0008}$ & 0.0101$_{\pm0.0010}$ & 0.9804$_{\pm0.0036}$ & 0.5 \\
+PANASONIC & 300 & 287 & 0.0038$_{\pm0.0003}$ & 0.0098$_{\pm0.0001}$ & 0.9976$_{\pm0.0001}$ & 0.8 \\
+  & 400 & 187 & 0.0037$_{\pm0.0002}$ & 0.0103$_{\pm0.0001}$ & 0.9965$_{\pm0.0001}$ & 0.8 \\
+  & 500 & 87 & 0.0041$_{\pm0.0003}$ & 0.0113$_{\pm0.0003}$ & 0.9936$_{\pm0.0003}$ & 0.9 \\
+TJU & 200 & 577 & 0.0010$_{\pm0.0002}$ & 0.0015$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.2 \\
+  & 300 & 477 & 0.0011$_{\pm0.0002}$ & 0.0016$_{\pm0.0002}$ & 0.9998$_{\pm0.0000}$ & 0.9 \\
+  & 400 & 377 & 0.0014$_{\pm0.0003}$ & 0.0020$_{\pm0.0004}$ & 0.9996$_{\pm0.0001}$ & 1.6 \\
+MIT & 200 & 406 & 0.0005$_{\pm0.0002}$ & 0.0008$_{\pm0.0003}$ & 0.9998$_{\pm0.0002}$ & 0.9 \\
+  & 300 & 306 & 0.0007$_{\pm0.0002}$ & 0.0009$_{\pm0.0004}$ & 0.9997$_{\pm0.0004}$ & 0.9 \\
+  & 400 & 206 & 0.0008$_{\pm0.0004}$ & 0.0010$_{\pm0.0004}$ & 0.9995$_{\pm0.0004}$ & 1.1 \\
+GOTION & 450 & 921 & 0.0473$_{\pm0.0006}$ & 0.0645$_{\pm0.0013}$ & 0.9970$_{\pm0.0001}$ & 18.2 \\
+  & 600 & 771 & 0.0518$_{\pm0.0019}$ & 0.0697$_{\pm0.0026}$ & 0.9958$_{\pm0.0003}$ & 10.7 \\
+  & 750 & 621 & 0.0550$_{\pm0.0006}$ & 0.0735$_{\pm0.0019}$ & 0.9938$_{\pm0.0003}$ & 15.1 \\
 \midrule
 \multicolumn{7}{l}{\emph{Average across all SPs and seeds: AE = 3.4 cycles, R\textsuperscript{2} = 0.9947.}} \\
 \bottomrule
@@ -1084,8 +1004,7 @@ AE $=$ 3.2 (R\textsuperscript{2} $0.9962$ vs.\ $0.9951$).
 \subsection{Ablation studies}
 \label{sec:ablation}
 
-This section ablates the architecture only; the physics extension is
-validated separately in Section~\ref{sec:exp-phys}. The comparison is run
+This section ablates the architecture only. The comparison is run
 on PANASONIC, the regeneration-rich benchmark whose staircase profiles
 stress the multi-scale design's intended regime, and it uses the same
 per-SP protocol and ten seeds as the main results, so the two tables
@@ -1136,161 +1055,8 @@ Starting point & multi, no exchange & multi + stage-query & $p$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Physics extension and interpretability}
-\label{sec:exp-phys}
-
-We compared every physics injection route in the literature against
-the main backbone: (i) an objective regularizer with an
-Arrhenius-plus-IR rate prior; (ii) physics features concatenated to
-the input ($[C,\mathrm{IR}]$ on CALCE; temperature and EIS
-resistance $[C,T,\mathrm{Re},\mathrm{Rct}]$ on NASA); (iii) a
-structural monotone head trained under the per-window z-score
-protocol. All three fail: the regularizer's constant-rate prior
-conflicts with the EOL acceleration tail ($R^2$ $0.61\to0.34$ on
-extrapolation), the features are redundant with capacity history (no
-gain in any setting), and the structural head cannot represent the
-positive z-score targets of plateau segments (training loss stalls).
-The surviving mechanism, the rate head of
-Section~\ref{sec:rate-head}, moves the constraint to absolute
-capacity space and to an independently measured feature; a control
-free head trained in the same absolute space (MAE
-$0.0089\pm0.0058$ over ten seeds, ranging $0.0052$--$0.0242$)
-isolates the mechanism from the objective, and the rate head
-itself improves CALCE MAE by 53\% ($0.00424\pm0.00002$ vs
-$0.0089\pm0.0058$). Its value shows in the
-two regimes where physics is expected to matter;
-Figures~\ref{fig:extrap} and \ref{fig:robust} together with
-Tables~\ref{tab:extrap} and \ref{tab:robust} quantify both, and we
-close with the interpretability of the learned physics term.
-
-\subsubsection{Unseen-tail extrapolation}
-
-We train on the first $90\%$ of each cell's life and evaluate the
-unseen final $10\%$ under the same sliding-window protocol used for
-the main results. The rate head reaches $R^2 = 0.7745$ on the tail (ten
-seeds, spread below $10^{-5}$), more than doubling the main-model readout
-($0.374$) and far
-beyond last-value continuation ($-5.28$). The mechanism is explicit:
-the head predicts $\hat{c}_{t+1} = c_t - r$, so it never drifts
-away from the last observed capacity, and the IR term, correlated
-with capacity at $-0.98$ on three of the four CALCE cells, senses the
-contemporaneous degradation signal, so the head reacts to the EOL
-knee through the independently measured IR channel even though it
-has never seen the tail. The free head, in contrast, extrapolates
-local window statistics, which carry no information about the
-unseen acceleration. Figure~\ref{fig:extrap} shows the same
-mechanism visually: the free head anchors and drifts, while the
-rate head keeps following the fade through the unseen tail.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_extrap}
-\caption{Unseen-tail extrapolation on the CALCE test cell (train
-90\%, evaluate the final 10\% right of the dashed line). Black: true
-capacity; gray dotted: last-value continuation; red: main-model
-readout; green: rate head + IR. The rate head continues the
-degradation envelope instead of flattening or drifting.}
-\label{fig:extrap}
-\end{figure}
-
-\begin{table}[htbp]
-\centering
-\caption{Unseen-tail extrapolation (train 90\%, evaluate final 10\%),
-CALCE. Sliding-window protocol identical to the main results. The rate
-head is a ten-seed mean; the seeds agree to within $1\times10^{-5}$ on
-both columns.}
-\label{tab:extrap}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcc}
-\toprule
-Predictor & Tail R\textsuperscript{2} & Tail MAE (Ah) \\
-\midrule
-last-value continuation & $-5.28$ & 0.142 \\
-main-model readout (free head) & 0.374 & 0.035 \\
-\textbf{rate head + IR} & \textbf{0.7745} & \textbf{0.0110} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsubsection{Corrupted-input robustness}
-
-The capacity channel of the test sequence is corrupted (30\% packet
-loss with hold-last-value, $\pm1\%$ Gaussian noise, 5\% impulse
-glitches) while IR stays clean. This models a
-capacity-channel-only failure (for example a current-sensor drift
-or a capacity-estimator failure), in which the independently
-measured impedance data remain valid; a total telemetry outage
-affecting both channels is outside the scenario. The rate head wins
-all four settings on every MAE contrast (clean $-35\%$, drop30
-$-22\%$, gauss $-13\%$, impulse $-32\%$); under 30\% loss the
-biased hold-last-value filling hurts the free head worst (MAE
-$0.0094\pm0.0012$ vs.\ $0.0073\pm0.0010$). Under dropout the two heads
-separate on MAE and nearly coincide on AE ($3.1$ against $3.4$), with
-the rate head's AE staying within $9$ across the ten seeds.
-Figure~\ref{fig:robust} shows the
-mechanism: the forward-filled input plateaus upward, dragging the
-free head's near-EOL crossing late, while the rate head leans on the
-clean IR channel and keeps the crossing close to truth. A caveat:
-the IR signal strength varies across cells (correlation with
-capacity $-0.98$ on CS2\_35/36/37 but only $-0.12$ on CS2\_38,
-whose logged impedance is noisy), so the rate head's physics term
-contributes where the IR measurement is informative; the learned
-component must carry the fade otherwise.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{fig_robust}
-\caption{Drop30 corruption on the CALCE test cell, seed~4 of the ten.
-Left: full trajectory (gray: corrupted forward-filled input; black:
-true; red: free head, AE 6; green: rate head + IR, AE 1). Right: zoom on
-the EOL-crossing region. The ten-seed means are in
-Table~\ref{tab:robust}.}
-\label{fig:robust}
-\end{figure*}
-
-\begin{table}[htbp]
-\centering
-\caption{Corrupted-input robustness (capacity channel corrupted, IR
-clean), CALCE, ten seeds (MAE in Ah, mean $\pm$ std; AE as mean over
-seeds). AE is a coarse statistic at this seed count: across the ten
-seeds it spans, for the free and rate head respectively, 1--7 and 1--1
-under clean, 0--9 and 1--9 under drop30, 0--7 and 0--6 under gauss, and
-0--7 and 0--68 under impulse, so a one- or two-cycle gap between the
-two heads is not resolved here.
-$^{\ddagger}$worst-case AE 68 in a single rate-head seed, under impulse:
-a spike falls on the last sample of the input window, and the rate head,
-whose prediction is anchored to that sample, follows it below the
-threshold for exactly one step before recovering.}
-\label{tab:robust}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcc cc}
-\toprule
-Mode & \multicolumn{2}{c}{MAE (Ah)} & \multicolumn{2}{c}{AE} \\
- & free head & rate head & free head & rate head \\
-\midrule
-clean & $0.0065\pm0.0003$ & \textbf{$0.00424\pm0.00002$} & 1.7 & \textbf{1.0} \\
-drop30 & $0.0094\pm0.0012$ & \textbf{$0.0073\pm0.0010$} & \textbf{3.1} & 3.4 \\
-gauss ($\pm1\%$) & $0.0110\pm0.0005$ & \textbf{$0.0096\pm0.0003$} & \textbf{2.4} & 2.5 \\
-impulse (5\%) & $0.0087\pm0.0003$ & \textbf{$0.0060\pm0.0001$} & \textbf{3.2} & $8.4^{\ddagger}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsubsection{Interpretability of the rate head}
-
-The rate head's physics-feature coefficient
-$\operatorname{softplus}(\gamma)$ is non-negative by construction,
-so the measured internal
-resistance can only accelerate the predicted decay (the SEI-growth
-direction), and the structural monotonicity removes nonphysical
-regeneration artifacts: of the consecutive steps in the predicted
-trajectory, $16.4\%$ rise by more than $2$\,mAh on CALCE, against
-$25.0\%$ for the free head. The learned rate component
-$\operatorname{softplus}(\mathbf{w}^\top\mathbf{h})$ absorbs the
-dataset-specific fade dynamics, leaving the IR term as an
-interpretable, independently measured correction.
+\subsection{Degradation-stage representation}
+\label{sec:stages}
 
 Figure~\ref{fig:stages} shows the coarse-branch pooled
 representation of PANASONIC windows projected into two dimensions;
@@ -1371,8 +1137,7 @@ All main results are aggregated over ten training seeds per
 starting point (seeds 1--10, per-SP protocol,
 Table~\ref{tab:tableA}); the architecture ablation is PANASONIC-only,
 under the same protocol and with parameter-matched arms, so it
-isolates the cross-scale mechanism; the physics extension is also
-ten-seed, and the
+isolates the cross-scale mechanism; the
 uncertainty study uses a
 single calibration cell (CS2\_36), with its coverage verified over
 ten training seeds ($93.5\%\pm0.9\%$). \emph{Epoch
@@ -1418,129 +1183,80 @@ history.
 
 \subsection{Numerical fidelity across architectures}
 
-We implement the full multi-scale model rather than only the single-branch encoder. 
-Since both variants share the same recurrent kernel implementation, 
-the verification established for the encoder extends to the model reported in Section~\ref{sec:exp},
-obviating the need for a separate validation argument. 
-We compile the same C source for the host and Cortex-M3 and compare the two outputs bit for bit on identical inputs.
-
+We implement the full multi-scale model. We compile the same C source for
+the host and the STM32F407ZGT6 and compare the two outputs on identical
+inputs.
 
 \begin{itemize}
 \item host C against the PyTorch forward: relative error
-  $1.07\times10^{-6}$ for the multi-scale model
-  ($2.5\times10^{-6}$ for the single-branch encoder);
-\item the Cortex-M3 binary (QEMU mps2-an385, Arm GNU Toolchain
-  13.2.rel1) against the host binary: $5.96\times10^{-8}$, about half a
-  float32 ULP, for the multi-scale model ($1.19\times10^{-7}$ for the
-  encoder).
+  $1.07\times10^{-6}$;
+\item the STM32F407ZGT6 build in software floating point against the host
+  C build on the same input: $12$ ULPs in the 32-bit output
+  ($\mathtt{0xBF42A78B}$ against $\mathtt{0xBF42A797}$), a relative
+  difference of about $10^{-6}$. The two use the same C source, weights,
+  and 16-bit recurrent state; they differ only in the math library
+  (newlib against the host libc), which rounds the exponential and
+  square-root routines differently. The hardware-floating-point build
+  differs by $915$ ULPs ($\mathtt{0xBF42A3F8}$); the deployed build uses
+  software floating point for closer agreement with the host.
 \end{itemize}
 
 \subsection{Quantization}
 
-Table~\ref{tab:deploy} reports the memory footprints. Over ten seeds at
-CALCE SP300, INT8 yields a $73.4\%$ reduction to 504 KB at a $0.1\%$ MAE cost
-($0.00560$ both, R\textsuperscript{2} $0.9962\pm0.0006$ both); INT4 halves
-this again to 268 KB at $8.0\%$ ($0.00605$, R\textsuperscript{2}
-$0.9959\pm0.0007$). The end-of-life error is $2.8\pm1.9$ cycles at both fp32
-and INT8 and $2.2\pm1.5$ at INT4.
-These are footprint tiers, not accuracy tiers: the multi-scale model needs a
-2\,MB part, while the encoder alone fits 128\,KB at INT8. Both are trained and
-evaluated under the same protocol, and the figures above concern quantization only.
+The fp32 weights occupy 1.85\,MB. Over ten seeds at CALCE SP300, INT8
+reduces this by $73.4\%$ to 504\,KB at a $0.1\%$ MAE cost ($0.00560$ both,
+R\textsuperscript{2} $0.9962\pm0.0006$ both). The end-of-life error is
+$2.8\pm1.9$ cycles at both fp32 and INT8. The model is trained and
+evaluated under the same protocol, and the figures above concern
+quantization only.
 
-\begin{table}[htbp]
-\centering
-\caption{Deployed flash and SRAM footprints. Accuracy is reported in
-Section~\ref{sec:exp}; the quantization figures in the text are the only
-precision-related ones this section makes.}
-\label{tab:deploy}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrr}
-\toprule
- & & fp32 & INT8 & INT4 \\
-\midrule
-\multirow{2}{*}{Multi-scale}
- & weights & 1.85\,MB & 504\,KB & 268\,KB \\
- & state (SRAM) & \multicolumn{3}{c}{48\,KB, independent of window} \\
-\midrule
-\multirow{2}{*}{Single-branch}
- & weights & 444\,KB & 122\,KB & 67\,KB \\
- & state (SRAM) & \multicolumn{3}{c}{16\,KB} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_dep_flash}
-\caption{Weight footprint at each pair of Table~\ref{tab:deploy}, against the
-flash sizes common on Cortex-M parts. The single-branch encoder fits a
-$128$\,KB part at INT8 ($122$\,KB) and at INT4 ($67$\,KB); the multi-scale
-model needs $512$\,KB at INT4 or INT8 and $2$\,MB at fp32.}
-\label{fig:dep_flash}
-\end{figure}
 
 \subsection{Memory and stack budget}
 
-The deployed model has a static stack budget of 3.1 KB, as determined by the compiler's stack-usage report 
-over the entire call chain. The implementation is non-recursive, uses no runtime-sized buffers, 
-and allocates all transient activation buffers from a compile-time fixed pool. Together with the fixed state in Table~\ref{tab:deploy},
-this ensures that the SRAM requirement is known at compile time, a property that safety-related firmware reviews
-specifically require. Consequently, the memory argument can be made without relying on any timing measurement.
+The deployed build processes one token at a time through all layers, so
+the per-token projections are never materialised for a whole window. A
+non-streaming implementation that keeps every layer's token activations
+for the window and allocates scratch per layer needs about 690\,KB and
+does not fit the 128\,KB of main SRAM. Processing one token
+at a time keeps only the recurrent state and one token's working set
+live; the state is stored as 16-bit integers (24\,KB rather than 48\,KB at
+fp32), the per-token buffers are reused from a fixed pool, the INT8
+weights stay in flash, and the pool is placed in the 64\,KB core-coupled
+memory (CCM). On the STM32F407ZGT6 the measured peak memory use is
+$57{,}488$\,B ($56.1$\,KB), of which $24$\,KB is the recurrent state and
+the rest is working memory for the activations. Static buffers add
+$12$\,KB and the compiler reports about $20$\,KB of stack for the deepest
+call chain, so the whole model needs about $90$\,KB of SRAM, known at
+compile time. The INT8 image occupies $540{,}672$\,B ($528$\,KB) of the
+1\,MB flash. The implementation is non-recursive and allocates nothing at
+run time beyond that fixed pool, a property that safety-related firmware
+reviews specifically require. Consequently, the memory argument can be
+made without relying on any timing measurement.
 
 \subsection{On latency and energy}
 \label{sec:latency}
 
-One inference of the full multi-scale model costs $4.88\times10^{7}$
-SysTick ticks on the emulated Cortex-M3, with three input windows
-spanning only $0.007\%$. The emulator runs in instruction-count mode
-(\texttt{-icount shift=0,sleep=off}), where one executed instruction
-advances virtual time by exactly one nanosecond. SysTick is therefore
-clocked at $25\,\mathrm{MHz}$, the MPS2 board's own SYSCLK, and
-\emph{one tick equals forty instructions}, the conversion this section
-uses throughout. SysTick is a 24-bit down-counter and a single
-inference spans more than $16.8\times10^{6}$ ticks, so the handler
-counts reloads and the value is read through a seqlock.
+On the STM32F407ZGT6 clocked at $168\,\mathrm{MHz}$, one inference of the
+full multi-scale INT8 model takes $17{,}246{,}340$ core cycles measured
+with the DWT cycle counter, i.e.\ $0.103\,\mathrm{s}$. The hard-float
+build takes $17{,}280{,}713$ cycles and differs from the reference by a
+few ULPs; the software floating-point build is the one used for the
+measurement. The measured count is insensitive to the input window
+because the kernel processes one token at a time and the state size is
+fixed.
 
-Rebuilt with a hardware floating-point unit on the same core, the same
-workload costs $3.39\times10^{6}$ ticks, a $14.4\times$ reduction. The
-emulator reports executed instructions directly: $1.95\times10^{9}$
-soft-float, $1.36\times10^{8}$ with the FPU. It does not report cycles
-per instruction, so instructions cannot be turned into cycles without a
-CPI assumption; a representative CPI of $1.3$ for compiled Thumb-2 on
-this core gives $2.54\times10^{9}$ cycles soft-float and
-$1.76\times10^{8}$ with the FPU. At the emulator's $25\,\mathrm{MHz}$
-that is $101\,\mathrm{s}$ and $7.1\,\mathrm{s}$; on a physical
-Cortex-M7 part at $200\,\mathrm{MHz}$ the FPU build corresponds to
-$0.9\,\mathrm{s}$.
-
-Each step is deliberately conservative. $25\,\mathrm{MHz}$ is the MPS2
-board's own clock, well below what an FPU part runs at, and the
-Cortex-M3 has no floating-point unit, so every fp32 multiply and add
-becomes a call into a software routine: the linked binary contains
-$225$ such call sites. Those routines dominate the count, which is why
-the same source built soft-float for a Cortex-M7 image costs
-$48.76\times10^{6}$ ticks, within $0.02\%$ of the Cortex-M3 figure. The
-FPU number is therefore a same-core, same-source comparison in which
-the FPU alone removes a $14.4\times$ instruction count and also removes
-the input sensitivity, from $0.007\%$ across the three windows to
-$6\times10^{-7}$. Because uniform instruction timing cannot price the
-extra cycles an FPU instruction costs on real silicon, read
-$0.9\,\mathrm{s}$ as an estimate and $7.1\,\mathrm{s}$ as the figure
-the emulator itself supports.
-
-Energy follows from the same count and is clock-invariant: with core current
-$c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference of $N$ cycles
-costs
+Energy follows from the same count and is clock-invariant: with core
+current $c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference
+of $N$ cycles costs
 \begin{equation}
 E \;=\; c \, V \, N \times 10^{-12}~\mathrm{J}.
 \end{equation}
 At $c = 300\,\mu\mathrm{A}/\mathrm{MHz}$ and $V = 3.3\,\mathrm{V}$ an
-inference costs $2.5\,\mathrm{J}$ soft-float and
-$0.17\,\mathrm{J}$ with the FPU; spread over a charge--discharge cycle hours
-apart, that is an average draw below a milliwatt. Neither figure changes the
-deployment argument, which rests on the memory bound rather than on timing.
+inference costs $1.7\times10^{-2}\,\mathrm{J}$; spread over a
+charge--discharge cycle hours apart, that is an average draw below a
+milliwatt. The energy figure is a core-current estimate, not a
+board-level power measurement, and the deployment argument rests on the
+memory bound rather than on timing.
 
 \subsection{Comparison with an attention model at equal context}
 
@@ -1577,12 +1293,12 @@ blocks.}
 \subsection{Validation scope}
 \label{sec:deploy_limits}
 
-Everything above was measured on emulated hardware. The emulator models the
-core but not flash wait states or bus contention, so the cycle counts of
-Section~\ref{sec:latency} are a lower bound on what a physical part would
-spend, and the CPI applied to them is a representative figure rather than a
-measured one. No on-device power or thermal measurement is reported.
-On-silicon validation is the natural next step and is left to future work.
+The deployment measurements above are from one STM32F407ZGT6 part at
+room temperature, with a $168\,\mathrm{MHz}$ core clock and a software
+floating-point build. Flash wait states and bus contention are included
+in the cycle count, but board-level power, thermal behaviour, and
+part-to-part variation are not; the energy figure is a core-current
+estimate.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -1593,22 +1309,22 @@ that runs directly on the device. The backbone is built on a gated DeltaNet-2 la
 which occupies only $8$\,KB per layer in the deployed configuration.
 This bounded state footprint is precisely what enables the same model weights to be executed directly on a 
 BMS microcontroller. Degradation is captured at three time scales by patch branches (2/4/8) reading local, regional, 
-and global views. A physics-consistent rate head anchors predictions to the last observed capacity  with a 
-non-negative resistance coefficient that only accelerates decay.  A pinball-trained quantile head outputs 
+and global views. A pinball-trained quantile head outputs
 P2.5/P50/P97.5 in a single forward pass, which conformal calibration on a held-out cell turns into a coverage-verified band.
 We evaluate the proposed framework under the per-SP protocol of PatchFormer and RUL-Mamba on six public datasets 
-spanning LCO, NCA, NCM, and LFP chemistries, with architecture, physics, uncertainty, 
+spanning LCO, NCA, NCM, and LFP chemistries, with architecture, uncertainty,
 and deployment studies validated under the same protocol discipline. The findings
 are as follows:
 
 \begin{enumerate}
 \item \textbf{Verified edge deployment.} The full multi-scale model runs in
-freestanding C99 on a Cortex-M3; its host build matches the PyTorch forward to
-$1.07\times10^{-6}$ relative error, and its Cortex-M3 binary matches the host
-build to about half a float32 ULP. The recurrent state is fixed at $48$\,KB and
-does not grow with the window, the stack budget is set at compile time, and
-INT8 quantization brings the weights to $504$\,KB, with the minimal
-single-branch configuration fitting a $128$\,KB part.
+freestanding C99 on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz); it takes
+$0.10$\,s per inference and uses at most $56.1$\,KB of working memory, while
+its C implementation matches the PyTorch forward to $1.07\times10^{-6}$
+relative error and the device output agrees with the host build to within a
+few ULPs. The recurrent state is fixed and does not grow with the window,
+the whole model fits in about $90$\,KB of SRAM with the footprint set at
+compile time, and INT8 quantization brings the weights to $504$\,KB.
 
 \item \textbf{Multi-scale branches with cross-scale exchange.} A
 parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
@@ -1622,13 +1338,6 @@ raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
 The residual gap comes from finite-sample calibration and cross-cell drift and
 is reported rather than concealed.
 
-\item \textbf{Physics-consistent rate head.} The injection-route study shows
-the conventional routes fail under the standard protocol, but a head
-constrained to decay the last observed capacity by a non-negative function of
-measured resistance lowers CALCE MAE by $53\%$ against a control head sharing
-the same target space and raises $R^2$ on the unseen final $10\%$ of life from
-$0.374$ to $0.7745$.
-
 \item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
 model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
 CALCE, ahead of every generic time-series transformer. It tracks non-monotonic capacity recovery rather than
@@ -1636,13 +1345,10 @@ smoothing it away.
 \end{enumerate}
 
 These results show that on-device feasibility, cross-scale exchange, calibrated
-uncertainty, physical consistency and trajectory accuracy can be achieved
-together in one model.
-Looking ahead, our future work will focus on two fronts. Architecturally, we will
-refine the cross-scale exchange to make the rate head adaptive to cells whose impedance
-channel is uninformative. On the deployment side, INT4 already halves the weights
-to 268 KB at an 8.0\% MAE cost; the open question is whether mixed precision and
-pruning can recover that accuracy at the same footprint.
+uncertainty and trajectory accuracy can be achieved together in one model.
+Looking ahead, on the deployment side the INT8 build leaves open
+whether mixed precision or pruning can cut the footprint further without the
+accuracy cost that uniform four-bit quantization incurred.
 
 
 \section*{Data and code availability}
@@ -1673,12 +1379,9 @@ This work was supported by National Key R\verb|&|D Program of China under grant 
 
 \section*{Declaration of Generative AI and AI-assisted technologies in the writing process}
 
-During the preparation of this work, the authors used GPT Image 2 to
-generate the flowcharts in Figures~\ref{fig:overview} and~\ref{fig:arch}, and
-DeepSeek V4 Flash to generate or
-refine plotting code, optimize the layout of some data visualization figures,
-and improve the language and readability of the text. After using these
-tools, the authors reviewed and edited the content as needed and take full
+During the preparation of this work, the authors used DeepSeek V4 Flash to
+improve the language and readability of the text. After using these tools,
+the authors reviewed and edited the content as needed and take full
 responsibility for the content of the published article.
 
 \bibliographystyle{elsarticle-num}
