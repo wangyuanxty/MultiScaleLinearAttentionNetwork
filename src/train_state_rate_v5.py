@@ -113,11 +113,14 @@ def train(model: StateRateModel, data: tuple[torch.Tensor, ...],
             start = start[cid[start] == cid[start + TREND_H]]
             trend = torch.zeros((), device=x.device)
             if len(start):
+                hs = torch.arange(1, TREND_H + 1, device=x.device)
+                pos = start[:, None] + hs[None, :] - 1
+                _, delta = model(x[pos].reshape(-1, *x.shape[1:]),
+                                 loss[pos].reshape(-1), return_delta=True)
+                delta = delta.view(len(start), TREND_H)
                 state = loss[start]
-                for h in range(1, TREND_H + 1):
-                    _, delta = model(x[start + h - 1], loss[start + h - 1],
-                                     return_delta=True)
-                    state = law_step(state, k * torch.exp(delta))
+                for h in range(TREND_H):
+                    state = law_step(state, k * torch.exp(delta[:, h]))
                 trend = (state - loss[start + TREND_H]).abs().mean() * 100.0
 
             eol = torch.zeros((), device=x.device)
@@ -125,12 +128,15 @@ def train(model: StateRateModel, data: tuple[torch.Tensor, ...],
                 which = torch.randint(len(eidx), (EOL_STARTS,), generator=gen,
                                       device=x.device)
                 sel, e_steps, e_target = eidx[which], esteps[which], etgt[which]
+                hs = torch.arange(1, EOL_MAX + 1, device=x.device)
+                pos = (sel[:, None] + hs[None, :] - 1).clamp_max(len(x) - 1)
+                _, delta = model(x[pos].reshape(-1, *x.shape[1:]),
+                                 loss[pos].reshape(-1), return_delta=True)
+                delta = delta.view(len(sel), EOL_MAX)
                 state = loss[sel]
-                for h in range(1, EOL_MAX + 1):
-                    pos = (sel + h - 1).clamp_max(len(x) - 1)
-                    _, delta = model(x[pos], loss[pos], return_delta=True)
-                    new = law_step(state, k * torch.exp(delta))
-                    active = (h <= e_steps).float()
+                for h in range(EOL_MAX):
+                    new = law_step(state, k * torch.exp(delta[:, h]))
+                    active = ((h + 1) <= e_steps).float()
                     state = state + active * (new - state)
                 eol = (state - e_target).abs().mean() * 100.0
 
