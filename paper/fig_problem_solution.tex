@@ -105,7 +105,7 @@
     \draw[FigTeal!58,line width=.30pt]
       ({9.94+2.64*\j/#1},{#2-.104})--++(0,.208);
   }%
-  \node[fig small,anchor=east] at (9.78,#2) {#1 tokens};
+  \node[fig small,anchor=east] at (9.92,#2) {#1 tokens};
 }
 
 \begin{document}
@@ -124,12 +124,12 @@
     {Quadratic attention storage}{Fixed-size recurrent state}
 
   % 4x side length -> 16x array area.
-  \figmatrix{3.11}{.60}{.29}{4}
+  \figmatrix{3.11}{1.035}{.29}{4}
   \figmatrix{6.34}{.60}{1.16}{16}
-  \node[fig small] at (3.255,.43) {$W=64$};
-  \node[fig small] at (6.92,.43) {$W=256$};
-  \node[fig key,text=FigBlue] at (3.255,.25) {64 KB};
-  \node[fig key,text=FigBlue] at (6.92,.25) {1 MB};
+  \node[fig small] at (3.255,.48) {$W=64$};
+  \node[fig small] at (6.92,.48) {$W=256$};
+  \node[fig key,text=FigBlue] at (3.255,.20) {64 KB};
+  \node[fig key,text=FigBlue] at (6.92,.20) {1 MB};
   \draw[fig wire] (3.88,1.18)--(5.96,1.18);
   \node[fig key,text=FigBlue] at (4.92,1.43) {$16\times$ memory};
   \node[fig small] at (4.92,.96) {$4\times$ longer window};
@@ -305,7 +305,10 @@
   \figrow{FigOchre}{04}{Long-horizon\\rollout}
     {Rollout drift}{Degradation state}
 
-  % Left: measured fade, and a rolled-out prediction that flattens.
+  % Left: a one-step readout fed with its own output drifts away from the fade.
+  \fill[FigOchre!10]
+    (5.40,1.22) (5.60,1.21) (6.20,1.20) (6.80,1.19) (7.60,1.18)
+    (7.60,.66) (6.80,.78) (6.20,.88) (5.60,1.00) (5.40,1.04) -- cycle;
   \draw[FigLine,line width=.68pt,line join=round] plot coordinates {
     (2.58,1.62) (3.10,1.55) (3.60,1.48) (4.10,1.38) (4.60,1.26)
     (5.10,1.12) (5.60,1.00) (6.20,.88) (6.80,.78) (7.60,.66)
@@ -313,43 +316,47 @@
   \draw[FigOchre,line width=.86pt,line join=round] plot coordinates {
     (4.60,1.26) (5.10,1.23) (5.60,1.21) (6.20,1.20) (6.80,1.19) (7.60,1.18)
   };
+  \draw[FigOchre!65,densely dashed,line width=.7pt,line join=round] plot coordinates {
+    (4.60,1.26) (5.10,1.10) (5.60,.92) (6.20,.74) (6.80,.58) (7.60,.44)
+  };
   \fill[FigOchre] (4.60,1.26) circle (.045);
-  \node[fig small,anchor=north] at (4.60,1.16) {launch};
-  \node[fig small,anchor=west] at (2.66,1.80) {measured};
-  \node[fig small,text=FigOchre,anchor=south] at (7.60,1.22) {rolled};
-  \node[fig small,text=FigMuted,anchor=west] at (3.05,1.06) {self-fed};
+  \node[fig small,anchor=north] at (4.60,1.16) {start};
+  \node[fig small,anchor=west] at (2.55,1.44) {measured};
+  \node[fig small,text=FigOchre,anchor=south] at (7.60,1.22) {rollout};
+  \node[fig small,text=FigOchre,anchor=east] at (7.24,.92) {drift};
+  \node[fig small,text=FigOchre,anchor=east] at (7.55,.34) {over-fade};
+
+  % The prediction becomes the next window.
+  \draw[FigMuted,line width=.62pt,-{Stealth[length=.9mm,width=.7mm]}]
+    (3.00,.42) arc[start angle=40,end angle=320,radius=.13];
+  \node[fig small,anchor=west,align=left] at (3.26,.42) {own output\\fed back};
+  
 
   % Right: three scales -> fused h_t -> rates -> state -> query -> reads the scales.
-  \foreach \y/\n in {1.52/32,1.28/16,1.04/8}{%
+  \begin{scope}[xshift=0.66cm]
+  \foreach \y/\n in {1.37/32,1.13/16,.89/8}{%
     \fill[FigOchre!8,rounded corners=.8pt] (9.20,\y-.055) rectangle (10.30,\y+.055);
     \draw[FigOchre!45,line width=.45pt,rounded corners=.8pt] (9.20,\y-.055) rectangle (10.30,\y+.055);
     \node[fig small,text=FigOchre,anchor=east] at (9.14,\y) {\n};
   }
-  \node[fig small,text=FigMuted,anchor=north west] at (9.18,.92) {patch 2/4/8};
-  \draw[FigOchre!70,line width=.6pt] (10.30,1.52)--(10.48,1.52)--(10.48,1.04)--(10.30,1.04);
-  \draw[fig flow] (10.48,1.28)--(11.02,1.28);
-  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (h) at (11.45,1.28) {fused $\mathbf{h}_t$};
-  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=5.0mm] (upd) at (13.80,1.28) {$L_{t+1}=L_t(1+k e^{\delta})+c$};
-  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (q) at (15.75,1.28) {$\mathbf{q}$};
+  \node[fig small,text=FigMuted,anchor=north west] at (9.18,.77) {patch 2/4/8};
+  \draw[FigOchre!70,line width=.6pt] (10.30,1.37)--(10.48,1.37)--(10.48,.89)--(10.30,.89);
+  \draw[fig flow] (10.48,1.13)--(11.02,1.13);
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (h) at (11.45,1.13) {fused $\mathbf{h}_t$};
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=5.0mm] (upd) at (13.80,1.13) {$L_{t+1}=L_t(1+k e^{\delta})+c$};
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (q) at (15.75,1.13) {$\mathbf{q}$};
   \draw[fig flow] (h.east)--(upd.west);
-  \node[fig small,text=FigOchre,anchor=south] at (12.62,1.58) {$\delta,c$};
+  \node[fig small,text=FigOchre,anchor=south] at (12.62,1.43) {$\delta,c$};
   \draw[fig flow] (upd.east)--(q.west);
-  \node[fig small,text=FigOchre,anchor=north] at (15.24,1.00) {$L_t$};
+  \node[fig small,text=FigOchre,anchor=north] at (15.24,.85) {$L_t$};
   \draw[FigOchre,densely dashed,line width=.55pt,
         -{Stealth[length=.9mm,width=.7mm]}]
-    (q.north) .. controls (15.65,1.92) and (9.80,1.92) .. (9.80,1.60);
-  \node[fig small,text=FigOchre,anchor=south] at (12.75,1.94) {query reads the scales};
+    (q.north) .. controls (15.75,1.70) and (9.80,1.70) .. (9.80,1.42);
+  \node[fig small,text=FigOchre,anchor=south] at (12.75,1.80) {query reads the scales};
 
-  % Result: the state keeps the rollout on the measured trend.
-  \draw[FigLine,line width=.62pt,line join=round] plot coordinates {
-    (9.30,.58) (10.40,.53) (11.50,.49) (12.60,.44) (13.70,.40) (14.80,.36) (15.90,.32) (16.90,.29)
-  };
-  \draw[FigOchre,line width=.86pt,line join=round] plot coordinates {
-    (9.30,.66) (10.40,.56) (11.50,.51) (12.60,.46) (13.70,.42) (14.80,.37) (15.90,.33) (16.90,.29)
-  };
-  \node[fig small,text=FigOchre,anchor=south east] at (16.88,.34) {kept};
+    \end{scope}
 
-  % Drift between the rolled-out prediction and the measured fade.
+% Drift between the rolled-out prediction and the measured fade.
   \draw[FigOchre!75,{Stealth[length=.9mm,width=.7mm]}-{Stealth[length=.9mm,width=.7mm]}]
     (7.36,.70)--(7.36,1.16);
   \node[fig small,text=FigOchre,anchor=south] at (7.36,.70) {};
