@@ -1239,7 +1239,24 @@ than the baselines at the evaluated window, but rather that its state size does 
 fixed at $d_k\times d_v$ per layer, it adds only activation scratch, linear in the number of tokens,
 whereas a quadratic attention buffer grows with the square of the
 context, forcing a larger buffer or a coarser representation of the same
-history.
+history. Figure~\ref{fig:board} shows the board; every on-device
+measurement reported in this section was taken on it.
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{cortexm4_front}
+\caption{Front.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{cortexm4_back}
+\caption{Back, with the STM32F407ZGT6 at centre.}
+\end{subfigure}
+\caption{Board used for the on-device measurements.}
+\label{fig:board}
+\end{figure*}
 
 \subsection{Numerical fidelity across architectures}
 
