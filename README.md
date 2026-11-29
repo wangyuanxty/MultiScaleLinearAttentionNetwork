@@ -1,4 +1,4 @@
-# Multi-Scale Linear Attention for Calibrated On-Device Battery Prognostics
+# Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals
 
 Official code for the accompanying paper (battery SOH/RUL prediction).
 
@@ -9,13 +9,13 @@ capacity trajectory and remaining-useful-life (RUL) prediction:
 
 - **Backbone**: Gated DeltaNet-2 recurrence (fixed-size matrix state, linear time),
   three parallel branches over patch sizes 2/4/8.
-- **Cross-scale exchange**: stage-query attention — the coarse branch's GDN state
+- **Cross-scale exchange**: stage-query attention — the coarse branch's recurrent state
   queries the fine/mid branches after every layer.
 - **Physics-consistent rate head** (extension): `r = softplus(w·h) + softplus(γ)·IR`
   with γ ≥ 0, `Q̂_t = Q_{t-1} − r`, trained in absolute capacity space.
 - **Uncertainty**: pinball-quantile regression with conformalized quantile
   regression (CQR), one forward pass, P2.5/P50/P97.5.
-- **Deployment**: full C implementation of the GDN-2 scan matching PyTorch within
+- **Deployment**: full C implementation of the linear-attention scan matching PyTorch within
   floating-point rounding (< 3e-6), fixed 8 KB recurrent state, no dynamic
   allocation, INT8 at −75% weight memory.
 
