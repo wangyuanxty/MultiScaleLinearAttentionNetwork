@@ -110,7 +110,7 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\path[use as bounding box] (0,2.65) rectangle (17.40,11.20);
+\path[use as bounding box] (0,0) rectangle (17.40,11.20);
 
 \node[fig tab,text=FigMuted] at (.04,10.97) {CHALLENGE};
 \node[fig tab,text=FigMuted] at (2.47,10.97) {LIMITATION};
@@ -297,6 +297,62 @@
   \node[fig chip,anchor=west] at (10.71,.35) {EOL};
   \node[fig small,text=FigPlum,anchor=west] at (11.43,.35)
     {Calibrated lower bound};
+\end{scope}
+
+% =====================================================================
+% 04 / Long-horizon rollout
+\begin{scope}
+  \figrow{FigOchre}{04}{Long-horizon\\rollout}
+    {Rollout drift}{Degradation state}
+
+  % Left: measured fade, and a rolled-out prediction that flattens.
+  \draw[FigLine,line width=.68pt,line join=round] plot coordinates {
+    (2.58,1.62) (3.10,1.55) (3.60,1.48) (4.10,1.38) (4.60,1.26)
+    (5.10,1.12) (5.60,1.00) (6.20,.88) (6.80,.78) (7.60,.66)
+  };
+  \draw[FigOchre,line width=.86pt,line join=round] plot coordinates {
+    (4.60,1.26) (5.10,1.23) (5.60,1.21) (6.20,1.20) (6.80,1.19) (7.60,1.18)
+  };
+  \fill[FigOchre] (4.60,1.26) circle (.045);
+  \node[fig small,anchor=north] at (4.60,1.16) {launch};
+  \node[fig small,anchor=west] at (2.66,1.80) {measured};
+  \node[fig small,text=FigOchre,anchor=south] at (7.60,1.22) {rolled};
+  \node[fig small,text=FigMuted,anchor=west] at (3.05,1.06) {self-fed};
+
+  % Right: three scales -> fused h_t -> rates -> state -> query -> reads the scales.
+  \foreach \y/\n in {1.52/32,1.28/16,1.04/8}{%
+    \fill[FigOchre!8,rounded corners=.8pt] (9.20,\y-.055) rectangle (10.30,\y+.055);
+    \draw[FigOchre!45,line width=.45pt,rounded corners=.8pt] (9.20,\y-.055) rectangle (10.30,\y+.055);
+    \node[fig small,text=FigOchre,anchor=east] at (9.14,\y) {\n};
+  }
+  \node[fig small,text=FigMuted,anchor=north west] at (9.18,.92) {patch 2/4/8};
+  \draw[FigOchre!70,line width=.6pt] (10.30,1.52)--(10.48,1.52)--(10.48,1.04)--(10.30,1.04);
+  \draw[fig flow] (10.48,1.28)--(11.02,1.28);
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (h) at (11.45,1.28) {fused $\mathbf{h}_t$};
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=5.0mm] (upd) at (13.80,1.28) {$L_{t+1}=L_t(1+k e^{\delta})+c$};
+  \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (q) at (15.75,1.28) {$\mathbf{q}$};
+  \draw[fig flow] (h.east)--(upd.west);
+  \node[fig small,text=FigOchre,anchor=south] at (12.62,1.58) {$\delta,c$};
+  \draw[fig flow] (upd.east)--(q.west);
+  \node[fig small,text=FigOchre,anchor=north] at (15.24,1.00) {$L_t$};
+  \draw[FigOchre,densely dashed,line width=.55pt,
+        -{Stealth[length=.9mm,width=.7mm]}]
+    (q.north) .. controls (15.65,1.92) and (9.80,1.92) .. (9.80,1.60);
+  \node[fig small,text=FigOchre,anchor=south] at (12.75,1.94) {query reads the scales};
+
+  % Result: the state keeps the rollout on the measured trend.
+  \draw[FigLine,line width=.62pt,line join=round] plot coordinates {
+    (9.30,.58) (10.40,.53) (11.50,.49) (12.60,.44) (13.70,.40) (14.80,.36) (15.90,.32) (16.90,.29)
+  };
+  \draw[FigOchre,line width=.86pt,line join=round] plot coordinates {
+    (9.30,.66) (10.40,.56) (11.50,.51) (12.60,.46) (13.70,.42) (14.80,.37) (15.90,.33) (16.90,.29)
+  };
+  \node[fig small,text=FigOchre,anchor=south east] at (16.88,.34) {kept};
+
+  % Drift between the rolled-out prediction and the measured fade.
+  \draw[FigOchre!75,{Stealth[length=.9mm,width=.7mm]}-{Stealth[length=.9mm,width=.7mm]}]
+    (7.36,.70)--(7.36,1.16);
+  \node[fig small,text=FigOchre,anchor=south] at (7.36,.70) {};
 \end{scope}
 
 \end{tikzpicture}

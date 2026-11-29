@@ -66,10 +66,14 @@ for deployment. Our work makes the following innovations: a multi-scale linear-a
 deployed in C on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz) with a fixed-size recurrent state,
 whose C implementation matches the PyTorch forward within floating-point rounding and runs in
 $0.10\,\mathrm{s}$ per inference while using at most $56$\,KB of working memory;
-and conformal-calibrated prediction intervals with verified coverage.
+conformal-calibrated prediction intervals with verified coverage;
+and a degradation state carried inside the encoder, which conditions the cross-scale exchange and
+turns the one-step readout into a long-horizon rollout.
 Across six public battery datasets spanning multiple chemistries,
 the model's mean per-SP MAE ranks first on PANASONIC, TJU, GOTION and MIT
-and second on NASA and CALCE among protocol-matched baselines. Interval coverage
+and second on NASA and CALCE among protocol-matched baselines. In an autoregressive rollout
+launched at the earliest starting point of each dataset, the degradation state lowers MAE against
+the same model without it on every dataset. Interval coverage
 is lifted to $93.5\%\pm0.9\%$ at nominal $95\%$.  The source code and
 datasets are available at \url{https://github.com/wangyuanxty/MultiScaleLinearAttentionNetwork}.
 
@@ -216,16 +220,31 @@ using only two scalar parameters and no ensembling, substantially improves cover
 What matter to downstream replacement policies is the interval estimate, not the point estimate, 
 which is the risk-averse schedulers actually care about.
 
+\item \textbf{Degradation state inside the multi-scale linear attention.}
+We make the accumulated capacity loss part of the network rather than a correction added to its
+output. The state conditions the query that the coarse branch uses to read the finer branches in the
+first cross-scale exchange, so the history compressed so far changes what the scales are asked for;
+in the other direction, the fused multi-scale representation produces the state's per-cycle
+increment. That increment combines a damage-proportional rate with a constant-rate term: the
+proportional part accelerates as loss accumulates, the constant part keeps acting while the loss is
+still small. Because both are positive, the state is irreversible, and regeneration remains in the
+residual rather than in the state. The model is trained on multi-step integrated targets rather than
+one-step residuals, so the rollout it is evaluated on is the one it is optimized for. Against the
+base model it lowers MAE on every dataset; the smallest gain is on MIT, where the training cells'
+fade rates span an order of magnitude and RUL-Mamba remains stronger; the per-dataset comparison
+is reported in Section~\ref{sec:exp}.
+
 \end{enumerate}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
-\caption{The three design problems this work answers.
+\caption{The four design problems this work answers.
 (1) Attention memory grows quadratically with the window while a fixed-size recurrent state does not.
 (2) A single patch scale either smooths over regeneration events or loses the global trend, 
 three branches at patch 2/4/8 exchange information through a single state-derived query at every layer.
-(3) The end-of-life crossing of a noisy trajectory is ambiguous, a conformal interval in one forward pass localizes it.}
+(3) The end-of-life crossing of a noisy trajectory is ambiguous, a conformal interval in one forward pass localizes it.
+(4) Rollout drift: a one-step readout accumulates error when self-fed; a degradation state carries the trend.}
 \label{fig:overview}
 \end{figure*}
 
@@ -242,8 +261,9 @@ The remainder of this paper is organized as follows.
 Section~\ref{sec:related} reviews related work.
 Section~\ref{sec:method} describes the proposed architecture.
 Section~\ref{sec:exp} presents datasets, evaluation protocols, and
-experimental results, including ablations, comparison with
-PatchFormer, and deployment validation.
+experimental results, including ablations and comparison with
+PatchFormer.
+Section~\ref{sec:deploy} reports the on-device deployment validation.
 Section~\ref{sec:conclusion} concludes the paper.
 
 \section{Related Work}
@@ -440,22 +460,9 @@ recurrence of one linear-attention layer.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_arch_tikz.pdf}
-\caption{Multi-scale linear-attention encoder and cross-scale exchange
-submodule. Top: the fixed window of $W{=}64$ capacity cycles (the
-tokens $cap_t$; $cyc_t$ denotes the cycle index) is encoded in
-parallel at three scales (patch 2/4/8, 32/16/8 tokens), embedded
-per scale, and passed through two linear-attention layers per branch ($8$\,KB
-fixed state per layer); the three branches exchange multi-scale
-information through the per-layer cross-scale exchange (amber
-arrows, coarse state as query), fuse at the $fuse$ node, and emit
-the next-cycle capacity prediction
-$\hat{c}_{t+1}$ via the last-token readout (Linear\,128 $\to$ GELU
-$\to$ Linear\,1). Bottom (panels b and c): the cross-scale exchange
-submodule maps the coarse state $S$ (2048 elements) to a single
-query $q$ ($d_q{=}32$) via $W_q$; single-query attention interacts
-$q$ with the fine/mid branch keys and values ($k, v$,
-$d_{\text{model}}{=}64$) to produce the context $c_f$, added to the
-fused state: $h_f' = h_f + c_f$.}
+\caption{Multi-scale linear-attention encoder and the cross-scale exchange. The window is encoded
+at patch 2/4/8 with two linear-attention layers per branch; the coarse branch's state forms the
+query of the per-layer exchange; the last-token readout predicts the next-cycle capacity.}
 \label{fig:arch}
 \end{figure*}
 
@@ -586,6 +593,54 @@ Section~\ref{sec:conf}. The entire UQ mechanism costs one forward
 pass and two scalars at deployment: no ensemble, no MC sampling.
 
 
+\subsection{Degradation state and long-horizon rollout}
+\label{sec:degstate}
+
+The readout of Section~\ref{sec:readout} is a one-step predictor; over a long horizon its own
+output is fed back into the window, and a small level bias accumulates. We therefore carry the
+accumulated capacity loss as an explicit state,
+\begin{equation}
+\label{eq:loss-state}
+L_t = Q_0 - Q_t,
+\end{equation}
+initialized at the launch point from the last observed capacity, and advance it with
+\begin{equation}
+\label{eq:state-update}
+L_{t+1} = L_t\left(1 + k\,e^{\delta_t}\right) + c_t,
+\end{equation}
+where $k=\operatorname{softplus}(k_{\mathrm{raw}})$ is one learned scalar and $\delta_t$ and
+$c_t$ are produced by two linear heads from the fused representation $\mathbf{h}_t$ concatenated
+with $\log(1+10L_t)$. The first term is damage-proportional and grows with the loss already
+accumulated; the second is a constant-rate increment that keeps acting while the loss is still
+small. Both terms are positive, so $L_t$ cannot decrease, and regeneration remains in the
+residual rather than in the state. Both heads are zero-initialized ($\delta_t=0$,
+$c_t\approx 0$), so training starts from the base model.
+
+The state also enters the network. The first cross-scale query projection becomes
+\begin{equation}
+\label{eq:state-query}
+\mathbf{q} = \mathbf{W}_q\operatorname{vec}(\mathbf{S}_c)
++ \mathbf{W}_{\mathrm{link}}(10L_t),
+\end{equation}
+with $\mathbf{W}_{\mathrm{link}}$ zero-initialized, so the accumulated loss changes the direction
+in which the coarse branch interrogates the fine and mid branches, while the fused multi-scale
+representation in turn produces the two increments of Equation~\ref{eq:state-update}. Decoding
+subtracts the state and adds the window-scaled residual,
+\begin{equation}
+\label{eq:state-decode}
+\hat{Q}_{t+1} = Q_0 - L_{t+1} + \sigma_t z_t,
+\end{equation}
+where $z_t$ is the base readout and $\sigma_t$ the standard deviation of the current window; the
+residual is clipped at the 99.5th percentile of the training residuals. At inference the window is
+self-fed, but the state is advanced by Equation~\ref{eq:state-update} only.
+
+Training keeps the one-step residual objective of Section~\ref{sec:readout} and adds two
+multi-step terms evaluated on true windows: a 20-step integrated target and an end-of-life target
+that integrates up to 60 steps before the threshold crossing. Both are computed by rolling
+Equation~\ref{eq:state-update} along the true loss trajectory, and both act on $\delta_t$ and
+$c_t$ rather than on the one-step readout, so the rollout is optimized on the horizon on which it
+is evaluated.
+
 \section{Experiments}
 \label{sec:exp}
 
@@ -662,7 +717,10 @@ $93.5\%\pm0.9\%$).
 
 Every method in Table~\ref{tab:lit_all} is either rerun from an official
 implementation under this protocol or taken from its own reported values on
-the same dataset, and the caption marks which is which. OmniTIEFormer
+the same dataset: PatchFormer and RUL-Mamba are rerun here with ten repeats
+per starting point, the remaining rows are the values reported in the
+original publications, and MambaSimple denotes the plain Mamba model of
+\cite{ref_mamba}. OmniTIEFormer
 \cite{ref_omnitie} is the closest tri-branch multi-scale model and we cite it
 as such, but its public repository is incomplete and omits the model code, so
 it could not be rerun here and is not entered in the table.
@@ -738,22 +796,9 @@ GOTION & 450 & 921 & 0.0473$_{\pm0.0006}$ & 0.0645$_{\pm0.0013}$ & 0.9970$_{\pm0
 
 \begin{table*}[!t]
 \centering
-\caption{Comparison with reference baselines on all six
-published-comparison datasets. MAE in Ah; each
-dataset's starting points are listed under its name; bold marks the
-best value in each column, ties are both bold. MambaSimple is the plain
-Mamba model of \cite{ref_mamba}. Ours: means over ten
-seeds (per-SP protocol), AE reported as mean over seeds; the two
-self-run baselines (PatchFormer, RUL-Mamba) use ten repeats per SP.
-$^{\ast}$The EOL cycle is the first crossing of the measured series; for
-GOTION this is cycle~1371. The series oscillates across the threshold nine
-times between cycles 1371 and 1415, so the reference is not sharply defined
-and the AE reflects that ambiguity rather than model error. The two figures
-differ only in where that crossing is placed. The unparenthesised AE is
-measured against cycle~1371, the first crossing; the value in parentheses
-against cycle~1392, the reference the cited baselines use, so that the column
-can be read across. Both are computed the same way, from the unsmoothed
-predicted trajectory.}
+\caption{Comparison with reference baselines on the six published-comparison datasets. MAE in Ah;
+bold marks the best value in each column (ties both bold). Ours: ten seeds; PatchFormer and
+RUL-Mamba: ten repeats. $^{\ast}$GOTION's EOL reference is ambiguous; see the text.}
 \label{tab:lit_all}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -995,15 +1040,9 @@ branch against the global trend, and the earlier the forecast begins the
 more horizon that correction has to work over.
 \begin{table}[htbp]
 \centering
-\caption{Architecture ablation on PANASONIC, under the per-SP protocol
-of Table~\ref{tab:tableA}. Both arms are multi-scale and both are grown
-to the main model's parameter count (no-exchange $484{,}067$,
-stage-query $483{,}866$), so they differ only in the cross-scale
-exchange. MAE in Ah, mean $\pm$ std over ten seeds per
-starting point; bold marks the lower MAE. $p$ is the paired two-sided
-Wilcoxon signed-rank over those ten seeds; the aggregate row averages
-each seed over the three starting points before testing, so the claim is
-tested once rather than three times.}
+\caption{Architecture ablation on PANASONIC, under the per-SP protocol of Table~\ref{tab:tableA}.
+Both arms are grown to the main model's parameter count, so they differ only in the cross-scale
+exchange. MAE in Ah, mean $\pm$ std over ten seeds; $p$ is the paired two-sided Wilcoxon.}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -1095,6 +1134,61 @@ Interval width & 0.0334 & 0.0418 & --- \\
 \end{tabular}
 \end{table}
 
+\subsection{Long-horizon autoregressive rollout}
+\label{sec:rollout}
+
+The results of Section~\ref{sec:main} predict one step from a true window. A maintenance schedule
+instead consumes a rolled-out trajectory, which is the setting in which the degradation state acts.
+We launch each model at the earliest starting point of each dataset and let it run autoregressively
+to the end of the series, so that after the launch the model's own output is the only capacity it
+sees. Table~\ref{tab:rollout} reports MAE over the full horizon in Ah, against PatchFormer and
+RUL-Mamba run in their own pipelines and against a parameter-free linear fit of the launch
+window.
+
+The degradation-state model lowers MAE against the base model on every dataset: by
+$2.1\times$ on CALCE, $2.3\times$ on NASA, $3.1\times$ on PANASONIC, $13.5\times$ on TJU,
+$3.8\times$ on GOTION and $1.2\times$ on MIT. Figure~\ref{fig:rollout} shows the three
+trajectories. It is the lowest mean in those rows except MIT, where RUL-Mamba is the
+strongest (0.0085). The smallest gain is on MIT, and it is a property of the training cells: their
+50\%-to-90\% fade rates span an order of magnitude, from 0.0023 to 0.0242 per cycle, the launch
+loss is still small, and the constant increment that would have to carry the early trajectory can
+only be weakly identified from the window.
+
+PatchFormer's rollout is bimodal. On NASA its three runs give 0.0326, 0.0333 and 0.7444; the mean is
+dominated by the diverging run, which is amplified by the per-window scale feedback, in which a
+steeper predicted window lowers the next prediction further. RUL-Mamba is competitive only on MIT.
+
+\begin{table*}[!t]
+\centering
+\caption{Long-horizon rollout at the earliest starting point of each dataset. MAE in Ah over
+the full horizon; five seeds for the base and degradation-state models, three runs for PatchFormer
+and RUL-Mamba. PatchFormer is shown as the mean of three runs. Bold marks the lowest MAE.}
+\label{tab:rollout}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset (SP, steps) & Base & PatchFormer & RUL-Mamba & Degrad.-state & Linear \\
+\midrule
+CALCE (300, 581) & 0.1982 & 0.1961 & 0.1887 & \textbf{0.0960} & 0.1014 \\
+NASA (50, 118) & 0.1655 & 0.2701 & 0.2967 & \textbf{0.0705} & 0.1021 \\
+PANASONIC (300, 624) & 0.3154 & 0.2785 & 0.2892 & \textbf{0.1015} & 0.1269 \\
+TJU (200, 686) & 0.2058 & 0.0338 & 0.0610 & \textbf{0.0153} & 0.0525 \\
+GOTION (450, 970) & 1.6654 & 1.3210 & 1.7936 & \textbf{0.4433} & 2.0132 \\
+MIT (200, 307) & 0.0392 & 0.1440 & \textbf{0.0085} & 0.0322 & 0.0463 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_rollout.pdf}
+\caption{Long-horizon rollouts at the earliest starting point (CALCE, TJU, GOTION). Grey:
+measured; dashed: base; ochre: degradation state. Dotted vertical: launch; dashed horizontal:
+EOL threshold.}
+\label{fig:rollout}
+\end{figure*}
+
 \subsection{Limitations}
 \label{sec:limitations}
 
@@ -1107,13 +1201,12 @@ uncertainty study uses a
 single calibration cell (CS2\_36), with its coverage verified over
 ten training seeds ($93.5\%\pm0.9\%$). \emph{Epoch
 sensitivity.} A continuation study on CALCE and NASA (ten seeds
-per SP) probed the budget: extending every model from 100 to 200
-epochs helps unevenly: NASA SP50 gains $19.6\%$ in MAE while SP70
-and SP90 lose $2$--$4\%$, and the CALCE AE spread widens while its
-MAE improves $1.5$--$7.9\%$. Extension to 300 epochs adds
-nothing beyond noise. We therefore keep a \emph{uniform}
-100-epoch budget for every dataset and variant, so all compared
-models share one optimizer budget rather than a per-dataset one. The
+per SP) found that extending every model from 100 to 200 epochs
+changes MAE unevenly across starting points and widens the CALCE AE
+spread, while extension to 300 epochs adds nothing beyond noise. We
+therefore keep a \emph{uniform} 100-epoch budget for every dataset
+and variant, so all compared models share one optimizer budget
+rather than a per-dataset one. The
 official-style 0.8/0.2 row-tail early stopping was also tried; the
 small validation window made it terminate at 2--16 epochs with
 systematically worse test metrics, so the fixed schedule is kept.
@@ -1248,14 +1341,9 @@ context: ours is the only quantity in the figure that is flat in $L$.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_dep_memctx}
-\caption{Working memory against context length, for a model of the same
-depth (six layers) and width ($H{=}4$, $d_{\text{model}}{=}64$). The
-score matrix is $HL^2\times4$ bytes at the peak of one layer, since the
-layers run in sequence and each frees its scores before the next; the KV
-cache is $6\times2Ld_{\text{model}}\times4$ bytes, since every layer holds
-its keys and values for the whole of inference. Both are drawn against our
-fixed $48$\,KB recurrent state, which is the sum over those same six
-blocks.}
+\caption{Working memory against context length, for the same depth (six layers) and width
+($H{=}4$, $d_{\text{model}}{=}64$). Both attention terms are drawn against our fixed $48$\,KB
+recurrent state.}
 \label{fig:dep_memctx}
 \end{figure}
 
@@ -1281,8 +1369,8 @@ BMS microcontroller. Degradation is captured at three time scales by patch branc
 and global views. A pinball-trained quantile head outputs
 P2.5/P50/P97.5 in a single forward pass, which conformal calibration on a held-out cell turns into a coverage-verified band.
 We evaluate the proposed framework under the per-SP protocol of PatchFormer and RUL-Mamba on six public datasets 
-spanning LCO, NCA, NCM, and LFP chemistries, with architecture, uncertainty,
-and deployment studies validated under the same protocol discipline. The findings
+spanning LCO, NCA, NCM, and LFP chemistries, with architecture, degradation-state,
+uncertainty, and deployment studies validated under the same protocol discipline. The findings
 are as follows:
 
 \begin{enumerate}
@@ -1307,14 +1395,23 @@ raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
 The residual gap comes from finite-sample calibration and cross-cell drift and
 is reported rather than concealed.
 
+\item \textbf{Degradation state inside the encoder.} Carrying the accumulated capacity
+loss as a state that conditions the first cross-scale query, and producing its per-cycle
+increment from the fused multi-scale representation, turns the one-step readout into a
+long-horizon rollout. Launched at the earliest starting point and run to the end of each series,
+it lowers MAE against the same model without the state on every dataset, including CALCE
+($0.1982$ to $0.0960$) and GOTION ($1.665$ to $0.443$); the smallest gain is on MIT, where the
+training cells' fade rates span an order of magnitude.
+
 \item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
 model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
 CALCE, ahead of every generic time-series transformer. It tracks non-monotonic capacity recovery rather than
 smoothing it away.
 \end{enumerate}
 
-These results show that on-device feasibility, cross-scale exchange, calibrated
-uncertainty and trajectory accuracy can be achieved together in one model.
+These results show that on-device feasibility, cross-scale exchange, degradation-state
+conditioning, calibrated uncertainty and trajectory accuracy can be achieved together in one
+model.
 Looking ahead, on the deployment side the INT8 build leaves open
 whether mixed precision or pruning can cut the footprint further without the
 accuracy cost that uniform four-bit quantization incurred.
