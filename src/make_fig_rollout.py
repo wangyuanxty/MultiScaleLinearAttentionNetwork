@@ -42,7 +42,7 @@ DATASETS = (("calce", "CALCE"), ("tju", "TJU"), ("gotion", "GOTION"))
 
 def load_dsm(ds: str, sp: int, steps: int):
     rows = []
-    for seed in range(1, 6):
+    for seed in range(1, 11):
         path = os.path.join(HERE, "results",
                             f"{ds}_floor_sp{sp}_seed{seed}_ep100_v7c_t4_e2.json")
         if not os.path.exists(path):
@@ -61,6 +61,9 @@ def main() -> None:
     base_meta = json.load(open(os.path.join(HERE, "results",
                                             "base_spmin_5seed.json"),
                                encoding="utf-8"))
+    base_extra = json.load(open(os.path.join(HERE, "results",
+                                             "base_spmin_6_10.json"),
+                                encoding="utf-8"))
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.15), sharex=False)
     for ax, (ds, label) in zip(axes, DATASETS):
         caps, cells, test, width, sps, thr = load_series(ds)
@@ -70,7 +73,9 @@ def main() -> None:
         cyc = np.arange(sp + 1, sp + steps + 1)
 
         b = base_meta[ds]
-        brow = min(b["rows"], key=lambda r: abs(r["mae"] - b["mae"]))
+        rows_b = b["rows"] + base_extra[ds]["rows"]
+        bmean = sum(r["mae"] for r in rows_b) / len(rows_b)
+        brow = min(rows_b, key=lambda r: abs(r["mae"] - bmean))
         ck = torch.load(os.path.join(CKPT, "per_sp", ds,
                                      f"SP{sp}_seed{brow['seed']}.pt"),
                         map_location="cpu", weights_only=False)
