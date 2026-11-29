@@ -423,23 +423,20 @@ with
 \end{equation}
 where $\mathbf{x}_t$ is the input token at position $t$ (the embedded
 capacity, or the branch's hidden representation after the first
-layer), $A_{\log}$ is a per-head log-rate, $f(\cdot)$ a two-layer
-projection, and $\mathbf{d}_t$ a per-channel bias. The state
+layer), $A_{\log}$ is the per-head log-rate, $f(\cdot)$ is the two-layer
+projection, and $\mathbf{d}_t$ is the per-channel bias. The state
 $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$ is fixed-size and
 updated incrementally, yielding $O(N)$ scan complexity with
-constant memory. With $H$ heads, $d_k=16$, and $d_v=32$, the total
+constant memory. With $H$ heads, $d_k=16$ and $d_v=32$, the total
 state is $H \cdot d_k \cdot d_v \cdot 4$ bytes $= 8$\,KB per layer.
 During a window scan the state is updated incrementally: each new
 cycle erases part of the old memory (via $\mathbf{b}_t$) and writes
 new information (via $\mathbf{w}_t$), so the fixed-size matrix acts
 as an adaptive compression of the degradation history rather than a
-static buffer. Decoupling the two axes is what makes that compression
-useful for a capacity series, which mixes a slow global fade that
-should persist in the state with regeneration excursions that should
-not: a single scalar gate can only trade the two against each other
-uniformly across all channels, whereas separate erase and write gates
-let the layer drop a stale association without also suppressing the
-channels that carry the trend.
+static buffer.Decoupling the two axes makes this compression effective for capacity series, 
+which combine a slow global fade that should persist in the state with regeneration excursions that should not. 
+A single scalar gate can only trade these off uniformly across channels, whereas separate erase and 
+write gates allow the layer to drop stale associations without suppressing trend-carrying channels.
 
 \subsection{Multi-scale branches with per-layer cross-scale exchange}
 \label{sec:multiscale}
@@ -533,7 +530,7 @@ $\mathbf{h}_{t}$ is passed through a readout
 \;=\; \operatorname{Head}(\mathbf{h}_t)
 \;=\; \mathbf{W}_2\, \mathrm{GELU}(\mathbf{W}_1 \mathbf{h}_t),
 \end{equation}
-with $d = 3 \cdot d_{\text{model}} = 192$ the dimension of the fused
+with $d = 3 \cdot d_{\text{model}} = 192$, and the dimension of the fused
 last-token representation (concatenation of the three branches),
 $\mathbf{W}_1 \in \mathbb{R}^{128 \times d}$ and
 $\mathbf{W}_2 \in \mathbb{R}^{1 \times 128}$. The model is trained
@@ -569,12 +566,12 @@ under-prediction (when $\hat{c}^{(q)} > c$) by a factor $q$ and
 over-prediction by $1-q$, so that the minimizer is the conditional
 $q$-quantile. Because a lower capacity trajectory crosses the EOL
 threshold earlier, P2.5 yields the \emph{earliest} plausible EOL
-crossing and P97.5 the \emph{latest}; the P2.5--P97.5 crossing
+crossing and P97.5 the \emph{latest}. The P2.5--P97.5 crossing
 window is therefore a safety-relevant interval (the pessimistic
 bound drives maintenance scheduling).
 
-Quantile regression alone is known to be miscalibrated under
-distribution shift. We therefore apply \emph{conformalized quantile
+It is well known that quantile regression alone suffers from miscalibration under distribution shift. 
+We therefore apply \emph{conformalized quantile
 regression} (CQR): a held-out calibration cell provides conformity
 scores $s_i = \max(\hat{c}_i^{\text{lo}} - c_i,\; c_i -
 \hat{c}_i^{\text{hi}})$, and the deployed interval is inflated by
@@ -588,25 +585,27 @@ pass and two scalars at deployment: no ensemble, no MC sampling.
 \subsection{Degradation state and long-horizon rollout}
 \label{sec:degstate}
 
-The readout of Section~\ref{sec:readout} is a one-step predictor; over a long horizon its own
+The readout of Section~\ref{sec:readout} is a one-step predictor. Over a long horizon its own
 output is fed back into the window, and a small level bias accumulates. We therefore carry the
-accumulated capacity loss as an explicit state,
+accumulated capacity loss as an explicit state, initialized at the launch point $t_0$ from the last
+observed capacity,
 \begin{equation}
 \label{eq:loss-state}
-L_t = Q_0 - Q_t,
+L_{t_0} = c_0 - c_{t_0},
 \end{equation}
-initialized at the launch point from the last observed capacity, and advance it with
+where $c_t$ is the capacity at cycle $t$ (Section~\ref{sec:formulation}) and $c_0$ is the value at
+the first observed cycle. The state is then advanced with
 \begin{equation}
 \label{eq:state-update}
-L_{t+1} = L_t\left(1 + k\,e^{\delta_t}\right) + c_t,
+L_{t+1} = L_t\left(1 + k\,e^{\delta_t}\right) + \beta_t,
 \end{equation}
-where $k=\operatorname{softplus}(k_{\mathrm{raw}})$ is one learned scalar and $\delta_t$ and
-$c_t$ are produced by two linear heads from the fused representation $\mathbf{h}_t$ concatenated
+where $k=\operatorname{softplus}(k_{\mathrm{raw}})$ is one learned scalar, $\delta_t$ and
+$\beta_t$ are produced by two linear heads from the fused representation $\mathbf{h}_t$ concatenated
 with $\log(1+10L_t)$. The first term is damage-proportional and grows with the loss already
 accumulated; the second is a constant-rate increment that keeps acting while the loss is still
 small. Both terms are positive, so $L_t$ cannot decrease, and regeneration remains in the
 residual rather than in the state. Both heads are zero-initialized ($\delta_t=0$,
-$c_t\approx 0$), so training starts from the base model.
+$\beta_t\approx 0$), so training starts from the base model.
 
 The state also enters the network. The first cross-scale query projection becomes
 \begin{equation}
@@ -620,7 +619,7 @@ representation in turn produces the two increments of Equation~\ref{eq:state-upd
 subtracts the state and adds the window-scaled residual,
 \begin{equation}
 \label{eq:state-decode}
-\hat{Q}_{t+1} = Q_0 - L_{t+1} + \sigma_t z_t,
+\hat{c}_{t+1} = c_0 - L_{t+1} + \sigma_t z_t,
 \end{equation}
 where $z_t$ is the base readout and $\sigma_t$ the standard deviation of the current window; the
 residual is clipped at the 99.5th percentile of the training residuals. At inference the window is
@@ -630,7 +629,7 @@ Training keeps the one-step residual objective of Section~\ref{sec:readout} and 
 multi-step terms evaluated on true windows: a 20-step integrated target and an end-of-life target
 that integrates up to 60 steps before the threshold crossing. Both are computed by rolling
 Equation~\ref{eq:state-update} along the true loss trajectory, and both act on $\delta_t$ and
-$c_t$ rather than on the one-step readout, so the rollout is optimized on the horizon on which it
+$\beta_t$ rather than on the one-step readout, so the rollout is optimized on the horizon on which it
 is evaluated.
 
 \section{Experiments}
@@ -682,9 +681,7 @@ metrics per starting point (SP): R\textsuperscript{2}, MAE (mean absolute error)
 RMSE (root mean squared error), and AE. Let TRUL be the true
 remaining useful life in cycles at an SP (cycles from the SP to the
 true EOL crossing), PRUL is the predicted RUL from the first threshold
-crossing of the predicted capacity sequence (taken at its first occurrence, so
-a single-sample dip counts even where the prediction recovers on the next
-step), and AE $= |\text{TRUL} - \text{PRUL}|$ is the absolute RUL error in
+crossing of the predicted capacity sequence, and AE $= |\text{TRUL} - \text{PRUL}|$ is the absolute RUL error in
 cycles.
 
 \emph{Training configuration.} All models use Adam (learning rate
