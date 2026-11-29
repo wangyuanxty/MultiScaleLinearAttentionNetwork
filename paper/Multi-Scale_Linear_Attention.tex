@@ -869,12 +869,9 @@ reproduction is ahead at one start point only, SP300 (MAE $0.0033$
 vs.\ $0.0038$, $p<10^{-3}$ over ten repeats). At SP400, the two are
 indistinguishable ($p=0.12$) and ours leads SP500 by $\sim$4$\times$
 (MAE $0.0041$ vs.\ $0.0167$). Figure~\ref{fig:regen}
-shows why the free-head readout tracks a $0.024$\,Ah local rise
-without overshoot, while a structurally monotonic predictor cannot
-represent this pattern at all. In practice, real
-fleet data is non-monotonic. A model with a structural monotonicity
-bias would systematically mis-schedule maintenance after recovery
-events.
+shows the readout following a $0.024$\,Ah local rise
+without overshoot, which is what scheduling around recovery events in
+non-monotonic fleet data requires.
 
 
 \begin{figure*}[!t]
@@ -882,9 +879,7 @@ events.
 \includegraphics[width=\textwidth]{fig_regen}
 \caption{PANASONIC test cell: full trajectory (left, green bands mark
 regeneration segments) and zoom on the strongest regeneration zone
-(right). The free-head model tracks the local capacity rise without
-overshoot; a structurally monotonic predictor cannot represent this
-pattern at all.}
+(right). The model tracks the local capacity rise without overshoot.}
 \label{fig:regen}
 \end{figure*}
 

@@ -1,201 +1,269 @@
-% Figure 2 — multi-scale linear-attention encoder and the exchange submodule.
-% Standalone: pdflatex fig_arch_tikz.tex -> fig_arch_tikz.pdf; the paper can
-% then \includegraphics it, or \input this file (both EM-safe, it sits in paper/).
-%
-% txfonts is what elsarticle's `times` option loads, so the figure's text and
-% math come from the same fonts as the body -- not a lookalike.
-\documentclass[border=2pt]{standalone}
+% Figure 2 — Multi-scale linear-attention encoder and cross-scale exchange.
+% Compile with: pdflatex fig_arch_tikz.tex
+\documentclass[border=3pt]{standalone}
 \usepackage[T1]{fontenc}
+\usepackage{amsmath}
 \usepackage{txfonts}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, calc}
+\usetikzlibrary{arrows.meta,calc}
 
-% restrained palette: cool slate ground, muted brass for the two aggregation
-% units, one deep ink for type and strokes.  No primaries.
-% Three muted families, each carrying meaning rather than decoration:
-%   sand  = the data path (capacity window in, readout out)
-%   slate = the encoder (patch embedding, layer 1, layer 2 by depth)
-%   brass = the two aggregation units (fuse, single-query attention)
-% Three branch families, so a colour identifies a branch rather than
-% decorating it: fine = teal, coarse = amber, medium = violet. Within a
-% branch the tone deepens with depth (scale/embed -> layer 1 -> layer 2).
-\definecolor{fink}{HTML}{2B3A45}
-\definecolor{datF}{HTML}{F2EFEA}
-\definecolor{datL}{HTML}{7A6F5F}
-\definecolor{veilF}{HTML}{FBFAF8}
-\definecolor{gridF}{HTML}{E8EBEE}
-\definecolor{teal1}{HTML}{E4F0EC}
-\definecolor{teal2}{HTML}{CBDFD9}
-\definecolor{teal3}{HTML}{B2D0C8}
-\definecolor{tealL}{HTML}{3E7268}
-\definecolor{amb1}{HTML}{F4EAD4}
-\definecolor{amb2}{HTML}{E8D6B4}
-\definecolor{amb3}{HTML}{DCC293}
-\definecolor{ambL}{HTML}{855F2C}
-\definecolor{vio1}{HTML}{E9E5F3}
-\definecolor{vio2}{HTML}{D5CDE7}
-\definecolor{vio3}{HTML}{C0B5D9}
-\definecolor{vioL}{HTML}{5C5178}
+% ---------------------------------------------------------------------
+% Shared palette with Figure 3
+% ---------------------------------------------------------------------
+\definecolor{ink}{HTML}{17293A}
+\definecolor{muted}{HTML}{4B6175}
+\definecolor{wire}{HTML}{526B7E}
+\definecolor{rulegray}{HTML}{CED9E1}
+\definecolor{paper}{HTML}{F5F8FA}
+
+% Branch colours: fine = teal, coarse = amber, medium = violet.
+\definecolor{fineink}{HTML}{00665D}
+\definecolor{finelane}{HTML}{F0F9F7}
+\definecolor{finelight}{HTML}{DDF4EF}
+\definecolor{finedeep}{HTML}{B9E7DE}
+
+\definecolor{coarseink}{HTML}{A94A16}
+\definecolor{coarselane}{HTML}{FEF7EF}
+\definecolor{coarselight}{HTML}{FCE8D6}
+\definecolor{coarsedeep}{HTML}{F5D0AF}
+
+\definecolor{medink}{HTML}{46377D}
+\definecolor{medlane}{HTML}{F7F4FC}
+\definecolor{medlight}{HTML}{EEE8FF}
+\definecolor{meddeep}{HTML}{DCD0F6}
+
+\definecolor{projink}{HTML}{245DA0}
+\definecolor{projfill}{HTML}{E6F0FC}
 
 \tikzset{
-  dat/.style = {draw=datL, fill=datF, rounded corners=1pt, align=center,
-                font=\footnotesize, inner sep=2.2pt, minimum height=6mm},
-  fine1/.style = {draw=tealL, fill=teal1, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=6mm},
-  fine2/.style = {draw=tealL, fill=teal2, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  fine3/.style = {draw=tealL, fill=teal3, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  coa1/.style = {draw=ambL, fill=amb1, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=6mm},
-  coa2/.style = {draw=ambL, fill=amb2, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  coa3/.style = {draw=ambL, fill=amb3, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  med1/.style = {draw=vioL, fill=vio1, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=6mm},
-  med2/.style = {draw=vioL, fill=vio2, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  med3/.style = {draw=vioL, fill=vio3, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2.2pt, minimum height=9mm},
-  hub/.style  = {draw=brassL, fill=brassF, circle, inner sep=1pt, font=\footnotesize},
-  att/.style  = {draw=brassL, fill=brassF, rounded corners=2pt, align=center,
-                font=\scriptsize, inner sep=1.5pt},
-  proj/.style = {draw=brassL, fill=brassF, rounded corners=1pt, align=center,
-                font=\footnotesize, inner sep=2.2pt, minimum height=6mm},
-  vec/.style  = {draw=fink!45, fill=veilF, inner sep=1pt},
-  tiny/.style = {font=\footnotesize, text=fink!88},
-  arr/.style  = {->, >={Stealth[length=1.6mm]}, semithick, fink!80},
-  bus/.style  = {semithick, fink!80},
-  exh/.style  = {<->, >={Stealth[length=1.4mm]}, semithick, ambL!85},
-  frame/.style= {draw=fink!30, thin},
+  block/.style={
+    rounded corners=1.5pt, line width=.55pt, outer sep=0pt,
+    font=\footnotesize, text=ink, align=center,
+    inner xsep=3pt, inner ysep=2.2pt,
+    minimum height=6mm
+  },
+  io/.style={block,draw=wire,fill=paper},
+  projection/.style={
+    block,draw=projink,fill=projfill,minimum width=7.0mm
+  },
+  vector/.style={
+    block,draw=projink,fill=white,
+    minimum width=4.7mm,minimum height=5.1mm,
+    inner xsep=1pt,inner ysep=1pt
+  },
+  attn/.style={
+    block,draw=coarseink,fill=coarselight,
+    minimum width=17.5mm,minimum height=22mm
+  },
+  junction block/.style={
+    circle,draw=coarseink,fill=coarselight,text=ink,
+    line width=.55pt,outer sep=0pt,inner sep=0pt,
+    minimum size=5.5mm,font=\footnotesize
+  },
+  panel/.style={
+    draw=rulegray,fill=white,line width=.48pt,rounded corners=2pt
+  },
+  panel title/.style={
+    anchor=west,inner sep=0pt,outer sep=0pt,
+    font=\sffamily\footnotesize\bfseries,text=ink
+  },
+  note/.style={
+    font=\scriptsize,text=muted,inner sep=0pt,outer sep=0pt
+  },
+  signal/.style={
+    font=\footnotesize,text=ink,inner sep=0pt,outer sep=0pt
+  },
+  bus/.style={
+    draw=wire,line width=.60pt,line cap=round,line join=round
+  },
+  flow/.style={
+    bus,-{Stealth[length=1.55mm,width=1.08mm]}
+  },
+  exchange flow/.style={
+    draw=coarseink,line width=.60pt,line cap=round,
+    dash pattern=on 1.5pt off 1.05pt,
+    {Stealth[length=1.28mm,width=.94mm]}-{Stealth[length=1.28mm,width=.94mm]}
+  }
 }
-\definecolor{brassF}{HTML}{EFDCC6}
-\definecolor{brassL}{HTML}{8B6636}
 
-\newcommand{\stategrid}[3]{%
-  % #1 x, #2 y, #3 cell size — 4x4 grid whose lower-left corner is (#1,#2)
-  \foreach \i in {0,...,3} {%
-    \foreach \j in {0,...,3} {%
-      \draw[very thin, fink!35, fill=gridF]
-        (#1+\i*#3,#2+\j*#3) rectangle ++(#3,#3);}}}
+% 4 x 4 state glyph. Arguments: x, y, stroke colour, fill colour.
+\newcommand{\stategrid}[4]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \filldraw[draw=#3,fill=#4,line width=.42pt]
+      (0,0) rectangle (.56,.56);
+    \foreach \d in {.14,.28,.42}{%
+      \draw[#3!70,line width=.30pt] (\d,0) -- (\d,.56);
+      \draw[#3!70,line width=.30pt] (0,\d) -- (.56,\d);
+    }
+  \end{scope}%
+}
+
+% Lane: node suffix, y, colour family, label, patch size, token count.
+\newcommand{\encoderlane}[6]{%
+  \fill[#3lane,rounded corners=2pt]
+    (2.12,{#2-.54}) rectangle (11.14,{#2+.54});
+
+  \node[block,draw=#3ink,fill=#3light,minimum width=19mm]
+    (scale-#1) at (3.20,#2)
+    {\textcolor{#3ink}{\textbf{#4}}\\[-1pt]
+     {\scriptsize patch #5 \enspace\textperiodcentered\enspace #6 tokens}};
+
+  \node[block,draw=#3ink,fill=#3light,minimum width=17mm]
+    (embed-#1) at (5.40,#2)
+    {Patch\\embedding};
+
+  \node[block,draw=#3ink,fill=#3light,
+        minimum width=18.8mm,minimum height=8.4mm]
+    (layer1-#1) at (7.63,#2)
+    {Linear attention\\Layer 1\\[-1pt]
+     {\scriptsize\textcolor{#3ink}{8\,KiB state}}};
+
+  \node[block,draw=#3ink,fill=#3deep,
+        minimum width=18.8mm,minimum height=8.4mm]
+    (layer2-#1) at (9.91,#2)
+    {Linear attention\\Layer 2\\[-1pt]
+     {\scriptsize\textcolor{#3ink}{8\,KiB state}}};
+
+  \draw[flow] (scale-#1.east) -- (embed-#1.west);
+  \draw[flow] (embed-#1.east) -- (layer1-#1.west);
+  \draw[flow] (layer1-#1.east) -- (layer2-#1.west);
+}
+
+% Detail panel: x-origin, panel letter, branch label, subscript, colour family.
+\newcommand{\exchangePanel}[5]{%
+  \begin{scope}[shift={(#1,0)}]
+    \draw[panel] (0,.05) rectangle (9.00,3.70);
+
+    \node[panel title] at (.24,3.43)
+      {\textcolor{#5ink}{(#2)}\enspace
+       Cross-scale exchange: \textcolor{#5ink}{#3}};
+    \draw[rulegray,line width=.42pt] (.24,3.19) -- (8.76,3.19);
+    \draw[#5ink,line width=1.05pt] (.24,3.19) -- (.64,3.19);
+
+    % State sources: coarse state supplies q; target state supplies k and v.
+    \stategrid{.32}{1.90}{coarseink}{coarselight}
+    \node[note,anchor=west,text=coarseink] at (.32,2.65)
+      {Coarse state $S$};
+
+    \stategrid{.32}{.615}{#5ink}{#5light}
+    \node[note,anchor=west,text=#5ink] at (.32,.39)
+      {#3 state $S$};
+
+    % Matching input ports on the attention block.
+    \foreach \role/\row in {q/2.18,k/1.31,v/.48}{
+      \node[projection] (w-#2-\role) at (2.47,\row)
+        {$W_{\role}$};
+      \node[vector] (vec-#2-\role) at (3.61,\row)
+        {$\role$};
+      \draw[flow] (w-#2-\role.east) -- (vec-#2-\role.west);
+    }
+
+    \draw[flow] (.88,2.18) -- (w-#2-q.west);
+
+    % One state net with a true T-junction, then independent k and v ports.
+    \draw[bus] (.88,.895) -- (1.71,.895);
+    \draw[bus] (1.71,.48) -- (1.71,1.31);
+    \draw[flow] (1.71,1.31) -- (w-#2-k.west);
+    \draw[flow] (1.71,.48) -- (w-#2-v.west);
+    \fill[wire] (1.71,.895) circle[radius=1pt];
+
+    \node[attn] (attention-#2) at (5.18,1.31)
+      {Single-query\\attention};
+
+    \foreach \role in {q,k,v}{
+      \draw[flow] (vec-#2-\role.east)
+        -- (attention-#2.west |- vec-#2-\role);
+    }
+
+    \node[junction block] (sum-#2) at (7.25,1.31) {$+$};
+    \node[signal] (res-#2) at (5.18,2.78) {$h_{#4}$};
+    \node[signal,anchor=west] (out-#2) at (8.12,1.31)
+      {$h_{#4}'$};
+
+    % Residual bypass enters from above; attention enters from the left.
+    \draw[flow,draw=#5ink] (res-#2.east) -| (sum-#2.north);
+    \draw[flow] (attention-#2.east)
+      -- node[note,above=2pt,text=coarseink] {$c_{#4}$}
+      (sum-#2.west);
+    \draw[flow] (sum-#2.east) -- (out-#2.west);
+
+    \node[note,anchor=north] at (7.25,.83)
+      {$h_{#4}'=h_{#4}+c_{#4}$};
+  \end{scope}%
+}
 
 \begin{document}
-\begin{tikzpicture}
+\begin{tikzpicture}[x=1cm,y=1cm]
 
-% ===================================================================== (a)
-\def\yA{2.15} \def\yB{0} \def\yC{-2.15}
-\def\busL{2.10} \def\busR{12.45}
+% =====================================================================
+% (a) Encoder overview
+% =====================================================================
+\draw[panel] (0,4.05) rectangle (18.32,9.08);
 
-% swim lanes: a faint wash behind each branch, so the three paths read
-% as lanes without turning the plate into a banner
-\foreach \laneY/\laneC in {2.15/teal1, 0/amb1, -2.15/vio1}{
-  \fill[\laneC!55, rounded corners=4pt]
-    (2.30,\laneY-0.62) rectangle (12.70,\laneY+0.62);
+\node[panel title] at (.24,8.79)
+  {\textcolor{projink}{(a)}\enspace Multi-scale linear-attention encoder};
+
+\draw[rulegray,line width=.42pt] (.24,8.53) -- (18.08,8.53);
+\draw[projink,line width=1.05pt] (.24,8.53) -- (.69,8.53);
+
+% Shared legend replaces the four repeated exchange annotations.
+\draw[exchange flow] (13.67,8.79) -- (14.36,8.79);
+\node[note,anchor=west] at (14.51,8.79)
+  {Cross-scale exchange};
+
+\encoderlane{f}{7.82}{fine}{Fine}{2}{32}
+\encoderlane{c}{6.31}{coarse}{Coarse}{8}{8}
+\encoderlane{m}{4.80}{med}{Medium}{4}{16}
+
+% Shared input fan-out.
+\node[io,minimum width=15.0mm,minimum height=10mm]
+  (window) at (.93,6.31) {Capacity\\window\\[-1pt]$W=64$};
+
+\draw[bus] (window.east) -- (1.95,6.31);
+\draw[bus] (1.95,4.80) -- (1.95,7.82);
+\foreach \branch in {f,c,m}{
+  \draw[flow] (1.95,0 |- scale-\branch.west)
+    -- (scale-\branch.west);
+}
+\fill[wire] (1.95,6.31) circle[radius=1.02pt];
+
+% Vertical, bidirectional exchange between adjacent branches at each depth.
+% The detailed query/key/value directions are shown in panels (b) and (c).
+\foreach \depth in {1,2}{
+  \draw[exchange flow,shorten <=.6pt,shorten >=.6pt]
+    (layer\depth-f.south) -- (layer\depth-c.north);
+  \draw[exchange flow,shorten <=.6pt,shorten >=.6pt]
+    (layer\depth-c.south) -- (layer\depth-m.north);
 }
 
-\node[dat, minimum height=13mm] (win) at (1.00,0) {capacity window\\$W=64$};
-\node[hub, minimum size=7mm] (fuse) at (13.10,0) {fuse};
+% Three independent inputs terminate at three different Fuse ports.
+\node[junction block,minimum size=8.1mm] (fuse) at (11.91,6.31)
+  {Fuse};
 
-\node[fine1] (sA) at (3.35,\yA) {fine, patch 2\\\scriptsize 32 tokens};
-\node[coa1] (sB) at (3.35,\yB) {coarse, patch 8\\\scriptsize 8 tokens};
-\node[med1] (sC) at (3.35,\yC) {medium, patch 4\\\scriptsize 16 tokens};
+\draw[flow,draw=fineink] (layer2-f.east) -| (fuse.north);
+\draw[flow,draw=coarseink] (layer2-c.east) -- (fuse.west);
+\draw[flow,draw=medink] (layer2-m.east) -| (fuse.south);
 
-\node[fine1] (eA) at (5.85,\yA) {patch embedding};
-\node[coa1] (eB) at (5.85,\yB) {patch embedding};
-\node[med1] (eC) at (5.85,\yC) {patch embedding};
+% Readout head: one horizontal track.
+\node[io,minimum width=12.5mm,minimum height=9.2mm]
+  (last) at (13.27,6.31) {Last-token\\readout};
+\node[io,minimum width=12.0mm,minimum height=9.2mm]
+  (lin1) at (14.82,6.31) {Linear 128\\$+$ GELU};
+\node[io,minimum width=9.2mm,minimum height=9.2mm]
+  (lin2) at (16.16,6.31) {Linear\\1};
+\node[signal,align=center] (forecast) at (17.51,6.31)
+  {Capacity\\at $t+1$};
 
-\node[fine2] (aA) at (8.50,\yA) {linear-attention\\layer 1\\\scriptsize 8 KB state};
-\node[coa2] (aB) at (8.50,\yB) {linear-attention\\layer 1\\\scriptsize 8 KB state};
-\node[med2] (aC) at (8.50,\yC) {linear-attention\\layer 1\\\scriptsize 8 KB state};
-\node[fine3] (bA) at (10.85,\yA){linear-attention\\layer 2\\\scriptsize 8 KB state};
-\node[coa3] (bB) at (10.85,\yB){linear-attention\\layer 2\\\scriptsize 8 KB state};
-\node[med3] (bC) at (10.85,\yC){linear-attention\\layer 2\\\scriptsize 8 KB state};
+\draw[flow] (fuse.east) -- (last.west);
+\draw[flow] (last.east) -- (lin1.west);
+\draw[flow] (lin1.east) -- (lin2.west);
+\draw[flow] (lin2.east) -- (forecast.west);
 
-% fan out from the window: one spine to the left of every block, then a stub
-% with the arrowhead into each branch.  The spine itself carries no arrows.
-\draw[bus] (win.east) -- (\busL,0);
-\draw[bus] (\busL,\yC) -- (\busL,\yA);
-\draw[arr] (\busL,\yA) -- (sA.west);
-\draw[arr] (\busL,\yB) -- (sB.west);
-\draw[arr] (\busL,\yC) -- (sC.west);
-
-\foreach \r in {A,B,C}{
-  \draw[arr] (s\r) -- (e\r);
-  \draw[arr] (e\r) -- (a\r);
-  \draw[arr] (a\r) -- (b\r);
-  \draw[bus] (b\r.east) -- (\busR,\csname y\r\endcsname);
-}
-% gather on one spine, then a single arrowhead into the hub
-\draw[bus] (\busR,\yC) -- (\busR,\yA);
-\draw[arr] (\busR,0) -- (fuse.west);
-
-% cross-scale exchange: the coarse state is the query for the other branches
-\foreach \x in {8.50,10.85}{
-  \draw[exh] (\x,0.55) -- (\x,1.60);
-  \draw[exh] (\x,-0.55) -- (\x,-1.60);
-  \node[tiny, anchor=east, align=right] at ($(\x,1.07)+(-0.09,0)$) {cross-scale\\exchange};
-  \node[tiny, anchor=east, align=right] at ($(\x,-1.07)+(-0.09,0)$) {cross-scale\\exchange};
-}
-
-\node[dat, font=\scriptsize, text width=9mm, minimum height=13mm,
-                        inner sep=1pt, align=center] (last) at (14.30,0) {last-token\\readout};
-\node[dat, font=\scriptsize, text width=9mm, minimum height=13mm,
-                        inner sep=1pt, align=center] (lin1) at (15.55,0) {Linear 128\\+ GELU};
-\node[dat, font=\scriptsize, text width=9mm, minimum height=13mm,
-                        inner sep=1pt, align=center] (lin2) at (16.70,0){Linear\\1};
-\node[font=\footnotesize, anchor=west] (out) at (17.45,0){capacity, $t+1$};
-\draw[arr] (fuse) -- (last.west);
-\draw[arr] (last) -- (lin1);
-\draw[arr] (lin1) -- (lin2);
-\draw[arr] (lin2) -- (out.west);
-
-\node[anchor=south east, font=\footnotesize] at (19.15,-2.65) {(a)};
-\draw[frame] (-0.15,-2.95) rectangle (19.25,3.05);
-
-% ===================================================================== (b)(c)
-% Exchange submodule.  The attention unit is a rounded rectangle, not a circle,
-% so the three projections enter its left edge as three clean horizontal arrows.
-\newcommand{\exchange}[3]{% #1 x-origin, #2 branch name, #3 coefficient
-  \begin{scope}[shift={(#1,-6.90)}]
-    \node[tiny, anchor=west] at (0.05,3.50) {Cross-scale exchange, #2 branch};
-
-    \stategrid{0.10}{2.25}{0.18}
-    \node[tiny, anchor=north west] at (0.10,2.13) {coarse state $S$};
-    \stategrid{0.10}{0.95}{0.18}
-    \node[tiny, anchor=north west] at (0.10,0.83) {#2 state $S$};
-
-    \node[proj, minimum width=7mm] (wq) at (2.20,2.60) {$W_q$};
-    \node[proj, minimum width=7mm] (wk) at (2.20,1.60) {$W_k$};
-    \node[proj, minimum width=7mm] (wv) at (2.20,0.95) {$W_v$};
-    \node[vec, minimum width=3mm, minimum height=8mm] (q) at (3.30,2.60) {$q$};
-    \node[vec, minimum width=3mm, minimum height=5mm] (k) at (3.30,1.60) {$k$};
-    \node[vec, minimum width=3mm, minimum height=5mm] (v) at (3.30,0.95) {$v$};
-
-    \draw[arr] (0.84,2.60) -- (wq);  \draw[arr] (wq) -- (q);
-    \draw[arr] (0.84,1.60) -- (wk);  \draw[arr] (wk) -- (k);
-    \draw[arr] (0.84,0.95) -- (wv);  \draw[arr] (wv) -- (v);
-
-    \node[att, minimum width=18mm, minimum height=19mm] (att) at (4.95,1.78)
-         {single-query\\attention};
-    \draw[arr] (q.east) -- (att.west |- q);
-    \draw[arr] (k.east) -- (att.west |- k);
-    \draw[arr] (v.east) -- (att.west |- v);
-
-    \node[font=\footnotesize] (cf) at (6.28,1.78) {$c_{#3}$};
-    \draw[arr] (att.east) -- (cf);
-    \node[hub, draw=brassL, fill=brassF, minimum size=4.6mm, inner sep=0pt] (plus) at (6.90,1.78) {$+$};
-    \draw[arr] (cf) -- (plus);
-    \node[font=\scriptsize, anchor=west] at (7.20,1.78) {$h_{#3}' = h_{#3} + c_{#3}$};
-  \end{scope}}
-
-\exchange{0.65}{fine}{f}
-\exchange{10.20}{medium}{m}
-
-\draw[frame] (-0.15,-6.45) rectangle (9.65,-3.20);
-\draw[frame] ( 9.70,-6.45) rectangle (19.25,-3.20);
-\node[anchor=south east, font=\footnotesize] at (9.57,-6.42) {(b)};
-\node[anchor=south east, font=\footnotesize] at (19.17,-6.42) {(c)};
+% =====================================================================
+% (b), (c) Exchange details — identical geometry for direct comparison.
+% =====================================================================
+\exchangePanel{0}{b}{Fine}{f}{fine}
+\exchangePanel{9.32}{c}{Medium}{m}{med}
 
 \end{tikzpicture}
 \end{document}

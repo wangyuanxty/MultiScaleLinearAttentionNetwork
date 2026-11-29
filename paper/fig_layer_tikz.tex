@@ -1,118 +1,248 @@
-% Figure 3 — one linear-attention layer.
-% Standalone: pdflatex fig_layer_tikz.tex -> fig_layer_tikz.pdf.
-% txfonts = the fonts elsarticle's `times` option loads, matching the body.
-% Same palette tokens as Figure 2 so the two plates read as one system.
-\documentclass[border=2pt]{standalone}
+% Figure 3 — One linear-attention layer
+% Compile with: pdflatex fig_layer_tikz.tex
+\documentclass[border=3pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
 \usepackage{txfonts}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, calc, fit}
+\usetikzlibrary{arrows.meta,calc}
 
-\definecolor{fink}{HTML}{2B3A45}
-\definecolor{sandF}{HTML}{F2EFEA}
-\definecolor{sandL}{HTML}{7A6F5F}
-\definecolor{slate1}{HTML}{E9EEF2}
-\definecolor{slate2}{HTML}{D6E0E8}
-\definecolor{slateL}{HTML}{4E6371}
-\definecolor{brassF}{HTML}{EFDCC6}
-\definecolor{brassL}{HTML}{8B6636}
-\definecolor{veilF}{HTML}{FBFAF8}
+% ---------------------------------------------------------------------
+% Palette
+% ---------------------------------------------------------------------
+\definecolor{ink}{HTML}{17293A}
+\definecolor{muted}{HTML}{4B6175}
+\definecolor{wire}{HTML}{526B7E}
+\definecolor{rulegray}{HTML}{CED9E1}
+\definecolor{paper}{HTML}{F5F8FA}
+
+\definecolor{projblue}{HTML}{245DA0}
+\definecolor{bluewash}{HTML}{E6F0FC}
+\definecolor{gateorange}{HTML}{A94A16}
+\definecolor{orangewash}{HTML}{FCE8D6}
+\definecolor{readteal}{HTML}{00665D}
+\definecolor{tealwash}{HTML}{DDF4EF}
+\definecolor{statefill}{HTML}{46377D}
+\definecolor{statepale}{HTML}{EEE8FF}
 
 \tikzset{
-  dat/.style  = {draw=sandL, fill=sandF, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2pt, minimum height=6mm},
-  proj/.style = {draw=slateL, fill=slate1, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2pt, minimum height=6mm},
-  gate/.style = {draw=brassL, fill=brassF, rounded corners=1pt, align=center,
-                 font=\footnotesize, inner sep=2pt, minimum height=6mm},
-  hub/.style  = {draw=brassL, fill=brassF, circle, align=center,
-                 font=\footnotesize, inner sep=1.5pt},
-  st/.style   = {draw=fink, fill=fink, text=white, rounded corners=1pt,
-                 align=center, font=\footnotesize, inner sep=3pt},
-  vec/.style  = {draw=sandL, fill=veilF, inner sep=1pt},
-  note/.style = {font=\scriptsize, text=fink!85},
-  head/.style = {font=\footnotesize, text=fink!90},
-  arr/.style  = {->, >={Stealth[length=1.5mm]}, semithick, fink!85},
-  bus/.style  = {semithick, fink!85},
+  block/.style={
+    rounded corners=1.5pt,
+    line width=.55pt,
+    outer sep=0pt,
+    font=\footnotesize,
+    text=ink,
+    align=center,
+    inner xsep=3.5pt,
+    inner ysep=2.2pt,
+    minimum height=5.7mm
+  },
+  io block/.style={
+    block, draw=ink, fill=paper, minimum width=6.4mm
+  },
+  projection/.style={
+    block, draw=projblue, fill=bluewash
+  },
+  gate block/.style={
+    block, draw=gateorange, fill=orangewash
+  },
+  update block/.style={
+    gate block, minimum width=16mm, minimum height=9.2mm
+  },
+  state block/.style={
+    block, draw=statefill, fill=statefill, text=white,
+    minimum width=23mm, minimum height=13.5mm
+  },
+  read block/.style={
+    block, draw=readteal, fill=tealwash, minimum width=11.6mm
+  },
+  output block/.style={
+    block, draw=readteal, fill=tealwash
+  },
+  section title/.style={
+    anchor=west, inner sep=0pt, outer sep=0pt,
+    font=\sffamily\footnotesize\bfseries, text=ink
+  },
+  group title/.style={
+    anchor=west, inner sep=0pt, outer sep=0pt,
+    font=\sffamily\scriptsize\bfseries
+  },
+  note/.style={
+    font=\scriptsize, text=muted, inner sep=0pt, outer sep=0pt
+  },
+  signal/.style={
+    anchor=west, inner sep=0pt, outer sep=0pt,
+    font=\footnotesize, text=ink
+  },
+  bus/.style={
+    draw=wire, line width=.58pt, line cap=round, line join=round
+  },
+  flow/.style={
+    bus, -{Stealth[length=1.55mm,width=1.10mm]}
+  },
+  gate bus/.style={bus,draw=gateorange},
+  gate flow/.style={flow,draw=gateorange},
+  state flow/.style={flow,draw=statefill},
+  read flow/.style={flow,draw=readteal},
+  cellglyph/.style={draw=projblue,line width=.36pt}
 }
 
-\newcommand{\conv}[2]{% #1 name, #2 y
-  \node[proj, minimum width=13mm, font=\scriptsize] (cv#1) at (4.30,#2) {conv $k{=}4$};}
-\newcommand{\barq}[2]{% #1 name, #2 y
-  \foreach \i in {0,...,3}{%
-    \draw[very thin, sandL, fill=sandF]
-      (5.35,#2-0.22+\i*0.11) rectangle ++(0.22,0.11);}}
-
+% #1: left x; #2: right x; #3: accent; #4: number; #5: title
+\newcommand{\sectionband}[5]{%
+  \node[section title] at (#1,6.10)
+    {\textcolor{#3}{#4}\enspace #5};
+  \draw[rulegray,line width=.42pt] (#1,5.86) -- (#2,5.86);
+  \draw[#3,line width=1.10pt] (#1,5.86) -- ++(.40,0);
+}
 
 \begin{document}
-\begin{tikzpicture}
+\begin{tikzpicture}[x=1cm,y=1cm]
 
-% ---------------------------------------------------------------- input
-\node[dat] (xt) at (0.35,4.00) {$x_t$};
-\coordinate (split) at (1.20,4.00);
-\draw[arr] (xt.east) -- (split);
-\draw[bus] (split) -- ++(0,2.55);   % up to the gate row
-\draw[bus] (split) -- ++(0,-1.15);  % down to the last projection row
+% ---------------------------------------------------------------------
+% Section headers
+% ---------------------------------------------------------------------
+\sectionband{.06}{6.15}{projblue}{01}{Input transforms}
+\sectionband{6.45}{11.08}{statefill}{02}{Recurrent state}
+\sectionband{11.38}{16.48}{readteal}{03}{Output}
 
-% ---------------------------------------------------------------- gates
-\node[head, anchor=west] at (2.20,7.05) {Gates};
-\node[proj] (fproj) at (2.85,6.55) {$F_{\text{proj}}$};
-\draw[arr] (split |- fproj.west) -- (fproj.west);
+% ---------------------------------------------------------------------
+% Input bus
+% ---------------------------------------------------------------------
+\node[io block] (xt) at (.38,2.48) {$x_t$};
+\draw[bus] (xt.east) -- (1.16,2.48);
+\draw[bus] (1.16,.72) -- (1.16,4.50);
 
-\node[gate] (decay) at (4.95,6.95) {decay $\alpha_t$};
-\node[gate] (erase) at (4.95,6.25) {erase $b_t$};
-\node[gate] (write) at (4.95,5.55) {write $w_t$};
-\foreach \g in {decay,erase,write}{\draw[arr] (fproj.east) -- (\g.west);}
+% ---------------------------------------------------------------------
+% Gate projection and shared fan-out
+% ---------------------------------------------------------------------
+\node[group title,text=gateorange] at (1.67,5.46) {Gates};
 
-\node[hub, minimum size=12mm] (upd) at (7.35,6.25) {gated\\update};
-\foreach \g in {decay,erase,write}{\draw[arr] (\g.east) -- (upd.west);}
+\node[projection,minimum width=10.5mm] (fp) at (2.23,4.50)
+  {$F_{\mathrm{proj}}$};
 
-% ---------------------------------------------------------- projections
-\node[head, anchor=west] at (2.20,4.95) {Projections};
-\foreach \n/\y in {v/4.45, k/3.65, q/2.85}{
-  \node[proj] (w\n) at (2.85,\y) {$W_{\n}$};
-  \node[proj, minimum width=13mm, font=\scriptsize] (cv\n) at (4.45,\y) {conv $k{=}4$};
-  \foreach \i in {0,...,3}{%
-    \draw[very thin, sandL, fill=sandF]
-      (5.40,\y-0.22+\i*0.11) rectangle ++(0.22,0.11);}
-  \node[font=\footnotesize, anchor=west] at (5.70,\y) {$\n_t$};
-  \draw[arr] (split |- w\n.west) -- (w\n.west);
-  \draw[arr] (w\n.east) -- (cv\n.west);
-  \draw[arr] (cv\n.east) -- (5.40,\y);
+\node[gate block,minimum width=16mm] (decay) at (4.16,5.22)
+  {decay $\alpha_t$};
+\node[gate block,minimum width=16mm] (erase) at (4.16,4.50)
+  {erase $b_t$};
+\node[gate block,minimum width=16mm] (write) at (4.16,3.78)
+  {write $w_t$};
+
+\draw[flow] (1.16,4.50) -- (fp.west);
+\draw[gate bus] (fp.east) -- (3.02,4.50);
+\draw[gate bus] (3.02,3.78) -- (3.02,5.22);
+
+\foreach \g in {decay,erase,write} {
+  \draw[gate flow] (3.02,0 |- \g.west) -- (\g.west);
 }
-\node[note, anchor=west] at (5.70,3.28) {L2-norm};
-\node[note, anchor=west] at (5.70,2.48) {L2-norm};
+\fill[gateorange] (3.02,4.50) circle[radius=1.05pt];
 
-% -------------------------------------------------------------- the state
-\node[st, minimum width=27mm, minimum height=16mm] (st) at (9.55,6.25)
-     {$S_t$\\[1pt]\scriptsize $4{\times}16{\times}32 = 8$\,KB};
-\draw[arr] (upd.east) -- (st.west);
-\node[note, anchor=west, align=left] at (11.05,6.25)
-     {does not grow\\with sequence length};
+% ---------------------------------------------------------------------
+% Three equally spaced projection rows
+% ---------------------------------------------------------------------
+\node[group title,text=projblue] at (1.67,3.10) {Projections};
 
-% ------------------------------------------- k and v write into the state
-\draw[arr] (6.25,4.45) -- (6.93,4.45) -- (upd.225);
-\draw[arr] (6.25,3.65) -- (7.78,3.65) -- (upd.315);
+\foreach \sym/\yy in {v/2.48,k/1.60,q/.72} {
+  \node[projection,minimum width=8.5mm]
+    (w-\sym) at (2.23,\yy) {$W_{\sym}$};
 
-% ---------------------------------------------------------------- readout
-\node[hub, minimum size=12mm] (read) at (9.55,4.35) {read};
-\draw[arr] (st.south) -- (read.north);
-\draw[arr] (5.70+0.55,2.85) -- (8.60,2.85) -- (8.60,4.35) -- (read.west);
-\node[note, anchor=south] at (7.85,2.95) {$o_t = S_t^{\top} q_t$};
+  \node[projection,minimum width=14.5mm,font=\scriptsize]
+    (conv-\sym) at (4.16,\yy) {conv.\ $k{=}4$};
 
-\node[proj, font=\scriptsize] (norm) at (11.55,4.35) {RMSNorm};
-\node[proj, minimum size=7mm] (mul) at (12.85,4.35) {$\times$};
-\node[proj, font=\scriptsize, align=center] (lin) at (14.30,4.35) {Linear\\$128\to64$};
-\node[dat] (mt) at (15.75,4.35) {$m_t$};
-\draw[arr] (read.east) -- (norm.west);
-\draw[arr] (norm.east) -- (mul.west);
-\draw[arr] (mul.east) -- (lin.west);
-\draw[arr] (lin.east) -- (mt.west);
+  % Four-cell glyph, centered on the signal track.
+  \path[cellglyph,fill=bluewash]
+    (5.23,{\yy-.20}) rectangle (5.47,{\yy+.20});
+  \foreach \dy in {-.10,0,.10} {
+    \draw[cellglyph] (5.23,{\yy+\dy}) -- (5.47,{\yy+\dy});
+  }
 
-\node[font=\footnotesize, anchor=south] (silu) at (12.85,5.35)
-     {$\mathrm{SiLU}(g_{\text{proj}}(x_t))$};
-\draw[arr] (silu) -- (mul.north);
+  \node[signal] (sig-\sym) at (5.66,\yy) {$\sym_t$};
+  \coordinate (out-\sym) at ([xshift=3pt]sig-\sym.east);
+
+  \draw[flow] (1.16,\yy) -- (w-\sym.west);
+  \draw[flow] (w-\sym.east) -- (conv-\sym.west);
+  \draw[flow] (conv-\sym.east) -- (5.23,\yy);
+}
+
+\node[note,anchor=west] at (5.66,1.31) {$\ell_2$-norm};
+\node[note,anchor=west] at (5.66,.43) {$\ell_2$-norm};
+
+\foreach \yy in {4.50,2.48,1.60,.72} {
+  \fill[wire] (1.16,\yy) circle[radius=1.05pt];
+}
+
+% ---------------------------------------------------------------------
+% Gated update: three independent gate tracks and two data tracks
+% ---------------------------------------------------------------------
+\node[update block] (upd) at (7.32,4.50) {Gated\\update};
+
+\coordinate (decay-port) at ([yshift= 2.4mm]upd.west);
+\coordinate (erase-port) at (upd.west);
+\coordinate (write-port) at ([yshift=-2.4mm]upd.west);
+
+% Upper and lower routes bend in the same routing column.
+% Neither touches the middle route.
+\coordinate (gate-lane) at (6.05,0);
+\draw[gate flow] (decay.east)
+  -- (gate-lane |- decay.east)
+  -- (gate-lane |- decay-port)
+  -- (decay-port);
+\draw[gate flow] (erase.east) -- (erase-port);
+\draw[gate flow] (write.east)
+  -- (gate-lane |- write.east)
+  -- (gate-lane |- write-port)
+  -- (write-port);
+
+% The higher data row uses the nearer vertical lane.
+% This ordering keeps the value and key wires from crossing.
+\coordinate (v-port) at ([xshift=-2.8mm]upd.south);
+\coordinate (k-port) at ([xshift= 2.8mm]upd.south);
+\draw[flow] (out-v) -| (v-port);
+\draw[flow] (out-k) -| (k-port);
+
+% ---------------------------------------------------------------------
+% State and readout share a vertical axis
+% ---------------------------------------------------------------------
+\node[state block] (state) at (9.78,4.50) {%
+  {\normalsize $S_t$}\\[2pt]
+  {\scriptsize\textcolor{statepale}{$4{\times}16{\times}32$}}\\[1pt]
+  {\scriptsize\textcolor{statepale}{8\,KiB (FP32)}}%
+};
+\node[read block] (read) at (9.78,2.48) {Read};
+
+\draw[state flow] (upd.east) -- (state.west);
+\draw[state flow] (state.south) -- (read.north);
+
+\coordinate (state-mid) at ($(state.south)!.5!(read.north)$);
+\node[note,anchor=west] at ([xshift=2mm]state-mid)
+  {Fixed-size state};
+
+\coordinate (q-lane) at (8.42,0);
+\draw[flow] (out-q) -- (q-lane |- out-q) |- (read.west);
+\node[note,text=readteal] at (9.78,1.91)
+  {$o_t=S_t^{\top}q_t$};
+
+% ---------------------------------------------------------------------
+% Output: one horizontal signal track, one vertical modulation track
+% ---------------------------------------------------------------------
+\node[output block,font=\scriptsize,minimum width=12.2mm]
+  (norm) at (11.73,2.48) {RMSNorm};
+
+\node[gate block,minimum width=6.5mm]
+  (mul) at (13.27,2.48) {$\times$};
+
+\node[output block,font=\scriptsize,minimum width=12.5mm]
+  (linear) at (14.82,2.48) {Linear\\$128\to64$};
+
+\node[io block] (mt) at (16.16,2.48) {$m_t$};
+
+\node[gate block,minimum width=23mm] (silu) at (13.27,3.78)
+  {$\mathrm{SiLU}\!\left(g_{\mathrm{proj}}(x_t)\right)$};
+
+\draw[read flow] (read.east) -- (norm.west);
+\draw[flow] (norm.east) -- (mul.west);
+\draw[gate flow] (silu.south) -- (mul.north);
+\draw[flow] (mul.east) -- (linear.west);
+\draw[flow] (linear.east) -- (mt.west);
 
 \end{tikzpicture}
 \end{document}
