@@ -104,13 +104,13 @@ def fig_compare():
             "TimeMixer": 0.0228, "TimesNet": 0.0292, "PatchTST": 0.0204,
             "MambaSimple": 0.0246, "ModernTCN": 0.0130, "Autoformer": 0.0226,
             "FEDformer": 0.0195, "iTransformer": 0.0080, "PathFormer": 0.0225,
-            "PatchFormer": 0.0068, "RUL-Mamba": 0.0090, "Ours": 0.0078,
+            "PatchFormer": 0.0068, "RUL-Mamba": 0.0090, "Ours": 0.0075,
         },
         "TJU": {
             "TimeMixer": 0.0093, "TimesNet": 0.0146, "PatchTST": 0.0071,
             "MambaSimple": 0.0107, "ModernTCN": 0.0015, "Autoformer": 0.0049,
             "FEDformer": 0.0056, "iTransformer": 0.0018, "PathFormer": 0.0121,
-            "PatchFormer": 0.0016, "RUL-Mamba": 0.0015, "Ours": 0.0012,
+            "PatchFormer": 0.0016, "RUL-Mamba": 0.0015, "Ours": 0.0011,
         },
         "CALCE": {
             "TimeMixer": 0.0291, "TimesNet": 0.0461, "PatchTST": 0.0235,
@@ -123,12 +123,12 @@ def fig_compare():
             "PatchFormer": 0.0079, "RUL-Mamba": 0.0189, "Ours": 0.0039,
         },
         "MIT": {
-            "PatchFormer": 0.0008, "RUL-Mamba": 0.0016, "Ours": 0.0007,
+            "PatchFormer": 0.0008, "RUL-Mamba": 0.0016, "Ours": 0.0006,
         },
         "GOTION": {
             "ModernTCN": 0.0581, "Autoformer": 0.0731, "FEDformer": 0.0749,
             "iTransformer": 0.0597, "PathFormer": 0.1965,
-            "PatchFormer": 0.0568, "RUL-Mamba": 0.0558, "Ours": 0.0514,
+            "PatchFormer": 0.0568, "RUL-Mamba": 0.0558, "Ours": 0.0516,
         },
     }
     fig, axes = plt.subplots(3, 2, figsize=(7.8, 8.6), sharey=True)

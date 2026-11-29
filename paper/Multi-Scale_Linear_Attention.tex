@@ -509,7 +509,7 @@ The exchange is additive (residual, no gating) and applied
 per layer. A parameter-matched ablation
 (Section~\ref{sec:ablation}) isolates its contribution: with both arms
 grown to the same parameter count on PANASONIC, the exchange lowers
-per-SP MAE by $5.7\,\%$ on average ($p=0.014$), winning $22$ of the $30$
+per-SP MAE by $5.7\,\%$ on average ($p=0.049$), winning $23$ of the $30$
 (starting point, seed) pairs.
 
 An interpretability analysis (Section~\ref{sec:stages}) reveals that
@@ -758,24 +758,24 @@ per-SP protocol (a fresh model per (SP, seed)).}
 \toprule
 Dataset & SP & TRUL & MAE & RMSE & R\textsuperscript{2} & AE \\
 \midrule
-CALCE & 300 & 339 & 0.0065$_{\pm0.0007}$ & 0.0145$_{\pm0.0013}$ & 0.9951$_{\pm0.0008}$ & 3.2 \\
-  & 400 & 239 & 0.0077$_{\pm0.0010}$ & 0.0169$_{\pm0.0019}$ & 0.9933$_{\pm0.0015}$ & 2.5 \\
-  & 500 & 139 & 0.0091$_{\pm0.0016}$ & 0.0194$_{\pm0.0028}$ & 0.9898$_{\pm0.0030}$ & 2.4 \\
-NASA & 50 & 73 & 0.0086$_{\pm0.0016}$ & 0.0128$_{\pm0.0011}$ & 0.9908$_{\pm0.0018}$ & 0.9 \\
-  & 70 & 53 & 0.0078$_{\pm0.0008}$ & 0.0130$_{\pm0.0004}$ & 0.9822$_{\pm0.0011}$ & 0.4 \\
-  & 90 & 33 & 0.0071$_{\pm0.0008}$ & 0.0101$_{\pm0.0010}$ & 0.9804$_{\pm0.0036}$ & 0.5 \\
-PANASONIC & 300 & 287 & 0.0038$_{\pm0.0003}$ & 0.0098$_{\pm0.0001}$ & 0.9976$_{\pm0.0001}$ & 0.8 \\
+CALCE & 300 & 339 & 0.0066$_{\pm0.0007}$ & 0.0145$_{\pm0.0013}$ & 0.9951$_{\pm0.0009}$ & 3.0 \\
+  & 400 & 239 & 0.0077$_{\pm0.0010}$ & 0.0169$_{\pm0.0019}$ & 0.9932$_{\pm0.0015}$ & 2.4 \\
+  & 500 & 139 & 0.0091$_{\pm0.0015}$ & 0.0195$_{\pm0.0029}$ & 0.9898$_{\pm0.0030}$ & 2.4 \\
+NASA & 50 & 73 & 0.0081$_{\pm0.0015}$ & 0.0126$_{\pm0.0010}$ & 0.9911$_{\pm0.0015}$ & 0.7 \\
+  & 70 & 53 & 0.0076$_{\pm0.0007}$ & 0.0131$_{\pm0.0004}$ & 0.9821$_{\pm0.0011}$ & 0.6 \\
+  & 90 & 33 & 0.0069$_{\pm0.0007}$ & 0.0102$_{\pm0.0009}$ & 0.9802$_{\pm0.0035}$ & 0.6 \\
+PANASONIC & 300 & 287 & 0.0038$_{\pm0.0002}$ & 0.0098$_{\pm0.0001}$ & 0.9976$_{\pm0.0001}$ & 0.8 \\
   & 400 & 187 & 0.0037$_{\pm0.0002}$ & 0.0103$_{\pm0.0001}$ & 0.9965$_{\pm0.0001}$ & 0.8 \\
-  & 500 & 87 & 0.0041$_{\pm0.0003}$ & 0.0113$_{\pm0.0003}$ & 0.9936$_{\pm0.0003}$ & 0.9 \\
-TJU & 200 & 577 & 0.0010$_{\pm0.0002}$ & 0.0015$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.2 \\
-  & 300 & 477 & 0.0011$_{\pm0.0002}$ & 0.0016$_{\pm0.0002}$ & 0.9998$_{\pm0.0000}$ & 0.9 \\
-  & 400 & 377 & 0.0014$_{\pm0.0003}$ & 0.0020$_{\pm0.0004}$ & 0.9996$_{\pm0.0001}$ & 1.6 \\
-MIT & 200 & 406 & 0.0005$_{\pm0.0002}$ & 0.0008$_{\pm0.0003}$ & 0.9998$_{\pm0.0002}$ & 0.9 \\
-  & 300 & 306 & 0.0007$_{\pm0.0002}$ & 0.0009$_{\pm0.0004}$ & 0.9997$_{\pm0.0004}$ & 0.9 \\
-  & 400 & 206 & 0.0008$_{\pm0.0004}$ & 0.0010$_{\pm0.0004}$ & 0.9995$_{\pm0.0004}$ & 1.1 \\
-GOTION & 450 & 921 & 0.0473$_{\pm0.0006}$ & 0.0645$_{\pm0.0013}$ & 0.9970$_{\pm0.0001}$ & 18.2 \\
-  & 600 & 771 & 0.0518$_{\pm0.0019}$ & 0.0697$_{\pm0.0026}$ & 0.9958$_{\pm0.0003}$ & 10.7 \\
-  & 750 & 621 & 0.0550$_{\pm0.0006}$ & 0.0735$_{\pm0.0019}$ & 0.9938$_{\pm0.0003}$ & 15.1 \\
+  & 500 & 87 & 0.0041$_{\pm0.0004}$ & 0.0114$_{\pm0.0003}$ & 0.9935$_{\pm0.0004}$ & 0.8 \\
+TJU & 200 & 577 & 0.0009$_{\pm0.0001}$ & 0.0015$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.5 \\
+  & 300 & 477 & 0.0010$_{\pm0.0001}$ & 0.0016$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.7 \\
+  & 400 & 377 & 0.0013$_{\pm0.0003}$ & 0.0020$_{\pm0.0004}$ & 0.9996$_{\pm0.0001}$ & 1.7 \\
+MIT & 200 & 406 & 0.0005$_{\pm0.0001}$ & 0.0008$_{\pm0.0001}$ & 0.9997$_{\pm0.0001}$ & 1.1 \\
+  & 300 & 306 & 0.0006$_{\pm0.0001}$ & 0.0009$_{\pm0.0003}$ & 0.9997$_{\pm0.0003}$ & 0.9 \\
+  & 400 & 206 & 0.0007$_{\pm0.0002}$ & 0.0010$_{\pm0.0002}$ & 0.9996$_{\pm0.0002}$ & 1.1 \\
+GOTION & 450 & 921 & 0.0476$_{\pm0.0007}$ & 0.0643$_{\pm0.0011}$ & 0.9970$_{\pm0.0001}$ & 17.8 \\
+  & 600 & 771 & 0.0519$_{\pm0.0021}$ & 0.0695$_{\pm0.0030}$ & 0.9958$_{\pm0.0004}$ & 10.1 \\
+  & 750 & 621 & 0.0552$_{\pm0.0010}$ & 0.0737$_{\pm0.0019}$ & 0.9937$_{\pm0.0003}$ & 14.9 \\
 \midrule
 \multicolumn{7}{l}{\emph{Average across all SPs and seeds: AE = 3.4 cycles, R\textsuperscript{2} = 0.9947.}} \\
 \bottomrule
@@ -801,7 +801,7 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & iTransformer & 0.0162 &0.9790&1.2& 0.0175 &0.9654&1.2& 0.0203 &0.9278&1.4 \\
   & Autoformer & 0.0231 &0.9737&2.6& 0.0241 &0.9585&3.8& 0.0263 &0.9258&7.2 \\
   & FEDformer & 0.0257 &0.9648&6.8& 0.0269 &0.9446&6.8& 0.0295 &0.8896&8.4 \\
-  & Ours &0.0038&0.9976&\textbf{0.8}&\textbf{0.0037}&\textbf{0.9965}&\textbf{0.8}&\textbf{0.0041}&\textbf{0.9936}&\textbf{0.9} \\
+  & Ours &0.0038&0.9976&\textbf{0.8}&\textbf{0.0037}&\textbf{0.9965}&\textbf{0.8}&\textbf{0.0041}&\textbf{0.9935}&\textbf{0.8} \\
 \midrule
 \multirow{12}{*}{\shortstack[l]{TJU\\\emph{200/300/400}}} & TimeMixer & 0.0071 &0.9963&7.6& 0.0086 &0.9919&6.0& 0.0123 &0.9777&6.5 \\
   & TimesNet & 0.0163 &0.9830&1.0& 0.0146 &0.9808&\textbf{0.2}& 0.0130 &0.9783&\textbf{0.4} \\
@@ -814,7 +814,7 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & PathFormer & 0.0100 &0.9930&9.9& 0.0112 &0.9855&12.1& 0.0152 &0.9606&15.6 \\
   & PatchFormer & 0.0014 &0.9998&2.1& 0.0015 &0.9997&2.2& 0.0019 &0.9994&3.0 \\
   & RUL-Mamba & 0.0014 &0.9998&2.8& 0.0015 &0.9997&2.9& 0.0016 &0.9995&2.9 \\
-  & Ours &\textbf{0.0010}&\textbf{0.9999}&\textbf{0.2}&\textbf{0.0011}&\textbf{0.9998}&0.9&\textbf{0.0014}&\textbf{0.9996}&1.6 \\
+  & Ours &\textbf{0.0009}&\textbf{0.9999}&\textbf{0.5}&\textbf{0.0010}&\textbf{0.9999}&0.7&\textbf{0.0013}&\textbf{0.9996}&1.7 \\
 \midrule
 \multirow{8}{*}{\shortstack[l]{GOTION\\\emph{450/600/750}}} & ModernTCN & 0.0553 &0.9960&\textbf{8.3}& 0.0570 &0.9947&\textbf{8.0}& 0.0619 &0.9921&\textbf{7.8} \\
   & Autoformer & 0.0694 &0.9930&9.9& 0.0716 &0.9909&9.4& 0.0783 &0.9864&8.8 \\
@@ -823,11 +823,11 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & PathFormer & 0.1663 &0.9276&12.8& 0.1925 &0.8797&15.2& 0.2306 &0.7766&16.7 \\
   & PatchFormer & 0.0536 &0.9964&9.6& 0.0563 &0.9952&9.1& 0.0606 &0.9928&8.0 \\
   & RUL-Mamba & 0.0525 &0.9960&15.2& 0.0552 &0.9946&15.9& 0.0598 &0.9917&15.7 \\
-  & Ours &\textbf{0.0473}&\textbf{0.9970}&18.2\;(2.8)$^{\ast}$&\textbf{0.0518}&\textbf{0.9958}&10.7\;(10.3)&\textbf{0.0550}&\textbf{0.9938}&15.1\;(6.1) \\
+  & Ours &\textbf{0.0476}&\textbf{0.9970}&17.8\;(3.2)$^{\ast}$&\textbf{0.0519}&\textbf{0.9958}&10.1\;(10.9)&\textbf{0.0552}&\textbf{0.9937}&14.9\;(6.3) \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{MIT\\\emph{200/300/400}}} & PatchFormer & 0.0008 &0.9997&\textbf{0.6}& 0.0008 &\textbf{0.9997}&\textbf{0.8}& 0.0009 &\textbf{0.9995}&\textbf{0.4} \\
   & RUL-Mamba & 0.0011 &0.9994&1.4& 0.0016 &0.9991&1.1& 0.0022 &0.9979&1.0 \\
-  & Ours &\textbf{0.0005}&\textbf{0.9998}&0.9&\textbf{0.0007}&\textbf{0.9997}&0.9&\textbf{0.0008}&\textbf{0.9995}&1.1 \\
+  & Ours &\textbf{0.0005}&\textbf{0.9997}&1.1&\textbf{0.0006}&\textbf{0.9997}&0.9&\textbf{0.0007}&\textbf{0.9996}&1.1 \\
 \midrule
 \multirow{12}{*}{\shortstack[l]{NASA\\\emph{50/70/90}}} & TimeMixer & 0.0239 &0.9540&8.0& 0.0241 &0.9014&6.7& 0.0203 &0.8290&9.0 \\
   & TimesNet & 0.0364 &0.8753&3.0& 0.0298 &0.8349&2.9& 0.0213 &0.8699&3.0 \\
@@ -840,7 +840,7 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & PathFormer & 0.0274 &0.9228&5.1& 0.0214 &0.9100&5.6& 0.0186 &0.8941&7.9 \\
   & PatchFormer & \textbf{0.0061} &\textbf{0.9919}&\textbf{0.2}& \textbf{0.0072} &0.9808&1.4& 0.0072 &0.9623&2.5 \\
   & RUL-Mamba & 0.0089 &0.9889&1.7& 0.0090 &0.9771&1.3& 0.0091 &0.9568&1.8 \\
-  & Ours &0.0086&0.9908&0.9&0.0078&\textbf{0.9822}&\textbf{0.4}&\textbf{0.0071}&\textbf{0.9804}&\textbf{0.5} \\
+  & Ours &0.0081&0.9911&0.7&0.0076&\textbf{0.9821}&\textbf{0.6}&\textbf{0.0069}&\textbf{0.9802}&\textbf{0.6} \\
 \midrule
 \multirow{12}{*}{\shortstack[l]{CALCE\\\emph{300/400/500}}} & TimeMixer & 0.0244 &0.9608&15.8& 0.0287 &0.9512&16.4& 0.0341 &0.9245&16.7 \\
   & TimesNet & 0.0369 &0.9469&42.0& 0.0456 &0.9304&44.3& 0.0559 &0.8938&47.0 \\
@@ -853,7 +853,7 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & PathFormer & 0.0431 &0.9060&40.3& 0.0532 &0.8814&41.9& 0.0659 &0.8212&43.4 \\
   & RUL-Mamba & 0.0175 &0.9782&11.5& 0.0201 &0.9733&13.1& 0.0245 &0.9605&15.7 \\
   & PatchFormer & \textbf{0.0057} &\textbf{0.9962}&\textbf{0.9}& \textbf{0.0068} &\textbf{0.9951}&\textbf{0.9}& \textbf{0.0081} &\textbf{0.9930}&\textbf{1.0} \\
-  & Ours &0.0065&0.9951&3.2&0.0077&0.9933&2.5&0.0091&0.9898&2.4 \\
+  & Ours &0.0066&0.9951&3.0&0.0077&0.9932&2.4&0.0091&0.9898&2.4 \\
 \midrule
 \bottomrule
 \end{tabular}
@@ -892,10 +892,11 @@ pattern at all.}
 \subsubsection{TJU: long-life cycle counting}
 TJU (NCM/NCA, 2.5\,Ah, $\sim$900-cycle cells) is the long-life,
 low-noise regime. The model leads on MAE at every starting point
-(Table~\ref{tab:lit_all}: $0.0010$, $0.0011$ and $0.0014$ against
+(Table~\ref{tab:lit_all}: $0.0009$, $0.0010$ and $0.0013$ against
 $0.0014$, $0.0015$ and $0.0016$ for the closest baselines), and its
-R\textsuperscript{2} and AE are best at SP400 as well ($0.9996$ vs.\
-$0.9995$ and $1.6$ vs.\ $2.7$--$2.9$).
+R\textsuperscript{2} is best at SP400 as well ($0.9996$ vs.\ $0.9995$);
+its AE there is $1.7$ cycles, below the two reproduced baselines
+($2.7$--$2.9$) but above the lowest published AE ($0.4$).
 Long-life assets accumulate decisions slowly, so near-perfect
 trajectory fit plus calibrated intervals (Section~\ref{sec:conf})
 support low-frequency, high-stakes replacement planning.
@@ -910,16 +911,16 @@ large-format regime: 1400-cycle deep-discharge profiles with a wide
 dynamic range, the format of grid-storage and heavy-duty
 applications. Our
 model leads every reported and reproduced baseline on MAE at each SP
-(Table~\ref{tab:lit_all}: $0.0473$-$0.0550$ against $0.0525$-$0.0598$
+(Table~\ref{tab:lit_all}: $0.0476$--$0.0552$ against $0.0525$--$0.0598$
 for the closest of them), and also leads their R\textsuperscript{2} at every
 starting point ($0.9970$ against $0.9964$, $0.9958$ against $0.9952$, and
-$0.9938$ against $0.9928$); the margin over the reported
+$0.9937$ against $0.9928$); the margin over the reported
 time-series baselines ranges from $1.2\times$ (ModernTCN) to
 $4.2\times$ (PathFormer). Part of that spread comes from the EOL reference
 itself: the measured series crosses the threshold nine times between cycles
 1371 and 1415. The unparenthesised AE takes the first crossing, cycle~1371;
 measuring instead against cycle~1392, the reference the cited
-sources use, gives $2.8/10.3/6.1$ (footnote
+sources use, gives $3.2/10.9/6.3$ (footnote
 $^{\ast}$ in Table~\ref{tab:lit_all}). The remainder is scale-dependent:
 the 27\,Ah envelope spans
 $6.7$\,Ah at $\sim$4.7\,mAh/cycle, so an error of the same relative size
@@ -938,7 +939,7 @@ MIT (LFP, 1.074\,Ah, 8 train / 2 test cells) is our held-out cross-cell
 split, where neither test cell is seen during training. Over the two
 test cells the model achieves R$^2 \ge 0.9995$ at every SP
 (Table~\ref{tab:tableA}), with mean AE $0.2$ cycles on one test cell
-and $1.6$ on the other (10-seed means), exceeding the published MIT
+and $2.0$ on the other (10-seed means), exceeding the published MIT
 result of Zhou et al.\ \cite{ref_zhou2025}
 (R\textsuperscript{2} $0.9902$) under a different protocol (7-step multi-point).
 Against the two self-run baselines on this dataset
@@ -953,11 +954,11 @@ grading without per-cell retraining.
 \subsubsection{NASA: short-history rapid assessment}
 NASA (LCO, 2.0\,Ah, $\sim$168-cycle cells) is the shortest-history
 scenario: new assets or limited telemetry. With only 168 cycles the
-model still reaches R$^2 \ge 0.9804$ and mean AE $0.6$ cycles
+model still reaches R$^2 \ge 0.9802$ and mean AE $0.6$ cycles
 (Table~\ref{tab:lit_all}); on R\textsuperscript{2} we exceed the self-run
 PatchFormer result at SP90
-($0.9804$ vs.\ $0.9623$) and at SP70 ($0.9822$ vs.\ $0.9808$), and at
-SP90 it leads on MAE as well ($0.0071$ vs.\ $0.0072$; AE $0.5$ vs.\
+($0.9802$ vs.\ $0.9623$) and at SP70 ($0.9821$ vs.\ $0.9808$), and at
+SP90 it leads on MAE as well ($0.0069$ vs.\ $0.0072$; AE $0.6$ vs.\
 $2.5$). PatchFormer stays ahead on MAE at SP50 and SP70.
 \emph{Operational implication:} a usable degradation trajectory is
 available within the first fifty cycles, so a newly commissioned or
@@ -971,9 +972,9 @@ CALCE (LCO, 1.1\,Ah, four cells) exhibits smooth, monotonic fade over
 $\sim$900 cycles, the canonical asset-monitoring regime. The model
 ranks second only to PatchFormer on every reported metric among all
 compared baselines (Table~\ref{tab:lit_all}: MAE
-$0.0065$--$0.0091$ vs.\ $0.0057$--$0.0081$; R\textsuperscript{2} within $0.004$; AE
-mean $2.4$--$3.2$ vs.\ $0.9$--$1.0$); the AE seed-to-seed spread
-($1$--$7$ cycles, per-SP means $3.2$/$2.5$/$2.4$), comes from seeds
+$0.0066$--$0.0091$ vs.\ $0.0057$--$0.0081$; R\textsuperscript{2} within $0.004$; AE
+mean $2.4$--$3.0$ vs.\ $0.9$--$1.0$); the AE seed-to-seed spread
+($1$--$7$ cycles, per-SP means $3.0$/$2.4$/$2.4$), comes from seeds
 whose near-flat tail crossing
 amplifies a small trajectory bias into several cycles of RUL error,
 as quantified below. \emph{Operational
@@ -984,7 +985,7 @@ curve and not by the exact cycle of the end-of-life crossing.
 
 \emph{On the CALCE AE spread.} The AE column deserves an
 explicit note: across the ten seeds per SP the AE values span
-1--7 at SP300 (mean 3.2), 1--7 at SP400 (mean 2.5) and 0--6 at
+1--7 at SP300 (mean 3.0), 1--7 at SP400 (mean 2.4) and 1--6 at
 SP500 (mean 2.4), and the maximum is not a training failure but a
 geometric property of the test cell. Near the EOL threshold the
 CALCE trajectory is nearly flat (local slope $\approx 1.9$\,mAh/cycle),
@@ -997,7 +998,7 @@ The same mechanism keeps PatchFormer's CALCE AE in a narrow band
 mean and flag the seed-to-seed spread explicitly. On CALCE, where we
 additionally run PatchFormer's official code under our identical
 protocol, the self-run baseline gives AE $=$ 0.9 at SP300 against our
-AE $=$ 3.2 (R\textsuperscript{2} $0.9962$ vs.\ $0.9951$).
+AE $=$ 3.0 (R\textsuperscript{2} $0.9962$ vs.\ $0.9951$).
 
 \subsection{Ablation studies}
 \label{sec:ablation}
@@ -1015,13 +1016,13 @@ $0.04\,\%$ gap), so the comparison isolates the cross-scale mechanism
 rather than the $42\,\%$ parameter deficit that separates the ablated
 model from the main one at its default width. Under the per-SP protocol
 of the main results, the exchange lowers MAE at every starting point, by
-$6.6\,\%$, $6.3\,\%$ and $4.4\,\%$, and does so significantly at the
-first two (paired two-sided Wilcoxon over ten seeds, $p=0.020$ and
-$p=0.027$) but not at SP500 ($p=0.375$). Because the three starting
+$7.6\,\%$, $4.9\,\%$ and $4.6\,\%$, and does so significantly at the
+first two (paired two-sided Wilcoxon over ten seeds, $p=0.014$ and
+$p=0.037$) but not at SP500 ($p=0.322$). Because the three starting
 points probe one claim rather than three independent ones, we also
 average each seed over the three before testing: the exchange then wins
-$22$ of the $30$ (starting point, seed) pairs ($p=0.008$, sign test)
-with a $5.7\,\%$ mean reduction in MAE ($p=0.014$). The margin is
+$23$ of the $30$ (starting point, seed) pairs ($p=0.005$, sign test)
+with a $5.7\,\%$ mean reduction in MAE ($p=0.049$). The margin is
 largest at the earliest starting point and smallest at the latest, which
 is the ordering a cross-scale mechanism should show: it corrects a local
 branch against the global trend, and the earlier the forecast begins the
@@ -1038,11 +1039,11 @@ exchange. MAE in Ah, mean $\pm$ std over ten seeds; $p$ is the paired two-sided 
 \toprule
 Starting point & multi, no exchange & multi + stage-query & $p$ \\
 \midrule
-300 & 0.0041$\pm$0.0004 & $\mathbf{0.0038\pm0.0003}$ & 0.020 \\
-400 & 0.0039$\pm$0.0002 & $\mathbf{0.0037\pm0.0002}$ & 0.027 \\
-500 & 0.0043$\pm$0.0004 & $\mathbf{0.0041\pm0.0003}$ & 0.375 \\
+300 & 0.0041$\pm$0.0004 & $\mathbf{0.0038\pm0.0002}$ & 0.014 \\
+400 & 0.0039$\pm$0.0002 & $\mathbf{0.0037\pm0.0002}$ & 0.037 \\
+500 & 0.0043$\pm$0.0004 & $\mathbf{0.0041\pm0.0004}$ & 0.322 \\
 \midrule
-\multicolumn{3}{l}{\emph{All three starting points, averaged per seed}} & \textbf{0.014} \\
+\multicolumn{3}{l}{\emph{All three starting points, averaged per seed}} & \textbf{0.049} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1271,9 +1272,9 @@ inputs.
 \subsection{Quantization}
 
 The fp32 weights occupy 1.85\,MB. Over ten seeds at CALCE SP300, INT8
-reduces this by $73.4\%$ to 504\,KB at a $0.1\%$ MAE cost ($0.00560$ both,
+reduces this by $73.4\%$ to 504\,KB at no measurable MAE cost ($0.00558$ both,
 R\textsuperscript{2} $0.9962\pm0.0006$ both). The end-of-life error is
-$2.8\pm1.9$ cycles at both fp32 and INT8. The model is trained and
+$2.6\pm2.0$ cycles at both fp32 and INT8. The model is trained and
 evaluated under the same protocol, and the figures above concern
 quantization only.
 
@@ -1390,7 +1391,7 @@ compile time, and INT8 quantization brings the weights to $504$\,KB.
 
 \item \textbf{Multi-scale branches with cross-scale exchange.} A
 parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
-per-SP MAE to the exchange itself ($p=0.014$), and the coarse branch's
+per-SP MAE to the exchange itself ($p=0.049$), and the coarse branch's
 representation encodes the degradation stage without supervision.
 
 \item \textbf{Calibrated uncertainty in one forward pass.} A single
