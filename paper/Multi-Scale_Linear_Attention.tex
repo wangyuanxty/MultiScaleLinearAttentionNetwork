@@ -689,11 +689,10 @@ $1\times10^{-3}$, batch size 64) for 100 epochs with a window of
 $W{=}64$ cycles ($W{=}30$ for NASA, PANASONIC and GOTION, matching the
 window convention of the baseline literature). These settings were
 fixed during the ablation stage and held constant across datasets,
-seeds, and model variants: no per-dataset or per-variant tuning is
-applied to the reported results, so every variant compared in
-Section~\ref{sec:ablation} shares the same optimizer
-budget. A sensitivity note on these choices is in
-Section~\ref{sec:limitations}.
+seeds, and model variants. In the results reported in this paper, the same set of hyperparameter settings was used 
+for all datasets and all model variants, no individual optimizations were performed for any specific combination.
+Every variant compared in Section~\ref{sec:ablation} shares the same optimizer
+budget. A sensitivity note on these choices is in Section~\ref{sec:limitations}.
 The main results (Table~\ref{tab:tableA}) additionally follow the
 per-SP training protocol of PatchFormer. For each combination of dataset, prediction Start Point (SP), 
 and random seed, a separate model with randomly initialized weights is trained from scratch, 
@@ -864,10 +863,10 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
 PANASONIC (NCA, 3.03\,Ah) is the regeneration benchmark: staircase
 profiles with local capacity recoveries. Our model ranks first on the
 mean per-SP MAE (Table~\ref{tab:lit_all}: $0.0039$, against $0.0079$
-for the closest method, an official-repo reproduction of PatchFormer,
+for the closest method, an official repository fork of PatchFormer,
 and $0.0162$ for the strongest published baseline at SP300). That
 reproduction is ahead at one start point only, SP300 (MAE $0.0033$
-vs.\ $0.0038$, $p<10^{-3}$ over ten repeats); at SP400 the two are
+vs.\ $0.0038$, $p<10^{-3}$ over ten repeats). At SP400, the two are
 indistinguishable ($p=0.12$) and ours leads SP500 by $\sim$4$\times$
 (MAE $0.0041$ vs.\ $0.0167$). Figure~\ref{fig:regen}
 shows why the free-head readout tracks a $0.024$\,Ah local rise
