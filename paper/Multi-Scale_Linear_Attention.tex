@@ -385,24 +385,18 @@ We formulate battery prognostics as a sliding-window capacity
 forecasting problem. Let $c_t$ denote the measured capacity at cycle
 $t$. Given a fixed-length input window
 $\mathbf{X}_{t} = [c_{t-W+1}, \ldots, c_t]$ of historical capacity,
-the model predicts future capacity values. The model
-deliberately consumes capacity only, for a deployment-driven
-reason: at inference the future values of voltage, current,
-temperature and internal resistance are unavailable, so a model that
-consumes them cannot predict to the end of life without information
-leakage. Capacity is the only health indicator that is both
-measurable online and sufficient on its own for long-horizon
-prediction.
+the model predicts future capacity values. The model intentionally consumes only capacity as input since voltage, 
+current, temperature, and internal resistance are unavailable  at inference. 
+Capacity is the only health indicator that is both measurable online and sufficient on its own for long-horizon prediction.
 
 \subsection{Linear-attention backbone}
 \label{sec:gdn2}
 
 The backbone is Gated DeltaNet-2 \cite{ref_gdn2}, a
 recurrent linear attention layer with channel-wise erase and write
-gates. It generalizes Gated DeltaNet \cite{ref_gdn}, which ties
-erasing and writing to a single scalar gate, by moving each to its own
-channel-wise gate: erase on the key axis, write on the value axis. It
-recovers Gated DeltaNet exactly when both gates and the decay
+gates. It generalizes Gated DeltaNet \cite{ref_gdn} by replacing its single scalar gate—
+which couples erasing and writing—with separate channel-wise gates: one for erasing on the key axis and 
+another for writing on the value axis. It recovers Gated DeltaNet exactly when both gates and the decay
 collapse to scalars. For one head with key dimension $d_k$ and value dimension
 $d_v$, the recurrence is
 \begin{equation}
