@@ -131,7 +131,7 @@ def fig_compare():
             "PatchFormer": 0.0568, "RUL-Mamba": 0.0558, "Ours": 0.0516,
         },
     }
-    fig, axes = plt.subplots(3, 2, figsize=(7.8, 8.6), sharey=True)
+    fig, axes = plt.subplots(2, 3, figsize=(10.4, 5.5), sharey=True)
     for ax, (ds, d) in zip(axes.ravel(), data.items()):
         names = list(d.keys())
         vals = [d[n] for n in names]
@@ -148,7 +148,7 @@ def fig_compare():
         ax.set_xticks(range(len(names)))
         ax.set_xticklabels(names, rotation=45, ha="right", fontsize=6.5)
         ax.set_title(ds)
-        if ds == "NASA":
+        if ds in ("NASA", "PANASONIC"):
             ax.set_ylabel("average MAE, Ah (log)")
     axes[0, 0].legend(
         handles=[plt.Rectangle((0, 0), 1, 1, fc="#2ca02c"),
