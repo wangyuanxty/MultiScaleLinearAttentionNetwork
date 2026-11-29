@@ -97,7 +97,7 @@ def fig_dep_memctx_1col():
         ax.axvline(xc, color="0.45", ls=":", lw=0.9, zorder=0)
         ax.plot([xc], [STATE_MULTI_KB], "o", ms=4.4, mfc="white",
                 mec="0.2", mew=1.0, zorder=5)
-        ax.text(xc * 1.12, 2.2e4, f"{lab} $L{{=}}{xc:.0f}$", fontsize=6.0,
+        ax.text(xc * 1.12, 1.05e4, f"{lab} $L{{=}}{xc:.0f}$", fontsize=6.0,
                 color=col, ha="left", va="top")
 
     ax.axvline(32.0, color="0.55", ls="--", lw=0.8, zorder=0)
@@ -106,7 +106,7 @@ def fig_dep_memctx_1col():
 
     ax.annotate(
         f"32 tokens: KV cache {KV_KB[0]:.0f} KB,\ntwice our whole state",
-        xy=(32.0, KV_KB[0]), xytext=(48.0, 5.0),
+        xy=(32.0, KV_KB[0]), xytext=(20.0, 3000.0),
         fontsize=6.0, color="0.12", ha="left", va="bottom",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.65", lw=0.5),
         arrowprops=dict(arrowstyle="->", lw=0.7, color="0.35",
@@ -130,8 +130,10 @@ def fig_dep_memctx_1col():
 
     ax.set_xlabel("context length $L$ (tokens)")
     ax.set_ylabel("working memory (KB)")
-    leg = ax.legend(frameon=False, loc="upper left", fontsize=6.0,
-                    handlelength=1.8, borderaxespad=0.3, labelspacing=0.25)
+    leg = ax.legend(frameon=True, loc="upper left", fontsize=6.0,
+                    handlelength=1.8, borderaxespad=0.3, labelspacing=0.25,
+                    framealpha=1.0, facecolor="white", edgecolor="#9AA4B2")
+    leg.get_frame().set_linewidth(0.5)
     leg.set_zorder(10)
 
     fig.tight_layout(pad=0.4)
