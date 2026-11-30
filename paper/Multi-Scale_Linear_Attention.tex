@@ -65,7 +65,8 @@ To address these limitations, we propose a battery monitoring loop that operates
 capacity sequence and is built for deployment. Our work makes the following innovations: a multi-scale linear-attention encoder,
 deployed in C on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz) with a fixed-size recurrent state,
 whose C implementation matches the PyTorch forward within floating-point rounding and runs in
-$0.10\,\mathrm{s}$ per inference while using at most $56$\,KB of working memory;
+$0.10\,\mathrm{s}$ per inference with a $56$\,KB peak runtime workspace and a
+total static SRAM footprint of about $90$\,KB;
 conformal-calibrated prediction intervals with verified coverage;
 and a degradation state carried inside the encoder, which conditions the cross-scale exchange and
 turns the one-step readout into a long-horizon rollout.
@@ -1311,9 +1312,9 @@ at a time keeps only the recurrent state and one token's working set
 live; the state is stored as 16-bit integers (24\,KB rather than 48\,KB at
 fp32), the per-token buffers are reused from a fixed pool, the INT8
 weights stay in flash, and the pool is placed in the 64\,KB core-coupled
-memory (CCM). On the STM32F407ZGT6 the measured peak memory use is
+memory (CCM). On the STM32F407ZGT6 the measured peak of the runtime pool is
 $57{,}488$\,B ($56.1$\,KB), of which $24$\,KB is the recurrent state and
-the rest is working memory for the activations. Static buffers add
+the remainder is activation scratch. Static buffers add
 $12$\,KB and the compiler reports about $20$\,KB of stack for the deepest
 call chain, so the whole model needs about $90$\,KB of SRAM, known at
 compile time. The INT8 image occupies $540{,}672$\,B ($528$\,KB) of the
@@ -1405,7 +1406,8 @@ are as follows:
 \begin{enumerate}
 \item \textbf{Verified edge deployment.} The full multi-scale model runs in
 freestanding C99 on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz); it takes
-$0.10$\,s per inference and uses at most $56.1$\,KB of working memory, while
+$0.10$\,s per inference with a $56.1$\,KB peak runtime workspace (of which
+$24$\,KB is the recurrent state), while
 its C implementation matches the PyTorch forward to $1.07\times10^{-6}$
 relative error and the device output agrees with the host build to within a
 few ULPs. The recurrent state is fixed and does not grow with the window,
