@@ -1158,7 +1158,7 @@ window.
 
 The degradation-state model lowers MAE against the base model on every dataset: by
 $1.5\times$ on CALCE, $1.8\times$ on NASA, $2.4\times$ on PANASONIC, $7.7\times$ on TJU,
-$3.6\times$ on GOTION and $1.2\times$ on MIT. Figure~\ref{fig:rollout} draws every seed of both models on three datasets. It is the lowest mean in those rows except MIT, where RUL-Mamba is the
+$3.6\times$ on GOTION and $1.2\times$ on MIT. Figure~\ref{fig:rollout} shows the three trajectories. It is the lowest mean in those rows except MIT, where RUL-Mamba is the
 strongest (0.0085), and CALCE, where the parameter-free linear fit is lower (0.1014 against
 0.1125). The smallest gain is on MIT, and it is a property of the training cells: their
 50\%-to-90\% fade rates span an order of magnitude, from 0.0023 to 0.0242 per cycle, the launch
@@ -1194,9 +1194,9 @@ MIT (200, 307) & 0.0386 & 0.1440 & \textbf{0.0085} & 0.0309 & 0.0463 \\
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_rollout.pdf}
-\caption{Long-horizon rollouts at the earliest starting point (CALCE, TJU, GOTION). Dark:
-measured; grey dashed: base; ochre: degradation state, ten seeds each. Dotted vertical: launch;
-dashed horizontal: EOL threshold.}
+\caption{Long-horizon rollouts at the earliest starting point (CALCE, TJU, GOTION). Grey:
+measured; dashed: base; ochre: degradation state. Dotted vertical: launch; dashed horizontal:
+EOL threshold.}
 \label{fig:rollout}
 \end{figure*}
 
