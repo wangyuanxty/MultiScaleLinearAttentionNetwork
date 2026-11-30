@@ -64,9 +64,8 @@ and uncertainty statements that let operators trade risk against cost explicitly
 To address these limitations, we propose a battery monitoring loop that operates on the
 capacity sequence and is built for deployment. Our work makes the following innovations: a multi-scale linear-attention encoder,
 deployed in C on an STM32F407ZGT6 (Cortex-M4F) with a fixed-size recurrent state,
-whose C implementation matches the PyTorch forward within floating-point rounding and runs in
-$0.10\,\mathrm{s}$ per inference with a $56$\,KB peak runtime workspace and a
-total static SRAM footprint of about $90$\,KB;
+whose C implementation matches the PyTorch forward within floating-point rounding, runs in
+$0.10\,\mathrm{s}$ per inference, and fits in about $90$\,KB of SRAM;
 conformal-calibrated prediction intervals with verified coverage
 ($93.5\%\pm0.9\%$ at a nominal $95\%$);
 and a degradation state carried inside the encoder, which conditions the cross-scale exchange and
