@@ -13,8 +13,8 @@ from PIL import Image, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAPER = os.path.join(os.path.dirname(HERE), "paper")
-PAIRS = (("cortexm4_1.jpg", "cortexm4_front.jpg", (90,)),
-         ("cortexm4_2.jpg", "cortexm4_back.jpg", (180, -90)))
+PAIRS = (("cortexm4_2.jpg", "cortexm4_front.jpg", (180, -90)),
+         ("cortexm4_1.jpg", "cortexm4_back.jpg", (90,)))
 LONG_EDGE = 1600
 
 
