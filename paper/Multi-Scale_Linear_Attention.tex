@@ -1306,8 +1306,8 @@ quantization only.
 
 \subsection{Memory and stack budget}
 
-The deployed build processes one token at a time through all layers, so
-the per-token projections are never materialised for a whole window. A
+The deployed build processes one token at a time through all layers, so the
+projections for a whole window are never held in memory at once. A
 non-streaming implementation that keeps every layer's token activations
 for the window and allocates scratch per layer needs about 690\,KB and
 does not fit the 128\,KB of main SRAM. Processing one token
