@@ -712,15 +712,13 @@ $93.5\%\pm0.9\%$).
 
 Every method in Table~\ref{tab:lit_all} is either rerun from an official
 implementation under this protocol or taken from its own reported values on
-the same dataset: PatchFormer and RUL-Mamba are rerun here with ten seeds
+the same dataset. PatchFormer and RUL-Mamba are rerun here with ten seeds
 per starting point, the remaining rows are the values reported in the
 original publications, and MambaSimple denotes the plain Mamba model of
-\cite{ref_mamba}. OmniTIEFormer
-\cite{ref_omnitie} is the closest work in architecture space, a tri-branch
-multi-scale model, and is cited as such; it differs from ours in the
-backbone, which is a softmax transformer rather than the recurrent
+\cite{ref_mamba}. OmniTIEFormer \cite{ref_omnitie} is the closest work in architecture space, a tri-branch
+multi-scale model. It differs from ours in the backbone, which is a softmax transformer rather than the recurrent
 linear-attention stack studied here. Its public repository omits the model
-code, so it could not be rerun and is not entered in the table; the backbone
+code, so it could not be rerun and is not entered in the table. The backbone
 difference is compared structurally in Section~\ref{sec:memctx}.
 
 \subsection{Main results}
@@ -1090,14 +1088,14 @@ linear classifier on the projection (accuracy $93.2\%$).}
 \label{sec:conf}
 
 Table~\ref{tab:quantile} reports the quantile and conformal results on
-CALCE. The P50 estimate has MAE $0.0075\pm0.0007$. Raw pinball quantiles are miscalibrated: the P2.5--P97.5
+CALCE. The P50 estimate has MAE $0.0075\pm0.0007$. Raw pinball quantiles are miscalibrated. The P2.5--P97.5
 interval covers only $89.1\%$ of observations against the nominal
 $95\%$, a known failure mode of quantile regression under
 distribution shift. Conformal calibration on a held-out cell
 ($n = 869$ windows) lifts coverage to
 $93.5\%\pm0.9\%$ overall (ten training seeds, range
 $91.9$--$95.1\%$), at a modest
-$+25\%$ interval-width cost; the small residual gap to $95\%$
+$+25\%$ interval-width cost. The small residual gap to $95\%$
 reflects finite-sample calibration ($n{=}869$) and cross-cell
 distribution drift.
 Figure~\ref{fig:uq_band} shows the calibrated band on the test cell.
@@ -1115,9 +1113,7 @@ work.
 \centering
 \includegraphics[width=\linewidth]{fig_uq_band}
 \caption{CQR-calibrated P2.5--P97.5 interval on the CALCE test cell
-(shaded band), with the P50 trajectory and the measured capacity.
-The interval is the deployment-ready output: one forward pass, two
-calibration scalars, no ensemble.}
+(shaded band), with the P50 trajectory and the measured capacity.}
 \label{fig:uq_band}
 \end{figure}
 
@@ -1162,7 +1158,7 @@ strongest (0.0085), and CALCE, where the parameter-free linear fit is lower (0.1
 loss is still small, and the constant increment that would have to carry the early trajectory can
 only be weakly identified from the window.
 
-PatchFormer's rollout is bimodal. On NASA its three runs give 0.0326, 0.0333 and 0.7444; the mean is
+PatchFormer's rollout is bimodal. On NASA its three runs give 0.0326, 0.0333 and 0.7444. The mean is
 dominated by the diverging run, which is amplified by the per-window scale feedback, in which a
 steeper predicted window lowers the next prediction further. RUL-Mamba is competitive only on MIT.
 
