@@ -510,7 +510,8 @@ per layer. A parameter-matched ablation
 (Section~\ref{sec:ablation}) isolates its contribution: with both arms
 grown to the same parameter count on PANASONIC, the exchange lowers
 per-SP MAE by $5.7\,\%$ on average ($p=0.049$), winning $23$ of the $30$
-(starting point, seed) pairs.
+(starting point, seed) pairs, with the gain confined to the regeneration
+segments (Section~\ref{sec:ablation}).
 
 An interpretability analysis (Section~\ref{sec:stages}) reveals that
 the coarse branch (patch 8) spontaneously encodes the degradation
@@ -1000,45 +1001,58 @@ AE $=$ 3.0 (R\textsuperscript{2} $0.9962$ vs.\ $0.9951$).
 
 This section ablates the architecture only. The comparison is run
 on PANASONIC, the regeneration-rich benchmark whose staircase profiles
-stress the multi-scale design's intended regime, and it uses the same
-per-SP protocol and ten seeds as the main results, so the two tables
-are directly comparable.
+stress the multi-scale design's intended regime; it is also the only
+dataset in this study that contains complete regeneration segments. The
+same per-SP protocol and ten seeds as the main results are used, so the
+two tables are directly comparable.
 
-The exchange is the only difference between the two configurations in
-Table~\ref{tab:ablation}. Both are multi-scale, and both are grown to the
-main model's parameter count ($484{,}067$ against $483{,}866$, a
-$0.04\,\%$ gap), so the comparison isolates the cross-scale mechanism
-rather than the $42\,\%$ parameter deficit that separates the ablated
-model from the main one at its default width. Under the per-SP protocol
-of the main results, the exchange lowers MAE at every starting point, by
-$7.6\,\%$, $4.9\,\%$ and $4.6\,\%$, and does so significantly at the
-first two (paired two-sided Wilcoxon over ten seeds, $p=0.014$ and
-$p=0.037$) but not at SP500 ($p=0.322$). Because the three starting
-points probe one claim rather than three independent ones, we also
-average each seed over the three before testing: the exchange then wins
-$23$ of the $30$ (starting point, seed) pairs ($p=0.005$, sign test)
-with a $5.7\,\%$ mean reduction in MAE ($p=0.049$). The margin is
-largest at the earliest starting point and smallest at the latest, which
-is the ordering a cross-scale mechanism should show: it corrects a local
-branch against the global trend, and the earlier the forecast begins the
-more horizon that correction has to work over.
+Three arms are compared, all grown to the main model's parameter count
+($483{,}514$ to $484{,}067$ against $483{,}866$, a $0.1\,\%$ spread):
+a single branch widened to $d_{\text{model}}=304$, the three-branch model
+without the exchange at $d_{\text{model}}=95$, and the main model with
+the exchange at $d_{\text{model}}=64$. Differences between the arms are
+therefore architectural rather than capacity.
+
+Over the whole post-SP trajectory the exchange lowers MAE against the
+no-exchange arm at every starting point, by $7.6\,\%$, $4.9\,\%$ and
+$4.6\,\%$ (paired two-sided Wilcoxon over ten seeds, $p=0.014$ and
+$p=0.037$ at the first two, $p=0.322$ at SP500). Averaged per seed over
+the three starting points it wins $23$ of the $30$ pairs ($p=0.005$,
+sign test) with a $5.7\,\%$ mean reduction ($p=0.049$).
+
+That average is dominated by stationary cycles, so we also split the
+metric. A regeneration segment starts at the first cycle of a one-cycle
+capacity rise above 0.004\,Ah and ends when the capacity falls back below
+its pre-rise level; the segments cover $162$--$231$ of the $423$--$623$
+post-SP cycles. Inside them the main model has the lowest MAE at every
+starting point against both controls, by $6.1$--$12.7\,\%$ against the
+no-exchange arm and $9.2$--$15.4\,\%$ against the single branch,
+significant in four of the six comparisons. Outside the segments the
+three arms are indistinguishable (within $5\,\%$, all $p \ge 0.43$). The
+exchange therefore acts on the non-stationary part of the trajectory and
+leaves the stationary part unchanged.
 \begin{table}[htbp]
 \centering
 \caption{Architecture ablation on PANASONIC, under the per-SP protocol of Table~\ref{tab:tableA}.
-Both arms are grown to the main model's parameter count, so they differ only in the cross-scale
-exchange. MAE in Ah, mean $\pm$ std over ten seeds; $p$ is the paired two-sided Wilcoxon.}
+All three arms sit within $0.1\,\%$ of the main model's parameter count. MAE in Ah, mean over ten
+seeds. \emph{Segment}: complete regeneration segments ($162$--$231$ of the $423$--$623$ post-SP
+cycles); \emph{rest}: the remaining cycles. $p$ is the paired two-sided Wilcoxon of
+multi + stage-query against each control; bold marks the lowest segment MAE.}
 \label{tab:ablation}
 \footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll ccc cc}
 \toprule
-Starting point & multi, no exchange & multi + stage-query & $p$ \\
+ & & \multicolumn{3}{c}{MAE (Ah)} & \multicolumn{2}{c}{$p$ vs} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+SP & Zone & single & multi & multi + query & single & multi \\
 \midrule
-300 & 0.0041$\pm$0.0004 & $\mathbf{0.0038\pm0.0002}$ & 0.014 \\
-400 & 0.0039$\pm$0.0002 & $\mathbf{0.0037\pm0.0002}$ & 0.037 \\
-500 & 0.0043$\pm$0.0004 & $\mathbf{0.0041\pm0.0004}$ & 0.322 \\
-\midrule
-\multicolumn{3}{l}{\emph{All three starting points, averaged per seed}} & \textbf{0.049} \\
+300 & segment & 0.0065 & 0.0068 & $\mathbf{0.0059}$ & 0.037 & 0.027 \\
+    & rest    & 0.0025 & 0.0025 & 0.0025 & 0.557 & 1.000 \\
+400 & segment & 0.0072 & 0.0066 & $\mathbf{0.0061}$ & 0.004 & 0.049 \\
+    & rest    & 0.0025 & 0.0024 & 0.0024 & 0.432 & 0.922 \\
+500 & segment & 0.0072 & 0.0069 & $\mathbf{0.0065}$ & 0.105 & 0.432 \\
+    & rest    & 0.0026 & 0.0026 & 0.0025 & 0.695 & 0.492 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1387,7 +1401,9 @@ compile time, and INT8 quantization brings the weights to $504$\,KB.
 
 \item \textbf{Multi-scale branches with cross-scale exchange.} A
 parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
-per-SP MAE to the exchange itself ($p=0.049$), and the coarse branch's
+per-SP MAE to the exchange itself ($p=0.049$), concentrated in the
+regeneration segments ($6$--$13\,\%$ against the no-exchange arm, with no
+difference outside them), and the coarse branch's
 representation encodes the degradation stage without supervision.
 
 \item \textbf{Calibrated uncertainty in one forward pass.} A single
