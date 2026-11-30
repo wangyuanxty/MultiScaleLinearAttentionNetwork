@@ -108,7 +108,7 @@ extreme temperatures, where a battery fault is not a maintenance
 item but a mission risk; and in portable electronics battery
 monitoring is widespread but rarely followed by maintenance.
 
-Battery management systems (BMS) characterize battery health through three state quantities: 
+Battery management systems (BMS) \cite{ref_jiang_bms_review} characterize battery health through three state quantities:
 state of charge (SOC), defined as the fraction of remaining usable charge; 
 state of health (SOH), defined as the current full capacity relative to rated capacity, 
 with end-of-life conventionally set at $70$--$80\%$ of rated capacity; and remaining useful life (RUL),
@@ -146,7 +146,9 @@ Kalman filters, particle filters) encode degradation physics explicitly
 ref_pf_rbf,ref_pf_lui} but require accurate parameter identification
 and often lack the flexibility to capture regeneration dynamics.
 Data-driven approaches learn degradation patterns directly from
-cycling data. Within this family, recurrent networks (LSTM, GRU)
+cycling data; recent work predicts remaining life online from ten
+minutes of partial charging data and classifies cells accordingly
+\cite{ref_zhang_partial_charge}. Within this family, recurrent networks (LSTM, GRU)
 \cite{ref_lstm_transformer,ref_lstm_rul_zhang} model
 sequential capacity evolution but suffer from long-term dependency
 limitations \cite{ref_rulmamba}; Transformer-based models
@@ -277,7 +279,9 @@ support vector machines \cite{ref_svm_klass,ref_svm_patil}, support
 vector regression \cite{ref_svr_wang}, and relevance vector machines
 \cite{ref_rvm_guo} regress health indicators directly from capacity
 or voltage features, yet their fixed kernels cannot easily extrapolate
-over the strongly nonlinear EOL-acceleration phase.
+over the strongly nonlinear EOL-acceleration phase. Impedance-derived
+geometric features combined with ensemble learners extend this to
+early-stage lifetime prediction \cite{ref_zhang_eis_ensemble}.
 
 \subsection{Deep sequence models for battery prognostics}
 
