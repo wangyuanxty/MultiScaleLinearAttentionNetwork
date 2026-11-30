@@ -50,8 +50,8 @@ for On-Device Battery Prognostics with Prediction Intervals}
   country={China}}
 
 \begin{abstract}
-Lithium-ion battery fleets (electric vehicles, robotics, portable medical devices,
-and second-life use) generate a continuous stream of maintenance and replacement decisions.
+Lithium-ion battery fleets including electric vehicles, robotics, portable medical devices 
+and second-life applications require a continuous stream of maintenance and replacement decisions.
 Every such decision requires three capabilities that current monitoring
 technology cannot deliver simultaneously: models accurate enough to
 support a maintenance decision, yet small enough to run on the microcontrollers
@@ -1403,8 +1403,8 @@ quantization brings the weights to $504$\,KB.
 
 \item \textbf{Multi-scale branches with cross-scale exchange.} A
 parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
-per-SP MAE to the exchange itself ($p=0.049$), concentrated in the
-regeneration segments ($6$--$13\,\%$ against the no-exchange arm, with no
+per-SP MAE to the cross-scale exchange ($p=0.049$), concentrated in the
+regeneration segments ($6$--$13\,\%$ against the the model without cross-scale exchange, with no
 difference outside them), and the coarse branch's
 representation encodes the degradation stage without supervision.
 
@@ -1419,8 +1419,8 @@ calibration on a held-out cell, using two scalar parameters and no ensembling,
 raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
 
 \item \textbf{Degradation state inside the encoder.} Carrying the accumulated capacity
-loss as a state that conditions the first cross-scale query, and producing its per-cycle
-increment from the fused multi-scale representation, turns the one-step readout into a
+loss as a state that conditions the first cross-scale query and producing its per-cycle
+increment from the fused multi-scale representation turns the one-step readout into a
 long-horizon rollout. Launched at the earliest starting point and run to the end of each series,
 it lowers MAE against the same model without the state on every dataset, including CALCE
 ($0.167$ to $0.1125$) and GOTION ($1.667$ to $0.459$); the smallest gain is on MIT, where the
@@ -1430,9 +1430,9 @@ training cells' fade rates span an order of magnitude.
 These results show that on-device feasibility, cross-scale exchange, trajectory
 accuracy, calibrated uncertainty and degradation-state conditioning can be achieved
 together in one model.
-Looking ahead, on the deployment side the INT8 build leaves open
-whether mixed precision or pruning can cut the footprint further without the
-accuracy cost that uniform four-bit quantization incurred.
+Looking ahead, in terms of deployment, there remains room for further optimization of the INT8 version. Specifically, 
+whether techniques such as mixed-precision or pruning could be employed to further reduce the model's footprint 
+without compromising accuracy.
 
 
 \section*{Data and code availability}
