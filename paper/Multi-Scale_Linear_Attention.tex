@@ -190,7 +190,7 @@ network for battery prognostics designed from the outset for embedded
 deployment. Our contributions are:
 
 \begin{enumerate}
-\item \textbf{Linear-attention backbone and on-device implementation.}
+\item \textbf{Fixed-state linear-attention encoder and its on-device implementation.}
 We build the encoder on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size matrix
 state ($8$\,KB per layer) replaces the growing attention buffer. For the
 microcontroller we implement the recurrence as a streaming kernel that processes
