@@ -194,16 +194,15 @@ network for battery prognostics designed from the outset for embedded
 deployment. Our contributions are:
 
 \begin{enumerate}
-\item \textbf{Linear-attention backbone with an edge-deployment implementation.}
-We build the encoder on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size matrix
-state ($8$\,KB per layer, independent of the window) removes the growing attention
-buffer: a longer history costs activation scratch rather than SRAM. The C
-implementation is written for the microcontroller rather than ported to it. It
-streams one token at a time so that per-token projections are never materialised,
-keeps the recurrent state in 16-bit integers, reuses a single static pool, and
-leaves the quantized weights in flash. It matches the PyTorch forward within
-floating-point rounding; fidelity, memory, latency, and energy are measured in
-Section~\ref{sec:deploy}.
+\item \textbf{Linear-attention backbone and on-device implementation.}
+The encoder is built on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size matrix
+state ($8$\,KB per layer) replaces the growing attention buffer. Four implementation
+choices carry it to the microcontroller: a streaming kernel that processes one token
+at a time instead of materialising per-token projections for the whole window; a
+16-bit recurrent state; a single static pool in the core-coupled memory, so nothing
+is allocated at run time; and INT8 weights held in flash. The C implementation
+matches the PyTorch forward within floating-point rounding. Memory, latency, and
+energy are reported in Section~\ref{sec:deploy}.
 
 \item \textbf{Multi-scale branches with stage-query cross-scale
 exchange.} We propose three patch branches with sizes of 2, 4 and 8 to capture degradation patterns at the local, 
