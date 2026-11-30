@@ -1420,6 +1420,11 @@ regeneration segments ($6$--$13\,\%$ against the no-exchange arm, with no
 difference outside them), and the coarse branch's
 representation encodes the degradation stage without supervision.
 
+\item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
+model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
+CALCE, ahead of every generic time-series transformer. It tracks non-monotonic capacity recovery rather than
+smoothing it away.
+
 \item \textbf{Calibrated uncertainty in one forward pass.} A single
 pinball-trained model produces P2.5/P50/P97.5 directly, and conformal
 calibration on a held-out cell, using two scalar parameters and no ensembling,
@@ -1432,16 +1437,11 @@ long-horizon rollout. Launched at the earliest starting point and run to the end
 it lowers MAE against the same model without the state on every dataset, including CALCE
 ($0.167$ to $0.1125$) and GOTION ($1.667$ to $0.459$); the smallest gain is on MIT, where the
 training cells' fade rates span an order of magnitude.
-
-\item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
-model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
-CALCE, ahead of every generic time-series transformer. It tracks non-monotonic capacity recovery rather than
-smoothing it away.
 \end{enumerate}
 
-These results show that on-device feasibility, cross-scale exchange, degradation-state
-conditioning, calibrated uncertainty and trajectory accuracy can be achieved together in one
-model.
+These results show that on-device feasibility, cross-scale exchange, trajectory
+accuracy, calibrated uncertainty and degradation-state conditioning can be achieved
+together in one model.
 Looking ahead, on the deployment side the INT8 build leaves open
 whether mixed precision or pruning can cut the footprint further without the
 accuracy cost that uniform four-bit quantization incurred.
