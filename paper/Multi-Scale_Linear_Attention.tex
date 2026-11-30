@@ -715,7 +715,7 @@ $93.5\%\pm0.9\%$).
 
 Every method in Table~\ref{tab:lit_all} is either rerun from an official
 implementation under this protocol or taken from its own reported values on
-the same dataset: PatchFormer and RUL-Mamba are rerun here with ten repeats
+the same dataset: PatchFormer and RUL-Mamba are rerun here with ten seeds
 per starting point, the remaining rows are the values reported in the
 original publications, and MambaSimple denotes the plain Mamba model of
 \cite{ref_mamba}. OmniTIEFormer
@@ -798,8 +798,8 @@ GOTION & 450 & 921 & 0.0476$_{\pm0.0007}$ & 0.0643$_{\pm0.0011}$ & 0.9970$_{\pm0
 \begin{table*}[!t]
 \centering
 \caption{Comparison with reference baselines on the six published-comparison datasets. MAE in Ah;
-bold marks the best value in each column (ties both bold). Ours: ten seeds; PatchFormer and
-RUL-Mamba: ten repeats. $^{\ast}$GOTION's EOL reference is ambiguous; see the text.}
+bold marks the best value in each column (ties both bold). Ours, PatchFormer and
+RUL-Mamba: ten seeds (1--10). $^{\ast}$GOTION's EOL reference is ambiguous; see the text.}
 \label{tab:lit_all}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -879,7 +879,7 @@ mean per-SP MAE (Table~\ref{tab:lit_all}: $0.0039$, against $0.0079$
 for the closest method, an official repository fork of PatchFormer,
 and $0.0162$ for the strongest published baseline at SP300). That
 reproduction is ahead at one start point only, SP300 (MAE $0.0033$
-vs.\ $0.0038$, $p<10^{-3}$ over ten repeats). At SP400, the two are
+vs.\ $0.0038$, $p<10^{-3}$ over ten seeds). At SP400, the two are
 indistinguishable ($p=0.12$) and ours leads SP500 by $\sim$4$\times$
 (MAE $0.0041$ vs.\ $0.0167$). Figure~\ref{fig:regen}
 shows the readout following a $0.024$\,Ah local rise
