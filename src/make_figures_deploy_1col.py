@@ -106,7 +106,7 @@ def fig_dep_memctx_1col():
 
     ax.annotate(
         f"32 tokens: KV cache {KV_KB[0]:.0f} KB,\ntwice our whole state",
-        xy=(32.0, KV_KB[0]), xytext=(20.0, 3000.0),
+        xy=(32.0, KV_KB[0]), xytext=(20.0, 1200.0),
         fontsize=6.0, color="0.12", ha="left", va="bottom",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.65", lw=0.5),
         arrowprops=dict(arrowstyle="->", lw=0.7, color="0.35",
