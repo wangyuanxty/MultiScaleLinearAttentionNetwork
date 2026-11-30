@@ -102,7 +102,7 @@ shortens range and raises thermal-safety risk; grid-scale storage
 integrates hundreds of thousands of cells into hierarchical
 cell--pack--cluster--container systems, where single-cell aging
 accumulates into fleet-level inconsistency that dominates life-cycle
-operating cost \cite{ref_qu_bess}; spacecraft batteries must operate
+operating cost; spacecraft batteries must operate
 for years without on-site repair under radiation, vacuum, and
 extreme temperatures, where a battery fault is not a maintenance
 item but a mission risk; and in portable electronics battery
@@ -137,7 +137,7 @@ it transforms maintenance from reactive repair to planned intervention,
 informs retirement and second-life decisions that extend a battery's economic life, 
 defines safety margins because capacity fade and resistance rise are recognized precursors of thermal runaway, 
 and constrains life-cycle cost---the dominant expense of large-scale storage fleets
-\cite{ref_yang_review,ref_qu_bess}.
+\cite{ref_yang_review}.
 
 Existing RUL prediction methods fall into two broad families.
 Model-based approaches (equivalent-circuit models, extended and unscented
@@ -180,10 +180,7 @@ learned predictors tend to flatten or drift there.
 Even an
 accurate SOH/RUL estimate is an intermediate product: translating
 it into a maintenance action today still relies on expert judgment.
-Field evidence from large-scale storage systems shows that
-explainable, decision-oriented operation and maintenance frameworks
-cut response time and operational cost by over 80\% compared with
-conventional expert-driven practice \cite{ref_qu_bess}. Space is an extreme operating regime: satellites run on
+Space is an extreme operating regime: satellites run on
 lithium-ion batteries, in-orbit repair is impossible, and a battery fault
 cannot be serviced. In that regime, on-device prognostics is a requirement
 rather than a convenience.
@@ -338,10 +335,7 @@ chemistry and operating regime.
 
 Physics-informed neural networks (PINNs) embed degradation physics
 into the learning objective. Wang et al.\ \cite{ref_wang_pinn}
-proposed a physics-informed network for stable degradation modeling,
-and PiDDM \cite{ref_piddm} incorporates Arrhenius degradation kinetics
-into the training objective, reporting improved extrapolation at the
-end of life.
+proposed a physics-informed network for stable degradation modeling.
 
 \subsection{Linear attention and recurrent mixing}
 
