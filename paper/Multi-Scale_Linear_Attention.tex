@@ -228,8 +228,8 @@ and the fused multi-scale representation in turn produces the two increments of 
 The increment combines a damage-proportional rate with a constant-rate term: the former accelerates as 
 loss accumulates, while the latter remains active even when the loss is small. 
 Because both are positive, the state is irreversible, and regeneration remains in the
-residual rather than in the state. The model is trained on multi-step integrated targets rather than
-one-step residuals, so the rollout it is evaluated on is the one it is optimized for. Against the
+residual rather than in the state. We train the model on multi-step targets over the
+same horizons at which the rollout is evaluated, not on one-step residuals. Against the
 base model it lowers MAE on every dataset. The per-dataset comparison
 is reported in Section~\ref{sec:exp}.
 
@@ -637,8 +637,8 @@ that integrates up to 60 steps before the threshold crossing. Both targets are d
 from training-cell segments; for the test cell, windows and targets stop at SP, so no
 test-segment capacity enters the objective. Both are computed by rolling
 Equation~\ref{eq:state-update} along the true loss trajectory, and both act on $\delta_t$ and
-$\beta_t$ rather than on the one-step readout, so the rollout is optimized on the horizon on which it
-is evaluated.
+$\beta_t$ rather than on the one-step readout, so the objective covers the horizon over which the
+rollout is measured.
 
 \section{Experiments}
 \label{sec:exp}
