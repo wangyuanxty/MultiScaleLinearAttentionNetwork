@@ -82,7 +82,7 @@ mean −5.7 %, p = 0.014. Re-derive rather than trusting this table.
 - **The `memory (KB)` rotated label collides with the EVIDENCE column's strip.**
   The OUTCOME column starts at x=0.752 and the label is drawn left of the tick
   numbers, i.e. outside its own column.
-- **`runs in C on a Cortex-M3`** is plain text, not a strip like the other four
+- **`runs in C on a Cortex-M4F`** is plain text, not a strip like the other four
   result statements.
 - **The six-dataset bars lost their value labels** when the axis titles were
   removed.

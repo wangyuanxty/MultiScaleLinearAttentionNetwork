@@ -242,7 +242,7 @@ for _ in range(3):                      # three flow arrows, thick and few
                  "capacity  |  P2.5 / P50 / P97.5  |  rate + IR")
 
 y -= 0.010
-y = strip(x0, w, y, "runs in C on a Cortex-M3, 48 KB fixed state")
+y = strip(x0, w, y, "runs in C on a Cortex-M4F, 48 KB fixed state")
 y -= 0.006
 y = strip(x0, w, y, "no voltage, current or temperature used")
 assert y >= BODY_B - 1e-9, f"METHOD overruns body by {BODY_B - y:.4f}"
@@ -374,7 +374,7 @@ assert y >= BODY_B - 1e-9, f"OUTCOME overruns body by {BODY_B - y:.4f}"
 rect(MARGIN, CONC_Y, 1.0 - 2 * MARGIN, CONC_H, SAND, ec=NAVY, lw=1.0, z=2)
 t = txt(0.5, CONC_Y + CONC_H / 2,
         "One capacity-only model that runs inside a battery-management "
-        "microcontroller (Cortex-M3, 48 KB state);\nintervals stay calibrated "
+        "microcontroller (Cortex-M4F, 48 KB state);\nintervals stay calibrated "
         "(93.5% coverage), tail stays physical (R2 0.77), rank first on 4 of "
         "6 datasets.", size=7.5, color=NAVY, weight="bold", ha="center",
         linespacing=1.6)

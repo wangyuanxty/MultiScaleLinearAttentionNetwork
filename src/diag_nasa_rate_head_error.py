@@ -113,15 +113,20 @@ def summary(rows, seq, lo, unit, cap):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--tag", default="nasa_rate_head_sp90_seed{seed}_ep100_v4"
-                                    "_dk1.0_msoftplus_shift_h10_b16_eol1.0")
+    ap.add_argument("--v5", action="store_true")
+    ap.add_argument("--tag", default=None)
     ap.add_argument("--dk-scale", type=float, default=1.0)
     ap.add_argument("--delta-mode", default="softplus_shift")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
+    if args.tag is None:
+        args.tag = ("nasa_state_rate_sp90_seed{seed}_ep100_v5" if args.v5 else
+                    "nasa_rate_head_sp90_seed{seed}_ep100_v4"
+                    "_dk1.0_msoftplus_shift_h10_b16_eol1.0")
     tag = args.tag.format(seed=args.seed)
     root = os.path.dirname(HERE)
-    ckpt = os.path.join(root, "checkpoints", "rate_head", f"{tag}.pt")
+    sub = "state_rate" if args.v5 else "rate_head"
+    ckpt = os.path.join(root, "checkpoints", sub, f"{tag}.pt")
     out_path = args.out or os.path.join(HERE, "results", f"diag_{tag}.json")
     if os.path.exists(out_path):
         raise SystemExit(f"refusing to overwrite {out_path}")
@@ -134,8 +139,12 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     base = build_gdn_model(multiscale=True, stage_query=True, input_dim=1,
                            window_size=WIDTH, output_len=1, readout="last").to(device)
-    model = RateHeadModel(base, args.dk_scale, args.delta_mode).to(device)
     ck = torch.load(ckpt, map_location=device, weights_only=False)
+    if args.v5:
+        from train_state_rate_v5 import StateRateModel
+        model = StateRateModel(base, ck.get("dk_scale", 1.5)).to(device)
+    else:
+        model = RateHeadModel(base, args.dk_scale, args.delta_mode).to(device)
     model.load_state_dict(ck["state_dict"])
     model.eval()
     seq = (np.asarray(caps[test], dtype=np.float64) - lo) / unit

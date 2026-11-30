@@ -1,155 +1,372 @@
-% Figure 1 — multi-scale linear-attention encoder, end to end.
-% Standalone: pdflatex fig_overview_tikz.tex -> fig_overview_tikz.pdf.
-% txfonts = the fonts elsarticle's `times` option loads.
-%
-% Every icon is built only from rectangles, lines and circles, so the plate can
-% be re-laid out by moving a coordinate rather than redrawing an illustration.
-% Palette tokens are shared with Figures 2 and 3.
+% fig_problem_solution.tex
+% Compile: pdflatex fig_problem_solution.tex
+% Standalone double-column figure; natural width approximately 175 mm.
 \documentclass[border=2pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
 \usepackage{txfonts}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, calc}
+\usetikzlibrary{arrows.meta,calc}
 
-\definecolor{fink}{HTML}{2B3A45}
-\definecolor{sandF}{HTML}{F2EFEA}
-\definecolor{sandL}{HTML}{7A6F5F}
-\definecolor{slate1}{HTML}{E9EEF2}
-\definecolor{slate2}{HTML}{D6E0E8}
-\definecolor{slate3}{HTML}{C3D0DB}
-\definecolor{slateL}{HTML}{4E6371}
-\definecolor{brassF}{HTML}{EFDCC6}
-\definecolor{brassL}{HTML}{8B6636}
-\definecolor{veilF}{HTML}{FBFAF8}
+\definecolor{ink}{HTML}{23343D}
+\definecolor{muted}{HTML}{596971}
+\definecolor{linegray}{HTML}{9BA9AF}
+\definecolor{rulegray}{HTML}{D8E1E3}
+\definecolor{graywash}{HTML}{F6F8F8}
+\definecolor{grayfill}{HTML}{E5ECEE}
+\definecolor{teal}{HTML}{17675D}
+\definecolor{tealwash}{HTML}{F2F8F6}
+\definecolor{tealfill}{HTML}{DFEDE8}
+\definecolor{amber}{HTML}{91511D}
+\definecolor{amberfill}{HTML}{F6E6D4}
 
 \tikzset{
-  arr/.style  = {->, >={Stealth[length=1.6mm]}, semithick, fink!85},
-  bus/.style  = {semithick, fink!85},
-  dim/.style  = {<->, >={Stealth[length=1.3mm]}, semithick, brassL},
-flow/.style = {->, >={Stealth[length=1.3mm]}, semithick, brassL, dashed},
-  cell/.style = {very thin, black!40},
-  capx/.style = {font=\footnotesize, text=fink!85, align=center},
-  head/.style = {font=\footnotesize, text=fink},
-  note/.style = {font=\scriptsize, text=fink!85, align=center},
-  bare/.style = {font=\scriptsize, text=fink!80},
-  rule/.style = {black!30, thin},
+  every node/.style={font=\footnotesize,text=ink,inner sep=0pt},
+  colhead/.style={
+    anchor=west,font=\sffamily\bfseries\footnotesize
+  },
+  index/.style={
+    anchor=west,text=teal,font=\sffamily\bfseries\scriptsize
+  },
+  topic/.style={
+    anchor=north west,align=left,font=\bfseries\footnotesize
+  },
+  headline/.style={
+    anchor=west,font=\bfseries\footnotesize
+  },
+  caption/.style={font=\scriptsize,text=muted},
+  micro/.style={font=\scriptsize},
+  tag/.style={font=\scriptsize\bfseries},
+  graybox/.style={
+    draw=linegray,fill=white,rounded corners=1.1pt,
+    line width=.50pt,minimum height=4.6mm,inner xsep=1.2mm
+  },
+  tealbox/.style={
+    draw=teal,fill=white,rounded corners=1.1pt,
+    line width=.60pt,minimum height=4.6mm,inner xsep=1.2mm
+  },
+  irbadge/.style={
+    draw=amber!60,fill=amberfill,rounded corners=1.1pt,
+    line width=.45pt,text=amber,font=\scriptsize,
+    minimum height=3.7mm,inner xsep=1.05mm
+  },
+  state/.style={
+    fill=teal,rounded corners=1.1pt,text=white,
+    minimum width=18.0mm,minimum height=5.0mm,
+    font=\bfseries\footnotesize
+  },
+  op/.style={
+    circle,draw=teal,fill=white,line width=.60pt,
+    minimum size=3.6mm
+  },
+  darkarrow/.style={
+    draw=ink,line width=.62pt,
+    -{Stealth[length=1.35mm,width=.95mm]}
+  },
+  signal/.style={
+    draw=teal,line width=.70pt,
+    -{Stealth[length=1.40mm,width=1.00mm]}
+  },
+  phys/.style={
+    draw=amber,line width=.70pt,densely dashed,
+    -{Stealth[length=1.40mm,width=1.00mm]}
+  },
+  compare/.style={
+    draw=teal,line width=.85pt,
+    -{Stealth[length=1.80mm,width=1.20mm]}
+  }
+}
+
+% Background panels in local row coordinates.
+\newcommand{\rowpanels}{%
+  \fill[graywash,rounded corners=2.2pt]
+    (2.28,.10) rectangle (8.03,2.24);
+  \fill[tealwash,rounded corners=2.2pt]
+    (8.85,.10) rectangle (17.35,2.24);
+  \draw[compare] (8.17,1.10) -- (8.70,1.10);
+}
+
+% A causal-mask glyph, centered horizontally at #1;
+% bottom at #2, side length #3, #4 grid divisions.
+\newcommand{\maskglyph}[4]{%
+  \begin{scope}[shift={({#1-.5*#3},#2)}]
+    \begin{scope}
+      \clip (0,0) -- (0,#3) -- (#3,0) -- cycle;
+      \fill[grayfill] (0,0) rectangle (#3,#3);
+      \pgfmathtruncatemacro{\gridlast}{#4-1}%
+      \foreach \k in {1,...,\gridlast}{%
+        \pgfmathsetmacro{\gridpos}{#3*\k/#4}%
+        \draw[linegray!78,line width=.26pt]
+          (\gridpos,0) -- (\gridpos,#3);
+        \draw[linegray!78,line width=.26pt]
+          (0,\gridpos) -- (#3,\gridpos);
+      }
+    \end{scope}
+    \draw[ink!70,line width=.55pt]
+      (0,0) -- (0,#3) -- (#3,0) -- cycle;
+  \end{scope}%
+}
+
+% Token strip for one resolution of the same 64-sample window.
+% All strips have the same extent; the amber slice has the same x-range.
+% #1: number of tokens; #2: center height.
+\newcommand{\multistrip}[2]{%
+  \draw[fill=white,draw=teal!72,line width=.43pt]
+    (10.08,{#2-.102}) rectangle (12.64,{#2+.102});
+  \fill[amberfill]
+    (11.68,{#2-.097}) rectangle (12.00,{#2+.097});
+  \pgfmathsetmacro{\tokenstep}{2.56/#1}%
+  \pgfmathtruncatemacro{\tokenlast}{#1-1}%
+  \foreach \j in {1,...,\tokenlast}{%
+    \draw[teal!63,line width=.31pt]
+      ({10.08+\j*\tokenstep},{#2-.102}) -- ++(0,.204);
+  }%
+  \node[caption,anchor=east] at (9.95,#2) {#1 tokens};
 }
 
 \begin{document}
-\begin{tikzpicture}
+\begin{tikzpicture}[x=1cm,y=1cm]
 
-% GRID
-%   rows   : 10.15 header | 10.00 rule | 9.65-7.95 grids | 7.85 labels |
-%            7.15-6.55 state | 6.15 rule | 5.85 header | 5.15 numbers |
-%            4.78 names | 4.45-2.95 glyphs | 2.85 captions
-%   cols   : 0.25-2.65 input | 3.45-6.05 protocol | 6.30-11.00 encoder |
-%            11.40-14.40 output | 14.70-17.75 deployment
+\path[use as bounding box] (0,0) rectangle (17.35,9.78);
+\node[colhead,text=muted] at (2.47,9.60) {LIMITATION};
+\node[colhead,text=teal]  at (9.04,9.60) {THIS WORK};
+\draw[rulegray,line width=.55pt] (0,9.39) -- (17.35,9.39);
 
-\node[head, anchor=west] at (0.25,10.15) {Memory against window};
-\draw[rule] (0.25,10.00) -- (17.75,10.00);
+% =====================================================================
+% 01 -- A growing attention matrix versus a reused state slot.
+% The mask glyphs have a 1:4 side-length ratio.
+\begin{scope}[shift={(0,7.02)}]
+  \rowpanels
+  \node[index] at (.03,1.94) {01};
+  \node[topic] at (.03,1.66) {Memory\\scaling};
 
-% ---- grids: identical cell size, one baseline at 7.95
-\foreach \n/\x in {8/3.55, 32/13.55}{
-  \foreach \r in {0,...,\n}{
-    \pgfmathsetmacro{\ry}{\n-\r}
-    \foreach \c in {0,...,\r}{
-      \draw[cell, fill=slate3] (\x+\c*0.048,7.95+\ry*0.048) rectangle ++(0.048,0.048);
-    }}}
-\node[bare, anchor=south] at (3.75,8.42) {$W=64$};
-\node[bare, anchor=south] at (14.35,9.52) {$W=256$};
-\node[note, anchor=north west] at (3.55,7.87) {$4HL^{2}$ bytes $=64$ KB};
-\node[note, anchor=north west] at (13.55,7.87) {$1$ MB};
-\draw[bus] (2.30,7.87) -- (15.70,7.87);
-\draw[dim] (4.70,8.62) -- (13.10,8.62);
-\node[note, text=brassL, anchor=south] at (8.90,8.66) {$16\times$};
+  \node[headline] at (2.47,1.96) {Materialized attention matrix};
+  \node[headline,text=teal] at (9.04,1.96) {Reused recurrent state};
 
-% ---- state: two identical blocks; their equal size is the statement
-\foreach \x in {2.50,12.50}{
-  \draw[fink, fill=fink] (\x,6.55) rectangle ++(3.00,0.60);
-  \node[font=\scriptsize, text=white] at (\x+1.50,6.85) {$HD_kD_v = 8$ KB per layer};
-}
-\node[note] at (9.00,6.85) {same size at every window length};
+  \maskglyph{3.69}{.66}{.27}{3}
+  \maskglyph{6.55}{.66}{1.08}{12}
 
-\draw[rule] (0.25,6.15) -- (17.75,6.15);
-\node[head, anchor=west] at (0.25,5.85) {Pipeline};
+  \draw[darkarrow] (4.10,1.15) -- (5.74,1.15);
+  \node[tag] at (4.92,1.38) {\(\propto W^2\)};
+  \node[caption] at (4.92,.91) {\(4\times\) longer window};
 
-\draw[arr] (0.90,5.15) -- (17.30,5.15);
-\foreach \x/\i in {1.45/1, 4.75/2, 8.65/3, 12.90/4, 16.20/5}{
-  \draw[fill=veilF, draw=fink!70] (\x,5.15) circle (0.17);
-  \node[note] at (\x,5.15) {\i};
-}
-\foreach \x/\t in {1.45/Input, 4.75/Protocol, 8.65/Encoder, 12.90/Output, 16.20/Deployment}{
-  \node[head] at (\x,4.78) {\t};
-}
+  \node[caption] at (3.69,.50) {\(W=64\)};
+  \node[tag]     at (3.69,.27) {64 KB};
+  \node[caption] at (6.55,.50) {\(W=256\)};
+  \node[tag]     at (6.55,.27) {1 MB};
 
-% ---- 1 input: two rows of three chips inside 0.25-2.65
-\foreach \k/\name in {0/CALCE, 1/NASA, 2/MIT, 3/PANASONIC, 4/TJU, 5/GOTION}{
-  \pgfmathsetmacro{\col}{mod(\k,2)}
-  \pgfmathsetmacro{\row}{int(\k/2)}
-  \draw[draw=sandL, fill=sandF, rounded corners=0.5pt]
-    (0.28+\col*1.16, 3.55+\row*0.32) rectangle ++(1.10,0.26);
-  \node[font=\tiny, text=fink] at (0.83+\col*1.16, 3.68+\row*0.32) {\name};
-}
-\node[capx, anchor=north] at (1.45,3.54) {6 datasets\\[2pt]1.1--27 Ah};
+  % Two possible input lengths feed the same recurrent state slot.
+  \node[caption,anchor=east] at (10.12,1.34) {\(W=64\)};
+  \node[caption,anchor=east] at (10.12,.82) {\(W=256\)};
+  \foreach \j in {0,...,2}{
+    \filldraw[fill=tealfill,draw=teal!60,line width=.38pt,
+              rounded corners=.35pt]
+      ({10.30+.185*\j},1.25) rectangle ++(.145,.18);
+  }
+  \foreach \j in {0,...,11}{
+    \filldraw[fill=tealfill,draw=teal!60,line width=.38pt,
+              rounded corners=.35pt]
+      ({10.30+.185*\j},.73) rectangle ++(.145,.18);
+  }
+  \draw[teal,line width=.60pt]
+    (10.89,1.34) -- (12.77,1.34) -- (12.77,.82) -- (12.53,.82);
+  \node[state] (memstate) at (14.51,1.08) {State};
+  \fill[teal] (12.77,1.08) circle (.029);
+  \draw[signal] (12.77,1.08) -- (memstate.west);
 
-% ---- 2 protocol
-% a short capacity trace with one window marked on it
-\draw[sandL, semithick] (3.50,4.22) -- (3.86,4.06) -- (4.22,3.92)
-                         -- (4.58,3.72) -- (5.16,3.52);
-\draw[fink!45, densely dotted] (3.92,3.36) -- (3.92,4.05);
-\draw[fink!45, densely dotted] (4.62,3.36) -- (4.62,3.73);
-\draw[dim] (3.92,3.36) -- (4.62,3.36);
-\node[font=\tiny, text=brassL, anchor=south] at (4.27,3.44) {$W=64$};
-\node[capx, anchor=north] at (4.75,3.28) {per (SP, seed)\\[2pt]$3\times10$};
+  % Feedback path visually encodes reuse, not a second allocation.
+  \draw[signal,rounded corners=2.4pt]
+    (memstate.east) -- (15.76,1.08) -- (15.76,1.62) --
+    (14.51,1.62) -- (memstate.north);
+  \node[caption,anchor=west] at (15.89,1.48) {Update};
+  \node[tag,text=teal] at (14.51,.59) {8 KB per layer};
+  \node[caption] at (14.51,.33) {Independent of \(W\)};
+\end{scope}
 
-% ---- 3 encoder: three parallel branches, bar length is the token count
-\draw[draw=slateL, fill=slate1, rounded corners=1pt] (6.30,2.98) rectangle ++(2.25,1.42);
-\node[font=\tiny, text=fink!85, anchor=west] at (6.45,4.30) {stage-query};
-\foreach \lab/\tok/\len/\yy in {patch 2/32/1.05/3.96, patch 4/16/0.525/3.60, patch 8/8/0.2625/3.24}{
-  \node[font=\tiny, text=fink!85, anchor=west] at (6.45,\yy) {\lab};
-  \draw[draw=slateL, fill=slate2] (7.15,\yy-0.13) rectangle ++(\len,0.26);
-  \node[font=\tiny, text=fink, anchor=west] at (7.20,\yy) {\tok};
-}
+% =====================================================================
+% 02 -- The same local event under coarse and multiscale tokenization.
+\begin{scope}[shift={(0,4.68)}]
+  \rowpanels
+  \node[index] at (.03,1.94) {02};
+  \node[topic] at (.03,1.66) {Temporal\\resolution};
 
+  \node[headline] at (2.47,1.96) {One patch size};
+  \node[headline,text=teal] at (9.04,1.96) {Multiscale exchange};
 
+  % No chart axes: a trace over the corresponding sequence of patches.
+  \fill[amberfill] (4.64,.80) rectangle (5.70,1.58);
+  \foreach \x in {3.58,4.64,5.70}{
+    \draw[linegray,densely dotted,line width=.43pt]
+      (\x,.81) -- (\x,1.50);
+  }
+  \draw[ink,line width=.80pt,line cap=round]
+    (2.56,1.43)
+    .. controls (3.22,1.43) and (3.90,1.18) .. (4.63,1.05)
+    .. controls (4.83,1.00) and (4.94,1.06) .. (5.04,1.24)
+    .. controls (5.15,1.48) and (5.34,1.45) .. (5.46,1.24)
+    .. controls (5.61,.95) and (6.06,.91) .. (6.71,.86);
+  \node[caption,text=amber,anchor=south] at (5.17,1.61)
+    {Short rebound};
 
-% rate head, fed by measured IR
-\draw[draw=slateL, fill=veilF, rounded corners=0.6pt] (9.55,3.34) rectangle ++(1.55,0.66);
-\node[font=\tiny, text=fink] at (10.32,3.80) {rate head};
-\node[font=\tiny, text=fink] at (10.32,3.50) {$\hat{c}_{t+1}=c_t-r$};
-\draw[flow] (8.72,3.67) -- (9.52,3.67);
-\node[font=\tiny, text=brassL, anchor=south] at (9.12,3.71) {IR};
-\node[capx, anchor=north] at (8.65,2.92) {8 KB per layer\\[2pt]physics rate head};
+  % From one patch to one coarse summary: the within-patch variation is lost.
+  \foreach \x in {2.52,3.58,4.64,5.70}{
+    \draw[fill=white,draw=linegray,line width=.48pt]
+      (\x,.52) rectangle ++(1.06,.25);
+  }
+  \filldraw[fill=amberfill,draw=amber!75,line width=.48pt]
+    (4.64,.52) rectangle (5.70,.77);
+  \draw[amber,line width=.67pt] (4.89,.645) -- (5.45,.645);
+  \draw[darkarrow] (6.86,.645) -- (7.17,.645);
+  \node[graybox,minimum height=3.7mm,font=\scriptsize]
+    at (7.56,.645) {Mean};
+  \node[caption] at (5.17,.29) {One token for the whole patch};
 
-% ---- 4 output: point on top, calibrated interval below
-\draw[fill=veilF, draw=fink!55] (11.85,4.02) circle (0.12);
-\draw[arr] (11.85,4.14) -- (11.85,4.36) -- (12.30,4.36);
-\node[font=\tiny, text=fink, anchor=west] at (12.35,4.36) {point};
-\draw[arr] (11.85,3.90) -- (11.85,3.62) -- (12.30,3.62);
-\draw[fill=sandF, draw=none] (12.30,3.24) rectangle (13.85,3.98);
-\foreach \yy in {3.24,3.61,3.98}{\draw[sandL, semithick] (12.30,\yy) -- (13.85,\yy);}
-\foreach \yy/\l in {3.98/P97.5, 3.61/P50, 3.24/P2.5}{
-  \node[font=\tiny, text=fink, anchor=west] at (13.91,\yy) {\l};
-}
-\draw[black!45, dotted, thick] (12.30,3.42) -- (13.85,3.42);
-\node[font=\tiny, text=fink, anchor=east] at (12.24,3.42) {EOL};
-\draw[fill=brassF, draw=brassL] (13.05,3.42) circle (0.06);
-\node[capx, anchor=north] at (12.90,3.18) {point $+$ interval\\[2pt]one forward pass};
+  % The same colored slice is subdivided differently across the three rows.
+  \multistrip{32}{1.57}
+  \multistrip{16}{1.16}
+  \multistrip{8}{.74}
 
-% ---- 5 deployment
-\draw[draw=slateL, fill=slate2] (14.75,4.16) rectangle ++(1.75,0.26);
-\node[font=\tiny, text=fink] at (15.62,4.29) {INT8 504 KB};
-\draw[draw=slateL, fill=slate1] (14.75,3.84) rectangle ++(1.30,0.26);
-\node[font=\tiny, text=fink] at (15.40,3.97) {INT4 268 KB};
-\draw[fink, fill=fink] (14.75,3.24) rectangle ++(0.72,0.28);
-\node[font=\tiny, text=white] at (15.11,3.38) {8 KB};
-\draw[draw=slateL, fill=veilF] (15.62,3.16) rectangle ++(0.54,0.50);
-\foreach \k in {0,1,2}{\draw[slateL] (15.73+\k*0.16,3.66) -- ++(0,0.07);}
-\foreach \i in {0,1,2}{\foreach \j in {0,1,2}{
-  \draw[very thin, slateL, fill=slate2]
-    (16.38+\i*0.13,3.18+\j*0.13) rectangle ++(0.13,0.13);}}
-\node[capx, anchor=north] at (15.95,3.02) {C on Cortex-M3\\[2pt]no allocation};
+  % Fine and medium branches supply keys and values.
+  \draw[teal,line width=.63pt]
+    (12.64,1.57) -- (13.00,1.57) -- (13.00,1.16) -- (12.64,1.16);
+  \fill[teal] (13.00,1.43) circle (.027);
+  \node[tealbox,minimum width=12.5mm,minimum height=5.4mm,
+        font=\scriptsize\bfseries] (att) at (14.82,1.30) {Attention};
+  \draw[signal] (13.00,1.43) -- ([yshift=1.3mm]att.west);
+  \node[micro,anchor=south] at (13.56,1.46) {\(k,v\)};
+
+  % The coarse branch supplies one query and retains its own state.
+  \draw[signal,rounded corners=1pt]
+    (12.64,.74) -- (13.52,.74) --
+    (13.52,1.17) -- ([yshift=-1.3mm]att.west);
+  \node[micro,anchor=south] at (13.82,1.18) {\(q\)};
+  \fill[teal] (12.64,.74) circle (.029);
+  \node[op] (fuse) at (16.26,1.30) {\(+\)};
+  \draw[signal] (att.east) -- (fuse.west);
+  \node[micro,anchor=south] at (15.73,1.35) {\(c\)};
+
+  \draw[signal,rounded corners=1pt]
+    (12.64,.74) -- (12.64,.47) -- (16.26,.47) -- (fuse.south);
+  \node[micro,anchor=south] at (15.45,.51) {\(h\)};
+  \draw[signal] (fuse.east) -- (16.88,1.30);
+  \node[anchor=west,text=teal] at (16.98,1.30) {\(\tilde h\)};
+
+  \node[caption,anchor=west] at (9.04,.25)
+    {One query per layer \(\cdot\) linear exchange cost in \(W\)};
+\end{scope}
+
+% =====================================================================
+% 03 -- Keep the measured variable and change its point of entry.
+\begin{scope}[shift={(0,2.34)}]
+  \rowpanels
+  \node[index] at (.03,1.94) {03};
+  \node[topic] at (.03,1.66) {Physical\\input};
+
+  \node[headline] at (2.47,1.96) {Output correction};
+  \node[headline,text=teal] at (9.04,1.96) {Internal residual gate};
+
+  % Left: the IR wire terminates visibly outside the network.
+  \draw[draw=linegray,fill=white,rounded corners=1.8pt,line width=.58pt]
+    (2.62,.45) rectangle (5.63,1.53);
+  \node[caption,anchor=west] at (2.79,1.35) {Network};
+  \node[graybox,font=\scriptsize,minimum width=15.0mm]
+    (oldmix) at (4.15,.81) {Scale mixing};
+  \draw[darkarrow] (2.43,.81) -- (oldmix.west);
+  \node[op,draw=ink] (oldadd) at (6.47,.81) {\(+\)};
+  \draw[darkarrow] (oldmix.east) -- (oldadd.west);
+  \draw[darkarrow] (oldadd.east) -- (7.39,.81);
+  \node[anchor=west] at (7.48,.81) {\(\hat c\)};
+  \node[irbadge] (oldir) at (6.48,1.56) {Measured IR};
+  \draw[phys] (oldir.south) -- (oldadd.north);
+
+  % Right: the gate and the multiply operation are inside the network.
+  \draw[draw=teal!58,fill=white,rounded corners=1.8pt,line width=.58pt]
+    (9.21,.30) rectangle (16.79,1.39);
+  \node[caption,text=teal,anchor=west] at (9.37,1.21) {Network};
+  \node[tealbox,font=\scriptsize,minimum height=3.8mm]
+    (cross) at (10.54,.66) {Cross-scale \(c\)};
+  \node[op] (mult) at (13.03,.66) {\(\times\)};
+  \node[op] (resadd) at (15.12,.66) {\(+\)};
+
+  \node[tealbox,font=\scriptsize,minimum height=2.9mm]
+    (gate) at (13.03,1.16) {\(\sigma(\mathbf w^\top\mathrm{IR})\)};
+  \node[irbadge] (newir) at (13.03,1.66) {Measured IR};
+  \draw[phys] (newir.south) -- (gate.north);
+  \draw[signal] (gate.south) -- (mult.north);
+
+  \draw[signal] (cross.east) -- (mult.west);
+  \draw[signal] (mult.east) -- (resadd.west);
+  \node[micro,anchor=south] (stateh) at (15.12,1.10) {State \(h\)};
+  \draw[signal] (stateh.south) -- (resadd.north);
+  \draw[signal] (resadd.east) -- (16.93,.66);
+  \node[anchor=west,text=teal] at (17.01,.66) {\(h'\)};
+\end{scope}
+
+% =====================================================================
+% 04 -- A crossing fan becomes a calibrated readout.
+\begin{scope}
+  \rowpanels
+  \node[index] at (.03,1.94) {04};
+  \node[topic] at (.03,1.66) {End-of-life\\reporting};
+
+  \node[headline] at (2.47,1.96) {Ambiguous threshold crossing};
+  \node[headline,text=teal] at (9.04,1.96) {Calibrated crossing interval};
+
+  % Crossing schematic: just the threshold and plausible trajectories.
+  \fill[amberfill] (4.71,.63) rectangle (6.47,1.56);
+  \draw[amber,densely dashed,line width=.63pt] (2.54,1.04) -- (7.74,1.04);
+  \node[caption,text=amber,anchor=south west,fill=graywash,inner sep=.6pt]
+    at (2.57,1.08) {Threshold};
+
+  \draw[linegray,line width=.63pt,line join=round] plot coordinates {
+    (2.72,1.53) (3.27,1.50) (3.62,1.54) (3.99,1.37)
+    (4.25,1.39) (4.50,1.21) (4.71,1.04) (5.16,.89)
+    (5.44,.91) (5.98,.75) (7.52,.63)
+  };
+  \draw[ink,line width=.82pt,line join=round] plot coordinates {
+    (2.72,1.57) (3.33,1.54) (3.68,1.57) (4.03,1.45)
+    (4.40,1.46) (4.79,1.29) (5.15,1.31) (5.54,1.04)
+    (5.89,.93) (6.19,.96) (6.63,.79) (7.52,.68)
+  };
+  \draw[linegray,line width=.63pt,line join=round] plot coordinates {
+    (2.72,1.61) (3.31,1.59) (3.67,1.63) (4.14,1.55)
+    (4.52,1.58) (4.90,1.46) (5.34,1.49) (5.71,1.37)
+    (6.01,1.40) (6.22,1.25) (6.47,1.04) (6.82,.96) (7.52,.77)
+  };
+
+  \foreach \x in {4.71,5.54,6.47}{
+    \draw[amber!80,densely dotted,line width=.48pt]
+      (\x,.58) -- (\x,1.04);
+    \draw[fill=white,draw=amber,line width=.65pt]
+      (\x,1.04) circle (.050);
+  }
+  \draw[amber,line width=.53pt]
+    (4.71,.63) -- (4.71,.53) -- (6.47,.53) -- (6.47,.63);
+  \node[caption] at (5.59,.31) {Plausible crossing cycles};
+
+  % Right: one readout object, not a second chart.
+  \draw[fill=white,draw=teal!55,line width=.55pt,rounded corners=1.8pt]
+    (9.52,.69) rectangle (16.74,1.58);
+
+  \node[caption,text=teal,anchor=east] at (16.49,1.76)
+    {95\% nominal coverage};
+
+  \draw[teal,line width=2.2pt,line cap=round] (10.29,1.03) -- (15.98,1.03);
+  \foreach \x/\quant in {10.29/P2.5,12.97/P50,15.98/P97.5}{
+    \node[micro] at (\x,1.35) {\quant};
+  }
+  \draw[fill=white,draw=teal,line width=.71pt]
+    (12.97,1.03) circle (.060);
+  \draw[teal,line width=.73pt] (15.98,.92) -- (15.98,1.14);
+
+  % Lower endpoint is the EOL decision, not the median.
+  \draw[amber,line width=.64pt,rounded corners=.8pt]
+    (10.29,1.03) -- (10.29,.37) -- (10.66,.37);
+  \draw[fill=amberfill,draw=amber,line width=.78pt]
+    (10.29,1.03) circle (.077);
+  \node[anchor=west,text=amber,font=\bfseries\footnotesize]
+    at (10.79,.37) {EOL: calibrated lower bound};
+\end{scope}
 
 \end{tikzpicture}
 \end{document}
