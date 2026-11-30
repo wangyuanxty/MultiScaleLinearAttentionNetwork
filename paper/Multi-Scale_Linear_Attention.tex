@@ -1424,8 +1424,6 @@ representation encodes the degradation stage without supervision.
 pinball-trained model produces P2.5/P50/P97.5 directly, and conformal
 calibration on a held-out cell, using two scalar parameters and no ensembling,
 raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
-The residual gap comes from finite-sample calibration and cross-cell drift and
-is reported rather than concealed.
 
 \item \textbf{Degradation state inside the encoder.} Carrying the accumulated capacity
 loss as a state that conditions the first cross-scale query, and producing its per-cycle
