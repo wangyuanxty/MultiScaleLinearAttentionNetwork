@@ -435,7 +435,7 @@ During a window scan the state is updated incrementally: each new
 cycle erases part of the old memory (via $\mathbf{b}_t$) and writes
 new information (via $\mathbf{w}_t$), so the fixed-size matrix acts
 as an adaptive compression of the degradation history rather than a
-static buffer.Decoupling the two axes makes this compression effective for capacity series, 
+static buffer. Decoupling the two axes makes this compression effective for capacity series,
 which combine a slow global fade that should persist in the state with regeneration excursions that should not. 
 A single scalar gate can only trade these off uniformly across channels, whereas separate erase and 
 write gates allow the layer to drop stale associations without suppressing trend-carrying channels.
