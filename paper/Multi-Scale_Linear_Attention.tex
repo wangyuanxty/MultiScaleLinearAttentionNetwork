@@ -50,7 +50,6 @@ for On-Device Battery Prognostics with Prediction Intervals}
   country={China}}
 
 \begin{abstract}
-
 Lithium-ion battery fleets (electric vehicles, robotics, portable medical devices,
 and second-life use) generate a continuous stream of maintenance and replacement decisions.
 Every such decision requires three capabilities that current monitoring
@@ -60,7 +59,6 @@ inside battery management systems rather than in the cloud;
 remaining-life predictions that stay accurate through the end-of-life
 tail, where maintenance decisions concentrate;
 and uncertainty statements that let operators trade risk against cost explicitly.
-
 To address these limitations, we propose a battery monitoring loop that operates on the
 capacity sequence and is built for deployment. Our work makes the following innovations: a multi-scale linear-attention encoder,
 deployed in C on an STM32F407ZGT6 (Cortex-M4F) with a fixed-size recurrent state,
@@ -76,7 +74,6 @@ the model's mean per-SP MAE ranks first on PANASONIC, TJU, GOTION and MIT
 and second on NASA and CALCE among protocol-matched baselines. In an autoregressive rollout
 launched at the earliest starting point of each dataset, the degradation state lowers MAE against
 the same model without it on every dataset.
-
 \end{abstract}
 
 \begin{keyword}
