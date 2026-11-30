@@ -195,18 +195,15 @@ deployment. Our contributions are:
 
 \begin{enumerate}
 \item \textbf{Linear-attention backbone with an edge-deployment implementation.}
-We build the encoder on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size
-matrix state ($8$\,KB per layer, independent of the window) removes the growing
-attention buffer, so a longer history costs activation scratch rather than SRAM.
-The deployed C implementation streams one token at a time so that per-token
-projections are never materialised, stores the recurrent state at 16 bits
-($24$\,KB instead of $48$\,KB), reuses a static pool placed in the 64\,KB
-core-coupled memory, and keeps the INT8 weights in flash, with the
-software-floating-point build chosen for agreement with the host. It matches
-the PyTorch forward within floating-point rounding and runs in $0.10$\,s per
-inference with a $56$\,KB peak runtime workspace and a total static SRAM
-footprint of about $90$\,KB. Numerical fidelity, memory, latency, and energy
-measurements are reported in Section~\ref{sec:deploy}.
+We build the encoder on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size matrix
+state ($8$\,KB per layer, independent of the window) removes the growing attention
+buffer: a longer history costs activation scratch rather than SRAM. The C
+implementation is written for the microcontroller rather than ported to it. It
+streams one token at a time so that per-token projections are never materialised,
+keeps the recurrent state in 16-bit integers, reuses a single static pool, and
+leaves the quantized weights in flash. It matches the PyTorch forward within
+floating-point rounding; fidelity, memory, latency, and energy are measured in
+Section~\ref{sec:deploy}.
 
 \item \textbf{Multi-scale branches with stage-query cross-scale
 exchange.} We propose three patch branches with sizes of 2, 4 and 8 to capture degradation patterns at the local, 
