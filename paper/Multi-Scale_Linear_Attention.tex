@@ -69,7 +69,8 @@ $0.10\,\mathrm{s}$ per inference with a $56$\,KB peak runtime workspace and a
 total static SRAM footprint of about $90$\,KB;
 conformal-calibrated prediction intervals with verified coverage;
 and a degradation state carried inside the encoder, which conditions the cross-scale exchange and
-turns the one-step readout into a long-horizon rollout.
+turns the one-step readout into a long-horizon rollout trained on multi-step targets rather than
+one-step residuals.
 Across six public battery datasets spanning multiple chemistries,
 the model's mean per-SP MAE ranks first on PANASONIC, TJU, GOTION and MIT
 and second on NASA and CALCE among protocol-matched baselines. In an autoregressive rollout
