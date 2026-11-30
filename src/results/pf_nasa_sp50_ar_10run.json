@@ -1,0 +1,100 @@
+{
+  "dataset": "nasa",
+  "sp": 90,
+  "steps": 78,
+  "seql": 30,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run1\\checkpoints\\epoch=58-step=1180.ckpt",
+      "mae_ah": 0.033863239688707185,
+      "mse_ah2": 0.0015955102913741714,
+      "ae": 8,
+      "final_pred": 1.3623303299137963,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run2\\checkpoints\\epoch=75-step=1520.ckpt",
+      "mae_ah": 0.27051137449352797,
+      "mse_ah2": 0.08495066000104208,
+      "ae": 27,
+      "final_pred": 0.8003793756282243,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run3\\checkpoints\\epoch=50-step=1020.ckpt",
+      "mae_ah": 0.3342464044407833,
+      "mse_ah2": 0.13487573319422047,
+      "ae": 26,
+      "final_pred": 0.7775424712898044,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 4,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run4\\checkpoints\\epoch=50-step=1020.ckpt",
+      "mae_ah": 0.01755542260789669,
+      "mse_ah2": 0.00045570516837038555,
+      "ae": 5,
+      "final_pred": 1.302124157904022,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 5,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run5\\checkpoints\\epoch=55-step=1120.ckpt",
+      "mae_ah": 0.2415275382404991,
+      "mse_ah2": 0.06771284336119099,
+      "ae": 26,
+      "final_pred": 0.918607985542334,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 6,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run6\\checkpoints\\epoch=62-step=1260.ckpt",
+      "mae_ah": 0.030861560470724976,
+      "mse_ah2": 0.0012903693975056041,
+      "ae": 15,
+      "final_pred": 1.2844449535211477,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 7,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run7\\checkpoints\\epoch=69-step=1400.ckpt",
+      "mae_ah": 0.08976660868952392,
+      "mse_ah2": 0.008376858699074232,
+      "ae": 22,
+      "final_pred": 1.1844598503988666,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 8,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run8\\checkpoints\\epoch=64-step=1300.ckpt",
+      "mae_ah": 0.14347477140701706,
+      "mse_ah2": 0.021777609214851334,
+      "ae": 25,
+      "final_pred": 1.1377944998867209,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 9,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run9\\checkpoints\\epoch=55-step=1120.ckpt",
+      "mae_ah": 0.12725724152316042,
+      "mse_ah2": 0.0176181422087196,
+      "ae": 22,
+      "final_pred": 1.1174208281341902,
+      "final_truth": 1.3250793286429356
+    },
+    {
+      "run": 10,
+      "ckpt": "reference_repos\\ref_patchformer\\results_RUL_prediction_sl_30_b16\\B0005\\PatchFormer\\SP90\\run10\\checkpoints\\epoch=74-step=1500.ckpt",
+      "mae_ah": 0.42505669791389994,
+      "mse_ah2": 0.3012923220986738,
+      "ae": 25,
+      "final_pred": -0.0821768695421905,
+      "final_truth": 1.3250793286429356
+    }
+  ],
+  "mae_mean": 0.17141208594757404,
+  "mse_mean": 0.06399457536350225
+}

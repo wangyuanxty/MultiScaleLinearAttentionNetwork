@@ -1,0 +1,99 @@
+{
+  "dataset": "nasa",
+  "sp": 50,
+  "steps": 118,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_1\\Start_Point_50\\Checkpoints\\epoch=135.ckpt",
+      "mae_ah": 0.2865851440672147,
+      "mse_ah2": 0.09978204303471472,
+      "ae": null,
+      "final_pred": 1.7620601654052734,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_2\\Start_Point_50\\Checkpoints\\epoch=43.ckpt",
+      "mae_ah": 0.3068826703701989,
+      "mse_ah2": 0.11196724424467214,
+      "ae": null,
+      "final_pred": 1.7827752828598022,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_3\\Start_Point_50\\Checkpoints\\epoch=82.ckpt",
+      "mae_ah": 0.29674571550498574,
+      "mse_ah2": 0.1055072754520264,
+      "ae": null,
+      "final_pred": 1.7718030214309692,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 4,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_4\\Start_Point_50\\Checkpoints\\epoch=132.ckpt",
+      "mae_ah": 0.24806620609962335,
+      "mse_ah2": 0.07756731917574622,
+      "ae": null,
+      "final_pred": 1.719556450843811,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 5,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_5\\Start_Point_50\\Checkpoints\\epoch=99.ckpt",
+      "mae_ah": 0.09234475887427895,
+      "mse_ah2": 0.011240444067523687,
+      "ae": null,
+      "final_pred": 1.4861441850662231,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 6,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_6\\Start_Point_50\\Checkpoints\\epoch=117.ckpt",
+      "mae_ah": 0.15117241972583836,
+      "mse_ah2": 0.029728200583763263,
+      "ae": null,
+      "final_pred": 1.5807780027389526,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 7,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_7\\Start_Point_50\\Checkpoints\\epoch=105.ckpt",
+      "mae_ah": 0.29720561282109403,
+      "mse_ah2": 0.10608157763141085,
+      "ae": null,
+      "final_pred": 1.7728973627090454,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 8,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_8\\Start_Point_50\\Checkpoints\\epoch=107.ckpt",
+      "mae_ah": 0.23383045802682134,
+      "mse_ah2": 0.0691720094368233,
+      "ae": null,
+      "final_pred": 1.7010020017623901,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 9,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_9\\Start_Point_50\\Checkpoints\\epoch=158.ckpt",
+      "mae_ah": 0.20413255489478677,
+      "mse_ah2": 0.053328951727931874,
+      "ae": null,
+      "final_pred": 1.6596072912216187,
+      "final_truth": 1.3090153932571411
+    },
+    {
+      "run": 10,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\NASA\\Univariable\\RULMamba\\Repeat_10\\Start_Point_50\\Checkpoints\\epoch=98.ckpt",
+      "mae_ah": 0.1835597248400672,
+      "mse_ah2": 0.04362000191855149,
+      "ae": null,
+      "final_pred": 1.6312649250030518,
+      "final_truth": 1.3090153932571411
+    }
+  ],
+  "mae_mean": 0.23005252652249095,
+  "mse_mean": 0.07079950672731639
+}

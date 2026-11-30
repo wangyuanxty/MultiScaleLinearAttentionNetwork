@@ -1,0 +1,99 @@
+{
+  "dataset": "panasonic",
+  "sp": 300,
+  "steps": 624,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_1\\Start_Point_300\\Checkpoints\\epoch=27.ckpt",
+      "mae_ah": 0.28769594685675987,
+      "mse_ah2": 0.12190199184117041,
+      "ae": null,
+      "final_pred": 2.399152080416679,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_2\\Start_Point_300\\Checkpoints\\epoch=3.ckpt",
+      "mae_ah": 0.2890722689519707,
+      "mse_ah2": 0.12278340555066365,
+      "ae": null,
+      "final_pred": 2.4006947833299637,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_3\\Start_Point_300\\Checkpoints\\epoch=4.ckpt",
+      "mae_ah": 0.2909160311806659,
+      "mse_ah2": 0.12396946121447862,
+      "ae": null,
+      "final_pred": 2.4027522021532057,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 4,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_4\\Start_Point_300\\Checkpoints\\epoch=3.ckpt",
+      "mae_ah": 0.2968540520010849,
+      "mse_ah2": 0.12780084083919993,
+      "ae": null,
+      "final_pred": 2.4093001109361647,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 5,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_5\\Start_Point_300\\Checkpoints\\epoch=6.ckpt",
+      "mae_ah": 0.2988293100062469,
+      "mse_ah2": 0.12907035941390932,
+      "ae": null,
+      "final_pred": 2.411438800692558,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 6,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_6\\Start_Point_300\\Checkpoints\\epoch=12.ckpt",
+      "mae_ah": 0.2885892837265362,
+      "mse_ah2": 0.12247426999512448,
+      "ae": null,
+      "final_pred": 2.4001573115587234,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 7,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_7\\Start_Point_300\\Checkpoints\\epoch=5.ckpt",
+      "mae_ah": 0.2971579092015057,
+      "mse_ah2": 0.1279961370210344,
+      "ae": null,
+      "final_pred": 2.409629890322685,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 8,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_8\\Start_Point_300\\Checkpoints\\epoch=6.ckpt",
+      "mae_ah": 0.28977623991668205,
+      "mse_ah2": 0.1232360533586215,
+      "ae": null,
+      "final_pred": 2.4014809441566465,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 9,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_9\\Start_Point_300\\Checkpoints\\epoch=11.ckpt",
+      "mae_ah": 0.2847747078719428,
+      "mse_ah2": 0.12003920656165186,
+      "ae": null,
+      "final_pred": 2.3958793902397155,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 10,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_10\\Start_Point_300\\Checkpoints\\epoch=7.ckpt",
+      "mae_ah": 0.286498671168318,
+      "mse_ah2": 0.12113813019715049,
+      "ae": null,
+      "final_pred": 2.3978150832653045,
+      "final_truth": 1.7215485572814941
+    }
+  ],
+  "mae_mean": 0.29101644208817135,
+  "mse_mean": 0.12404098559930048
+}

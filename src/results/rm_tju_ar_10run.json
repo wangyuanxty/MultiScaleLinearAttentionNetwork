@@ -1,0 +1,99 @@
+{
+  "dataset": "tju",
+  "sp": 200,
+  "steps": 686,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_1\\Start_Point_200\\Checkpoints\\epoch=21.ckpt",
+      "mae_ah": 0.05372561675118983,
+      "mse_ah2": 0.004810795837847853,
+      "ae": null,
+      "final_pred": 1.8180644512176514,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_2\\Start_Point_200\\Checkpoints\\epoch=18.ckpt",
+      "mae_ah": 0.05806415730071832,
+      "mse_ah2": 0.005522334536649562,
+      "ae": null,
+      "final_pred": 1.8261981010437012,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_3\\Start_Point_200\\Checkpoints\\epoch=18.ckpt",
+      "mae_ah": 0.071256790929216,
+      "mse_ah2": 0.008466006856513256,
+      "ae": null,
+      "final_pred": 1.8644022941589355,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 4,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_4\\Start_Point_200\\Checkpoints\\epoch=20.ckpt",
+      "mae_ah": 0.005475204296779355,
+      "mse_ah2": 0.0001147081480307899,
+      "ae": 17,
+      "final_pred": 1.6967777907848358,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 5,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_5\\Start_Point_200\\Checkpoints\\epoch=18.ckpt",
+      "mae_ah": 0.05760923640547271,
+      "mse_ah2": 0.005471730236808895,
+      "ae": null,
+      "final_pred": 1.8264402449131012,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 6,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_6\\Start_Point_200\\Checkpoints\\epoch=14.ckpt",
+      "mae_ah": 0.0667907470951275,
+      "mse_ah2": 0.00707180675228976,
+      "ae": null,
+      "final_pred": 1.8414627015590668,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 7,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_7\\Start_Point_200\\Checkpoints\\epoch=28.ckpt",
+      "mae_ah": 0.03260967300515133,
+      "mse_ah2": 0.0019251671473204158,
+      "ae": null,
+      "final_pred": 1.7696177959442139,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 8,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_8\\Start_Point_200\\Checkpoints\\epoch=20.ckpt",
+      "mae_ah": 0.05852990334652603,
+      "mse_ah2": 0.005696522260245649,
+      "ae": 115,
+      "final_pred": 1.510232388973236,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 9,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_9\\Start_Point_200\\Checkpoints\\epoch=32.ckpt",
+      "mae_ah": 0.025123571341656388,
+      "mse_ah2": 0.0011609686810518025,
+      "ae": 59,
+      "final_pred": 1.5817613899707794,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 10,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_10\\Start_Point_200\\Checkpoints\\epoch=19.ckpt",
+      "mae_ah": 0.016462095624851417,
+      "mse_ah2": 0.00048469732764383895,
+      "ae": 52,
+      "final_pred": 1.7190523445606232,
+      "final_truth": 1.6517738103866577
+    }
+  ],
+  "mae_mean": 0.044564699609668884,
+  "mse_mean": 0.004072473778440183
+}
