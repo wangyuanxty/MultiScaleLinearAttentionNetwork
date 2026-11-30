@@ -28,8 +28,9 @@ from gdn_model import build_gdn_model          # noqa: E402
 from make_figures import load_series           # noqa: E402
 from train_per_sp import DEV, EPS              # noqa: E402
 
-DS = "panasonic"
-SPS = (300, 400, 500)
+DS = sys.argv[1] if len(sys.argv) > 1 else "panasonic"
+SPS = {"panasonic": (300, 400, 500), "nasa": (50, 70, 90),
+       "calce": (300, 400, 500)}[DS]
 SEEDS = range(1, 11)
 RISE_Ah = 0.004
 ROOT = os.path.dirname(HERE)
@@ -113,10 +114,10 @@ def main() -> None:
                   f"({100 * (vals['main'].mean() - vals['multi_wide'].mean()) / vals['multi_wide'].mean():+.1f}%, p={pm:.3f})  "
                   f"single_wide {vals['single_wide'].mean():.4f} "
                   f"({100 * (vals['main'].mean() - vals['single_wide'].mean()) / vals['single_wide'].mean():+.1f}%, p={ps:.3f})")
-    with open(os.path.join(HERE, "results", "regen_three_arms_panasonic.json"),
+    with open(os.path.join(HERE, "results", f"regen_three_arms_{DS}.json"),
               "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
-    print("wrote results/regen_three_arms_panasonic.json")
+    print(f"wrote results/regen_three_arms_{DS}.json")
 
 
 if __name__ == "__main__":
