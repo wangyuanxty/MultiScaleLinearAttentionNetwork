@@ -724,9 +724,12 @@ the same dataset: PatchFormer and RUL-Mamba are rerun here with ten repeats
 per starting point, the remaining rows are the values reported in the
 original publications, and MambaSimple denotes the plain Mamba model of
 \cite{ref_mamba}. OmniTIEFormer
-\cite{ref_omnitie} is the closest tri-branch multi-scale model and we cite it
-as such, but its public repository is incomplete and omits the model code, so
-it could not be rerun here and is not entered in the table.
+\cite{ref_omnitie} is the closest work in architecture space, a tri-branch
+multi-scale model, and is cited as such; it differs from ours in the
+backbone, which is a softmax transformer rather than the recurrent
+linear-attention stack studied here. Its public repository omits the model
+code, so it could not be rerun and is not entered in the table; the backbone
+difference is compared structurally in Section~\ref{sec:memctx}.
 
 \subsection{Main results}
 \label{sec:main}
@@ -1349,6 +1352,7 @@ board-level power measurement, and the deployment argument rests on the
 memory bound rather than on timing.
 
 \subsection{Comparison with an attention model at equal context}
+\label{sec:memctx}
 
 Figure~\ref{fig:dep_memctx} makes the trade explicit for a model of the
 same depth and width ($H{=}4$, $d_{\text{model}}{=}64$, six layers)
