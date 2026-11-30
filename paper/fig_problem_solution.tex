@@ -340,7 +340,11 @@
     \node[fig small,text=FigOchre,anchor=east] at (9.14,\y) {\n};
   }
   \node[fig small,text=FigMuted,anchor=north west] at (9.18,.77) {patch 2/4/8};
-  \draw[FigOchre!70,line width=.6pt] (10.30,1.37)--(10.48,1.37)--(10.48,.89)--(10.30,.89);
+  \draw[FigOchre!70,line width=.6pt]
+    (10.30,1.37)--(10.48,1.37)
+    (10.30,1.13)--(10.48,1.13)
+    (10.30,.89)--(10.48,.89)
+    (10.48,.89)--(10.48,1.37);
   \draw[fig flow] (10.48,1.13)--(11.02,1.13);
   \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=4.0mm] (h) at (11.45,1.13) {fused $\mathbf{h}_t$};
   \node[fig block,draw=FigOchre,fill=FigOchre!9,minimum height=5.0mm] (upd) at (13.80,1.13) {$L_{t+1}=L_t(1+k e^{\delta_t})+\beta_t$};
