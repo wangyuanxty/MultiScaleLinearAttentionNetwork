@@ -59,6 +59,13 @@
   output block/.style={
     block, draw=readteal, fill=tealwash
   },
+  panel/.style={
+    draw=rulegray, fill=white, line width=.48pt, rounded corners=2pt
+  },
+  panel title/.style={
+    anchor=west, inner sep=0pt, outer sep=0pt,
+    font=\sffamily\footnotesize\bfseries, text=ink
+  },
   section title/.style={
     anchor=west, inner sep=0pt, outer sep=0pt,
     font=\sffamily\footnotesize\bfseries, text=ink
@@ -97,6 +104,20 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+
+% ---------------------------------------------------------------------
+% Panel frame and title — same treatment as panels (a)–(c) of the
+% architecture figure, so this one reads as its panel (d).
+% ---------------------------------------------------------------------
+\draw[panel] (0,-.06) rectangle (18.32,7.02);
+
+\node[panel title] at (.24,6.80)
+  {\textcolor{projblue}{(d)}\enspace One linear-attention layer};
+\draw[rulegray,line width=.42pt] (.24,6.55) -- (18.08,6.55);
+\draw[projblue,line width=1.05pt] (.24,6.55) -- (.69,6.55);
+
+% Centre the drawing in the panel; the panel is as wide as (a).
+\begin{scope}[xshift=.73cm]
 
 % ---------------------------------------------------------------------
 % Section headers
@@ -243,6 +264,8 @@
 \draw[gate flow] (silu.south) -- (mul.north);
 \draw[flow] (mul.east) -- (linear.west);
 \draw[flow] (linear.east) -- (mt.west);
+
+\end{scope}
 
 \end{tikzpicture}
 \end{document}

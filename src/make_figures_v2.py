@@ -225,10 +225,10 @@ def fig_stages():
     from sklearn.metrics import confusion_matrix
     cm = confusion_matrix(terc, pred, normalize="true")
 
-    # Two separate panels, each rendered at the width the paper displays
-    # it (0.78 of a 3.45 in column), so they can sit centred in the two
-    # text columns with the 8 pt fonts at nominal size.
-    fig, ax = plt.subplots(figsize=(2.7, 2.56))
+    # Two separate panels, each rendered at the size Figure 5 displays
+    # it (0.475 textwidth = 3.43 x 2.49 in, the same cell as each half of
+    # the regeneration panel), so all four panels share one size.
+    fig, ax = plt.subplots(figsize=(3.43, 2.49))
     for t in np.unique(terc):
         ax.scatter(Xp[terc == t, 0], Xp[terc == t, 1], s=3,
                    label=f"stage {t}")
@@ -239,7 +239,7 @@ def fig_stages():
     fig.savefig(EXPORT + "fig_stages_pca.png", dpi=150)
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(2.7, 2.56))
+    fig, ax = plt.subplots(figsize=(3.43, 2.49))
     im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=1)
     ax.set_xticks([0, 1, 2])
     ax.set_yticks([0, 1, 2])
