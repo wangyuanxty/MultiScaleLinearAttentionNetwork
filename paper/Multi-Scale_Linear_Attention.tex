@@ -1086,12 +1086,14 @@ linear separability).
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.8\textwidth]{fig_stages}
+\includegraphics[width=0.8\textwidth]{fig_stages}\par
+\begin{minipage}{0.8\textwidth}
 \caption{Coarse-branch (patch 8) pooled representations of
 PANASONIC windows. Left: PCA projection colored by degradation
 stage terciles; right: normalized three-stage confusion matrix of a
 linear classifier on the projection (accuracy $93.2\%$).}
 \label{fig:stages}
+\end{minipage}
 \end{figure*}
 
 \subsection{Uncertainty quantification}
@@ -1266,8 +1268,11 @@ measurement reported in this section was taken on it.
 \includegraphics[width=\linewidth]{cortexm4_back}
 \caption{Back.}
 \end{subfigure}
+\par
+\begin{minipage}{0.71\textwidth}
 \caption{Board used for the on-device measurements.}
 \label{fig:board}
+\end{minipage}
 \end{figure*}
 
 \subsection{Numerical fidelity across architectures}
