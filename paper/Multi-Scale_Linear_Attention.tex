@@ -17,12 +17,13 @@
 
 \journal{Journal of Energy Storage}
 
-% center the "Abstract" heading (elsarticle hardcodes \noindent)
+% center the "Abstract" heading (elsarticle hardcodes \noindent) and give
+% the abstract paragraph the same first-line indent as the body text
 \makeatletter
 \renewenvironment{abstract}{\global\setbox\absbox=\vbox\bgroup
   \hsize=\textwidth\def\baselinestretch{1}%
   \noindent\centerline{\textbf{\@elsarticleabstitle}}%
- \par\medskip\noindent\unskip\ignorespaces}
+ \par\medskip\ignorespaces}
  {\egroup}
 \makeatother
 
@@ -1085,7 +1086,7 @@ linear separability).
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig_stages}
+\includegraphics[width=0.8\textwidth]{fig_stages}
 \caption{Coarse-branch (patch 8) pooled representations of
 PANASONIC windows. Left: PCA projection colored by degradation
 stage terciles; right: normalized three-stage confusion matrix of a
@@ -1255,12 +1256,12 @@ measurement reported in this section was taken on it.
 
 \begin{figure*}[!t]
 \centering
-\begin{subfigure}{0.45\textwidth}
+\begin{subfigure}{0.34\textwidth}
 \centering
 \includegraphics[width=\linewidth]{cortexm4_front}
 \caption{Front, with the STM32F407ZGT6 at centre.}
-\end{subfigure}\hfill
-\begin{subfigure}{0.45\textwidth}
+\end{subfigure}\hspace{0.03\textwidth}%
+\begin{subfigure}{0.34\textwidth}
 \centering
 \includegraphics[width=\linewidth]{cortexm4_back}
 \caption{Back.}

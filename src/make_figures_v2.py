@@ -9,6 +9,7 @@ fig_stages:     coarse-branch stage separability (PCA + linear classifier,
 Outputs paper/{fig_traj,fig_metrics_sp,fig_compare,fig_stages}.pdf
 (+ .png). All data from checkpoints/full_*_seed42.pt — no retraining.
 """
+import os
 import sys
 import numpy as np
 import torch
@@ -224,7 +225,9 @@ def fig_stages():
     from sklearn.metrics import confusion_matrix
     cm = confusion_matrix(terc, pred, normalize="true")
 
-    fig, axes = plt.subplots(1, 2, figsize=(7, 3.2))
+    # Rendered at the width the paper displays it (0.8 textwidth = 5.6 in),
+    # so the 8 pt fonts stay at their nominal size on the page.
+    fig, axes = plt.subplots(1, 2, figsize=(5.6, 2.56))
     for t in np.unique(terc):
         axes[0].scatter(Xp[terc == t, 0], Xp[terc == t, 1], s=3,
                         label=f"stage {t}")
