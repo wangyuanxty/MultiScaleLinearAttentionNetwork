@@ -1,7 +1,7 @@
 Highlights
 
-- Linear-attention backbone with verified edge deployment in C on Cortex-M4F
-- Multi-scale branches with per-layer stage-query cross-scale exchange
-- Calibrated uncertainty at one forward pass: 93.5% coverage, no ensemble
-- Degradation state inside the encoder: lowers rollout MAE on every dataset
-- First on four of six datasets, second on the other two vs baselines
+- Multi-scale linear attention runs in C on STM32F407 in 0.10 s and 90 KB SRAM
+- Three patch branches (2/4/8) exchange coarse state via per-layer stage queries
+- Single-pass conformal quantiles lift 95% interval coverage to 93.5%
+- Internal degradation state cuts long-horizon rollout MAE by 1.2x-7.7x
+- Ranks first on four and second on two of six public battery datasets in MAE

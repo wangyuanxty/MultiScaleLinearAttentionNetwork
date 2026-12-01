@@ -1,19 +1,245 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>On-device battery prognostics — contribution-led layout</title><style>*{box-sizing:border-box}body{margin:0;background:#ebf0f3;font-family:Arial,sans-serif}main{width:min(97vw,1600px);margin:16px auto}aside{font-size:14px;color:#455b6e;margin-bottom:9px}svg{display:block;width:100%;height:auto;background:white}text{fill:#142c42;font-family:Arial,sans-serif}.sub{fill:#456176}.teal{fill:#006b62}.blue{fill:#285b8a}.gold{fill:#85450e}.name{font-size:27px;font-weight:700}.mid{font-size:24px}.note{font-size:22px}.wire{fill:none;stroke:#456176;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#nav)}.feedback{fill:none;stroke:#a45416;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#amber)}.query{fill:none;stroke:#00796e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#green)}.axis{fill:none;stroke:#a3b5c4;stroke-width:2}</style><main><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" role="img" aria-labelledby="title desc"><title id="title">Multi-scale linear attention for on-device battery prognostics</title><desc id="desc">Capacity history is encoded at three patch scales. The coarse recurrent state and accumulated capacity loss form a query that reads finer scales at every layer. Fused features update the loss state for rollout, while a single-pass quantile head and conformal calibration produce capacity prediction intervals. The fixed-state backbone is implemented on an STM32.</desc><defs><marker id="nav" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#456176"/></marker><marker id="amber" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#a45416"/></marker><marker id="green" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#00796e"/></marker></defs>
-<rect width="1600" height="640" fill="#fff"/><rect width="1600" height="9" fill="#006b62"/><text x="42" y="64" font-size="41" font-weight="700">Multi-scale linear attention for on-device battery prognostics</text>
-<!-- MCU: implementation annotation, not a separate data path -->
-<rect x="259" y="89" width="832" height="71" rx="13" fill="#eef4f9"/><g fill="none" stroke="#285b8a" stroke-width="2.5"><rect x="282" y="105" width="37" height="37" rx="4"/><rect x="291" y="114" width="19" height="19" rx="2"/><path d="M277 112h5m-5 12h5m-5 12h5m37-24h5m-5 12h5m-5 12h5M288 100v5m12-5v5m12-5v5m-24 37v5m12-5v5m12-5v5"/></g><text x="338" y="121" class="name blue">1  Fixed-state linear attention on STM32</text><text x="339" y="147" class="note sub">Streaming recurrence: one token at a time</text><path d="M676 160v18" stroke="#7794aa" stroke-width="2.5" stroke-dasharray="4 4"/>
-<!-- Capacity input -->
-<rect x="36" y="257" width="188" height="181" rx="14" fill="#f1f5f8"/><text x="130" y="290" class="mid" font-weight="700" text-anchor="middle">Capacity history</text><path d="M58 313v83h144" class="axis"/><path d="M64 325l19 8 18 3 19 12 18-5 19 14 18 5 22 17" fill="none" stroke="#285b8a" stroke-width="4" stroke-linejoin="round"/><text x="194" y="422" class="note sub" text-anchor="end">Cycle</text><path d="M225 331h31" class="wire"/>
-<!-- Encoder -->
-<rect x="259" y="178" width="832" height="286" rx="15" fill="#edf7f4" stroke="#b9dcd3" stroke-width="2"/><text x="281" y="218" class="name teal">2  Cross-scale exchange at every layer</text>
-<path d="M260 331h28m0-67v135m0-135h19m-19 67h19m-19 68h19" fill="none" stroke="#456176" stroke-width="3"/>
-<g fill="#fff" stroke="#9acdc1" stroke-width="2"><rect x="307" y="239" width="205" height="50" rx="9"/><rect x="307" y="306" width="205" height="50" rx="9"/><rect x="307" y="374" width="205" height="50" rx="9"/></g><g class="mid" text-anchor="middle" font-weight="700"><text x="409" y="271">Fine · Patch 2</text><text x="409" y="338">Mid · Patch 4</text><text x="409" y="406">Coarse · Patch 8</text></g>
-<rect x="610" y="374" width="214" height="50" rx="9" fill="#cae9df"/><text x="717" y="406" class="mid teal" font-weight="700" text-anchor="middle">Coarse-state query</text><path d="M513 399h96" class="query"/>
-<path d="M512 264h466v30m-466 37h412" class="wire"/>
-<path d="M717 373v-20h59v-85" class="query"/><text x="728" y="367" class="note teal">queries finer scales</text><path d="M717 353h-22v-20" class="query"/>
-<rect x="925" y="294" width="143" height="74" rx="10" fill="#fff" stroke="#9acdc1" stroke-width="2"/><text x="996" y="325" class="mid teal" text-anchor="middle" font-weight="700">Fused</text><text x="996" y="351" class="mid teal" text-anchor="middle">features</text><path d="M512 416h57v26h408v-72" class="wire"/>
-<!-- Loss-state loop -->
-<rect x="259" y="498" width="832" height="119" rx="14" fill="#fff2e5" stroke="#edc49c" stroke-width="2"/><text x="280" y="539" class="name gold">4  Degradation-state feedback</text><text x="280" y="574" class="note gold">Accumulated capacity loss guides rollout</text><rect x="736" y="525" width="322" height="66" rx="10" fill="#fffaf4" stroke="#edc49c" stroke-width="2"/><text x="897" y="566" class="mid gold" text-anchor="middle" font-weight="700">Update loss for next cycle</text><path d="M1036 370v154" class="feedback"/><rect x="913" y="468" width="102" height="26" rx="5" fill="#fff"/><text x="964" y="488" class="note gold" text-anchor="middle">updates</text><path d="M736 558h-57V425" class="feedback"/><rect x="513" y="468" width="156" height="26" rx="5" fill="#fff"/><text x="661" y="488" class="note gold" text-anchor="end">conditions query</text>
-<!-- Uncertainty output -->
-<rect x="1135" y="178" width="429" height="439" rx="15" fill="#eef4fb" stroke="#c3d5e8" stroke-width="2"/><text x="1158" y="218" class="name blue">3  Calibrated capacity intervals</text><rect x="1158" y="244" width="383" height="48" rx="9" fill="#fff"/><text x="1349" y="275" class="mid blue" text-anchor="middle" font-weight="700">Single-pass quantile head</text><path d="M1349 293v21" class="wire"/><rect x="1158" y="315" width="383" height="48" rx="9" fill="#fff"/><text x="1349" y="346" class="mid blue" text-anchor="middle" font-weight="700">Conformal calibration</text><path d="M1349 364v23" class="wire"/>
-<path d="M1174 402v145h350" class="axis"/><path d="M1182 424C1240 423 1285 431 1330 441S1443 462 1522 476L1522 543C1443 522 1376 496 1330 482S1240 450 1182 456Z" fill="#b8d4ee"/><path d="M1182 441C1237 441 1285 450 1330 462S1442 490 1522 508" fill="none" stroke="#285b8a" stroke-width="4"/><path d="M1180 574h32" stroke="#285b8a" stroke-width="4"/><text x="1220" y="581" class="note blue">Median</text><rect x="1311" y="562" width="25" height="19" rx="3" fill="#b8d4ee"/><text x="1344" y="581" class="note blue">Prediction interval</text><path d="M1069 331h43v-63h44" class="wire"/><g font-size="21" fill="#456176"><text x="1158" y="116">Six public datasets · top-2 MAE on all six</text><text x="1158" y="143">93.5% coverage at 95% nominal</text><text x="1158" y="170">8 KB per layer · 0.10 s per inference</text></g></svg></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-device battery prognostics — graphical abstract</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ebf0f3; font-family: Arial, Helvetica, sans-serif; }
+  main { width: min(97vw, 1600px); margin: 16px auto; }
+  svg { display: block; width: 100%; height: auto; background: #ffffff; box-shadow: 0 2px 12px rgba(20, 44, 66, 0.08); }
+  text { fill: #142c42; font-family: Arial, Helvetica, sans-serif; }
+  .sub { fill: #456176; }
+  .teal { fill: #006b62; }
+  .blue { fill: #285b8a; }
+  .gold { fill: #85450e; }
+  .red { fill: #c0392b; }
+  .title { font-size: 30px; font-weight: 700; }
+  .sec { font-size: 23px; font-weight: 700; }
+  .mid { font-size: 20px; }
+  .note { font-size: 17px; }
+  .small { font-size: 14px; }
+  .badge-num { font-size: 18px; font-weight: 700; fill: #ffffff; }
+  .wire { fill: none; stroke: #456176; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#nav); }
+  .wire-plain { fill: none; stroke: #456176; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .feedback { fill: none; stroke: #a45416; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#amber); }
+  .query { fill: none; stroke: #00796e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#green); }
+  .axis { fill: none; stroke: #8fa5b8; stroke-width: 2; }
+</style>
+</head>
+<body>
+<main>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals</title>
+  <desc id="desc">Capacity history enters a Gated DeltaNet-2 multi-scale linear-attention encoder (patch sizes 2, 4, and 8) deployed on an STM32F407 microcontroller in 90 KB SRAM and 0.10 s per inference. A per-layer stage-query exchanges coarse state with finer scales, an internal irreversible degradation state drives long-horizon autoregressive rollout, and a single-pass conformalized quantile head produces calibrated 95% prediction intervals around the end-of-life threshold.</desc>
+
+  <defs>
+    <marker id="nav" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#456176"/>
+    </marker>
+    <marker id="amber" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#a45416"/>
+    </marker>
+    <marker id="green" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#00796e"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background & top bar -->
+  <rect width="1600" height="640" fill="#ffffff"/>
+  <rect width="1600" height="8" fill="#006b62"/>
+  <text x="36" y="54" class="title">Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals</text>
+
+  <!-- ==================== LEFT COLUMN: INPUT & CONTEXT ==================== -->
+  <!-- Top context badge -->
+  <rect x="36" y="88" width="188" height="74" rx="13" fill="#f3f6f9" stroke="#d3dfe8" stroke-width="2"/>
+  <!-- Battery icon -->
+  <g fill="none" stroke="#006b62" stroke-width="2.5">
+    <rect x="52" y="109" width="38" height="22" rx="3"/>
+    <path d="M90 115h4v10h-4" fill="#006b62"/>
+    <rect x="57" y="114" width="8" height="12" rx="1" fill="#006b62" stroke="none"/>
+    <rect x="68" y="114" width="8" height="12" rx="1" fill="#006b62" stroke="none"/>
+    <rect x="79" y="114" width="6" height="12" rx="1" fill="#9acdc1" stroke="none"/>
+  </g>
+  <text x="106" y="119" class="note" font-weight="700">Li-ion BMS</text>
+  <text x="106" y="142" class="small sub">4 chemistries</text>
+
+  <!-- Main capacity input card -->
+  <rect x="36" y="178" width="188" height="286" rx="15" fill="#f3f6f9" stroke="#d3dfe8" stroke-width="2"/>
+  <text x="130" y="216" class="mid" font-weight="700" text-anchor="middle">Capacity history</text>
+  <text x="130" y="240" class="small sub" text-anchor="middle">Sliding window W</text>
+  <!-- Mini plot -->
+  <rect x="50" y="258" width="160" height="148" rx="9" fill="#ffffff" stroke="#dce6ee" stroke-width="1.5"/>
+  <path d="M66 276v104h132" class="axis"/>
+  <text x="72" y="274" class="small sub">Cap.</text>
+  <!-- Window highlight -->
+  <rect x="118" y="280" width="76" height="98" fill="#eef4f9" opacity="0.85"/>
+  <path d="M70 292l17 7 16 4 17 11 16-6 17 14 16 6 22 19" fill="none" stroke="#285b8a" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="196" y="396" class="small sub" text-anchor="end">Cycle</text>
+  <text x="130" y="434" class="small sub" text-anchor="middle">6 datasets · up to 27 Ah</text>
+
+  <!-- Bottom initial loss card -->
+  <rect x="36" y="496" width="188" height="120" rx="14" fill="#fff8f0" stroke="#edc49c" stroke-width="2"/>
+  <text x="130" y="534" class="note gold" font-weight="700" text-anchor="middle">Accumulated loss</text>
+  <text x="130" y="564" class="mid gold" font-weight="700" text-anchor="middle">Lₜ = c₀ − cₜ</text>
+  <text x="130" y="594" class="small gold" text-anchor="middle">Irreversible state init</text>
+
+  <!-- Wires from left column -->
+  <path d="M224 332h29" class="wire"/>
+  <path d="M224 556h29" class="feedback"/>
+
+  <!-- ==================== MIDDLE COLUMN: 1, 2, 3 ==================== -->
+  <!-- 1. On-device MCU backbone -->
+  <rect x="256" y="88" width="840" height="74" rx="13" fill="#eef4f9" stroke="#c3d5e8" stroke-width="2"/>
+  <!-- MCU chip icon -->
+  <g fill="none" stroke="#285b8a" stroke-width="2.3">
+    <rect x="276" y="106" width="36" height="36" rx="4"/>
+    <rect x="285" y="115" width="18" height="18" rx="2"/>
+    <path d="M271 113h5m-5 11h5m-5 11h5m36-22h5m-5 11h5m-5 11h5M283 101v5m11-5v5m11-5v5m-22 36v5m11-5v5m11-5v5"/>
+  </g>
+  <circle cx="340" cy="125" r="14" fill="#285b8a"/>
+  <text x="340" y="131" class="badge-num" text-anchor="middle">1</text>
+  <text x="364" y="121" class="sec blue">Fixed-state linear attention on STM32F407</text>
+  <text x="364" y="147" class="note sub">Gated DeltaNet-2 · streaming C99 (1 token/step) · 8 KB state/layer · 504 KB INT8</text>
+  <path d="M676 162v16" stroke="#7794aa" stroke-width="2.5" stroke-dasharray="4 4"/>
+
+  <!-- 2. Multi-scale encoder -->
+  <rect x="256" y="178" width="840" height="286" rx="15" fill="#edf7f4" stroke="#b9dcd3" stroke-width="2"/>
+  <circle cx="286" cy="208" r="14" fill="#006b62"/>
+  <text x="286" y="214" class="badge-num" text-anchor="middle">2</text>
+  <text x="310" y="216" class="sec teal">Multi-scale branches with per-layer cross-scale exchange</text>
+
+  <!-- Input split to 3 branches -->
+  <path d="M256 332h26m0-66v132m0-132h20m-20 66h20m-20 66h20" class="wire-plain"/>
+
+  <!-- Three patch branch boxes -->
+  <g fill="#ffffff" stroke="#9acdc1" stroke-width="2">
+    <rect x="304" y="242" width="196" height="48" rx="9"/>
+    <rect x="304" y="308" width="196" height="48" rx="9"/>
+    <rect x="304" y="374" width="196" height="48" rx="9"/>
+  </g>
+  <g class="mid" text-anchor="middle" font-weight="700">
+    <text x="402" y="273">Fine · Patch 2</text>
+    <text x="402" y="339">Mid · Patch 4</text>
+    <text x="402" y="405">Coarse · Patch 8</text>
+  </g>
+
+  <!-- Forward grey wires from branches to Fused features -->
+  <!-- Fine branch -->
+  <path d="M500 266h464v27" class="wire"/>
+  <!-- Mid branch -->
+  <path d="M500 332h413" class="wire"/>
+  <!-- Coarse branch feature path (runs cleanly below query box to Fused features) -->
+  <path d="M500 408h32v36h432v-73" class="wire"/>
+
+  <!-- Stage-query box & single clean vertical green bus (x=664) -->
+  <rect x="572" y="374" width="184" height="48" rx="9" fill="#cae9df" stroke="#7ec2b0" stroke-width="1.5"/>
+  <text x="664" y="405" class="mid teal" font-weight="700" text-anchor="middle">Stage query</text>
+  <!-- Coarse state -> Stage query -->
+  <path d="M500 390h69" class="query"/>
+
+  <!-- Vertical green query bus hitting Mid and Fine exchange nodes -->
+  <path d="M664 374v-27" class="query"/>
+  <path d="M664 319v-38" class="query"/>
+  <!-- Exchange nodes on Fine and Mid tracks -->
+  <circle cx="664" cy="332" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
+  <text x="664" y="338" class="mid teal" font-weight="700" text-anchor="middle">+</text>
+  <circle cx="664" cy="266" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
+  <text x="664" y="272" class="mid teal" font-weight="700" text-anchor="middle">+</text>
+
+  <!-- Clean non-overlapping label for green query bus -->
+  <text x="688" y="305" class="note teal" font-weight="700">queries finer scales</text>
+
+  <!-- Fused features box -->
+  <rect x="916" y="296" width="156" height="72" rx="10" fill="#ffffff" stroke="#9acdc1" stroke-width="2"/>
+  <text x="994" y="327" class="mid teal" text-anchor="middle" font-weight="700">Fused</text>
+  <text x="994" y="352" class="mid teal" text-anchor="middle">features</text>
+
+  <!-- 3. Degradation-state feedback -->
+  <rect x="256" y="496" width="840" height="120" rx="14" fill="#fff3e6" stroke="#edc49c" stroke-width="2"/>
+  <circle cx="286" cy="530" r="14" fill="#a45416"/>
+  <text x="286" y="536" class="badge-num" text-anchor="middle">3</text>
+  <text x="310" y="538" class="sec gold">Internal degradation-state feedback</text>
+  <text x="310" y="572" class="note gold">Irreversible loss state trained on multi-step</text>
+  <text x="310" y="596" class="note gold">targets for stable autoregressive rollout</text>
+
+  <rect x="724" y="522" width="348" height="68" rx="10" fill="#fffaf4" stroke="#edc49c" stroke-width="2"/>
+  <text x="898" y="553" class="mid gold" text-anchor="middle" font-weight="700">Update loss Lₜ₊₁</text>
+  <text x="898" y="577" class="small gold" text-anchor="middle">damage-proportional + constant rate</text>
+
+  <!-- Feedback arrows between Box 2 and Box 3 -->
+  <!-- Fused -> Update loss -->
+  <path d="M1024 368v151" class="feedback"/>
+  <rect x="974" y="467" width="100" height="24" rx="5" fill="#ffffff"/>
+  <text x="1024" y="485" class="note gold" text-anchor="middle">updates</text>
+
+  <!-- Update loss -> Stage query (with clean bridge halo only over coarse grey wire at y=444) -->
+  <line x1="664" y1="436" x2="664" y2="452" stroke="#edf7f4" stroke-width="10"/>
+  <path d="M724 556h-60V425" class="feedback"/>
+  <rect x="578" y="467" width="172" height="24" rx="5" fill="#ffffff"/>
+  <text x="664" y="485" class="note gold" text-anchor="middle">conditions query</text>
+
+  <!-- ==================== RIGHT COLUMN: KPIs & 4 ==================== -->
+  <!-- Top KPI strip (aligned with Box 1: y=88..162) -->
+  <rect x="1128" y="88" width="436" height="74" rx="13" fill="#f0f7f5" stroke="#9acdc1" stroke-width="2"/>
+  <text x="1200" y="119" class="mid teal" font-weight="700" text-anchor="middle">Top-2 MAE</text>
+  <text x="1200" y="144" class="small sub" text-anchor="middle">on all 6 datasets</text>
+  <line x1="1273" y1="102" x2="1273" y2="148" stroke="#c4ddd6" stroke-width="2"/>
+  <text x="1346" y="119" class="mid gold" font-weight="700" text-anchor="middle">1.2×–7.7×</text>
+  <text x="1346" y="144" class="small sub" text-anchor="middle">lower rollout MAE</text>
+  <line x1="1419" y1="102" x2="1419" y2="148" stroke="#c4ddd6" stroke-width="2"/>
+  <text x="1491" y="119" class="mid blue" font-weight="700" text-anchor="middle">90 KB · 0.10 s</text>
+  <text x="1491" y="144" class="small sub" text-anchor="middle">STM32 INT8 C99</text>
+
+  <!-- 4. Calibrated prediction intervals -->
+  <rect x="1128" y="178" width="436" height="438" rx="15" fill="#eef4fb" stroke="#c3d5e8" stroke-width="2"/>
+  <circle cx="1158" cy="208" r="14" fill="#285b8a"/>
+  <text x="1158" y="214" class="badge-num" text-anchor="middle">4</text>
+  <text x="1182" y="216" class="sec blue">Calibrated prediction intervals</text>
+
+  <!-- Wire from Fused features to Quantile head -->
+  <path d="M1072 332h28v-68h49" class="wire"/>
+
+  <!-- Single-pass quantile head -->
+  <rect x="1152" y="240" width="388" height="48" rx="9" fill="#ffffff" stroke="#c3d5e8" stroke-width="1.5"/>
+  <text x="1346" y="270" class="note blue" text-anchor="middle" font-weight="700">Single-pass quantile head (P2.5–P97.5)</text>
+  <path d="M1346 288v19" class="wire"/>
+
+  <!-- Conformal calibration -->
+  <rect x="1152" y="310" width="388" height="48" rx="9" fill="#ffffff" stroke="#c3d5e8" stroke-width="1.5"/>
+  <text x="1346" y="340" class="note blue" text-anchor="middle" font-weight="700">Conformal calibration (93.5% ± 0.9%)</text>
+  <path d="M1346 358v22" class="wire"/>
+
+  <!-- Output plot canvas with EOL threshold -->
+  <rect x="1152" y="384" width="388" height="178" rx="10" fill="#ffffff" stroke="#d3e1ef" stroke-width="1.5"/>
+  <path d="M1188 402v134h336" class="axis"/>
+  <text x="1194" y="400" class="small sub">Capacity</text>
+  <text x="1520" y="553" class="small sub" text-anchor="end">Cycle</text>
+
+  <!-- Shaded 95% CQR prediction band -->
+  <path d="M1194 420C1252 422 1300 432 1352 448S1454 480 1518 504L1518 534C1454 516 1396 496 1352 482S1252 452 1194 446Z" fill="#b8d4ee" opacity="0.85"/>
+  <!-- Median P50 curve -->
+  <path d="M1194 433C1252 437 1300 448 1352 465S1454 498 1518 519" fill="none" stroke="#285b8a" stroke-width="3.5"/>
+
+  <!-- EOL threshold red dashed line -->
+  <line x1="1188" y1="496" x2="1524" y2="496" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1520" y="489" class="small red" font-weight="700" text-anchor="end">EOL threshold</text>
+
+  <!-- Earliest / latest EOL crossing markers -->
+  <line x1="1396" y1="496" x2="1396" y2="536" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="1496" y1="496" x2="1496" y2="536" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect x="1396" y="528" width="100" height="8" fill="#e6b0aa" opacity="0.75"/>
+  <text x="1446" y="524" class="small red" font-weight="700" text-anchor="middle">RUL window</text>
+
+  <!-- Legend -->
+  <line x1="1156" y1="588" x2="1184" y2="588" stroke="#285b8a" stroke-width="3.5"/>
+  <text x="1192" y="594" class="small blue" font-weight="700">Median</text>
+  <rect x="1264" y="579" width="22" height="16" rx="3" fill="#b8d4ee"/>
+  <text x="1294" y="594" class="small blue" font-weight="700">95% CQR interval</text>
+  <line x1="1434" y1="588" x2="1462" y2="588" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="1470" y="594" class="small red" font-weight="700">EOL</text>
+</svg>
+</main>
+</body>
+</html>
