@@ -730,11 +730,14 @@ implementation under this protocol or taken from its own reported values on
 the same dataset. PatchFormer and RUL-Mamba are rerun here with ten seeds
 per starting point, the remaining rows are the values reported in the
 original publications, and MambaSimple denotes the plain Mamba model of
-\cite{ref_mamba}. OmniTIEFormer \cite{ref_omnitie} is the closest work in architecture space, a tri-branch
-multi-scale model. It differs from ours in the backbone, which is a softmax transformer rather than the recurrent
-linear-attention stack studied here. Its public repository omits the model
-code, so it could not be rerun and is not entered in the table. The backbone
-difference is compared structurally in Section~\ref{sec:memctx}.
+\cite{ref_mamba}. OmniTIEFormer \cite{ref_omnitie} is a tri-branch multi-scale
+model built on softmax transformers. Its repository states that the core model
+code is not released, so it could not be rerun and is not entered in the
+table; Section~\ref{sec:memctx} compares the two backbones structurally. The
+branch layout is shared with that work, and the mechanisms evaluated here---the
+per-layer stage query (Section~\ref{sec:ablation}), the single-pass conformal
+head (Section~\ref{sec:conf}) and the degradation state
+(Section~\ref{sec:rollout})---are ablated independently of it.
 
 \subsection{Main results}
 \label{sec:main}
