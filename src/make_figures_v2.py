@@ -299,31 +299,38 @@ def fig_regen():
     a, b = best
     z0, z1 = max(0, a - 25), min(len(seg_t), b + 25)
     x_full = np.arange(len(seg_t)) + W
-    # Rendered at the size Figure 5 shows it (0.86 textwidth = 6.21 in),
-    # so its fonts match the 1:1 stage panels beside it.
-    fig, axes = plt.subplots(1, 2, figsize=(6.21, 2.21))
-    axes[0].plot(x_full, seg_t, color="tab:blue", lw=1.0, label="true")
-    axes[0].plot(x_full, seg_p, color="tab:red", lw=0.8, alpha=0.8, label="pred")
+    # Two separate panels at the size Figure 5 shows each cell
+    # (0.42 textwidth = 3.03 x 2.21 in), so the four cells of the 2x2
+    # grid line up column by column.
+    fig, ax = plt.subplots(figsize=(3.03, 2.21))
+    ax.plot(x_full, seg_t, color="tab:blue", lw=1.0, label="true")
+    ax.plot(x_full, seg_p, color="tab:red", lw=0.8, alpha=0.8, label="pred")
     for s in segs:
-        axes[0].axvspan(s[0] + W, s[1] + W, color="green", alpha=0.25)
-    axes[0].axhline(eol, color="red", ls=":", lw=0.7)
-    axes[0].set_title("PANASONIC test cell")
-    axes[0].set_xlabel("cycle")
-    axes[0].set_ylabel("capacity (Ah)")
-    axes[0].legend(fontsize=6)
-    axes[1].plot(x_full[z0:z1], seg_t[z0:z1], color="tab:blue", lw=1.4,
-                 label="true", marker="o", ms=2.5)
-    axes[1].plot(x_full[z0:z1], seg_p[z0:z1], color="tab:red", lw=1.0,
-                 label="pred", marker="s", ms=2.5)
-    axes[1].axvspan(a + W, b + W, color="green", alpha=0.25)
-    axes[1].set_title("regeneration zone (zoom)")
-    axes[1].set_xlabel("cycle")
-    axes[1].legend(fontsize=6)
+        ax.axvspan(s[0] + W, s[1] + W, color="green", alpha=0.25)
+    ax.axhline(eol, color="red", ls=":", lw=0.7)
+    ax.set_title("PANASONIC test cell")
+    ax.set_xlabel("cycle")
+    ax.set_ylabel("capacity (Ah)")
+    ax.legend(fontsize=6)
     fig.tight_layout()
-    fig.savefig(OUT + "fig_regen.pdf")
-    fig.savefig(EXPORT + "fig_regen.png", dpi=150)
+    fig.savefig(OUT + "fig_regen_left.pdf")
+    fig.savefig(EXPORT + "fig_regen_left.png", dpi=150)
     plt.close(fig)
-    print(f"saved fig_regen (zone {a + W}-{b + W}, "
+
+    fig, ax = plt.subplots(figsize=(3.03, 2.21))
+    ax.plot(x_full[z0:z1], seg_t[z0:z1], color="tab:blue", lw=1.4,
+            label="true", marker="o", ms=2.5)
+    ax.plot(x_full[z0:z1], seg_p[z0:z1], color="tab:red", lw=1.0,
+            label="pred", marker="s", ms=2.5)
+    ax.axvspan(a + W, b + W, color="green", alpha=0.25)
+    ax.set_title("regeneration zone (zoom)")
+    ax.set_xlabel("cycle")
+    ax.legend(fontsize=6)
+    fig.tight_layout()
+    fig.savefig(OUT + "fig_regen_right.pdf")
+    fig.savefig(EXPORT + "fig_regen_right.png", dpi=150)
+    plt.close(fig)
+    print(f"saved fig_regen_left/_right (zone {a + W}-{b + W}, "
           f"rise {seg_t[b] - seg_t[a]:.4f} Ah)", flush=True)
 
 
