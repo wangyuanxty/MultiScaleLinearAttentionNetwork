@@ -445,23 +445,18 @@ write gates allow the layer to drop stale associations without suppressing trend
 \label{sec:multiscale}
 
 Figure~\ref{fig:arch} shows the multi-scale encoder
-together with the per-layer cross-scale exchange submodule (bottom
-panels b and c), and Figure~\ref{fig:gdn2} details the internal
-recurrence of one linear-attention layer.
+together with the per-layer cross-scale exchange submodule (panels b
+and c of the upper image), and details the internal
+recurrence of one linear-attention layer below.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig_arch_tikz.pdf}
-\caption{Multi-scale linear-attention encoder and the cross-scale exchange. The window is encoded
-at patch 2/4/8 with two linear-attention layers per branch; the coarse branch's state forms the
-query of the per-layer exchange; the last-token readout predicts the next-cycle capacity.}
-\label{fig:arch}
-\end{figure*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{fig_layer_tikz.pdf}
-\caption{One linear-attention layer. The input token $x_t$ is projected to
+\includegraphics[width=0.98\textwidth]{fig_arch_tikz.pdf}\\[2pt]
+\includegraphics[width=0.90\textwidth]{fig_layer_tikz.pdf}
+\caption{Backbone structure. \textbf{Top:} multi-scale linear-attention encoder and the cross-scale
+exchange; the window is encoded at patch 2/4/8 with two linear-attention layers per branch, the
+coarse branch's state forms the query of the per-layer exchange, and the last-token readout predicts
+the next-cycle capacity. \textbf{Bottom:} one linear-attention layer. The input token $x_t$ is projected to
 queries/keys/values ($W_q$: $64\to64$, $W_k$: $64\to64$,
 $W_v$: $64\to128$), each through a causal 1-D convolution
 (kernel $k{=}4$, $L2$-normalized for $q$ and $k$), while a shared
@@ -473,9 +468,8 @@ produce the fixed-size state $\mathbf{S}_t$
 ($4\times16\times32$ elements $= 8$\,KB, zero growth), which $q_t$
 reads as $\mathbf{o}_t = \mathbf{S}_t^{\top}\mathbf{q}_t$. The
 output then passes through RMSNorm, a SiLU gate
-$g_{\mathrm{proj}}(x_t)$, and Linear $128\to64$.
-}
-\label{fig:gdn2}
+$g_{\mathrm{proj}}(x_t)$, and Linear $128\to64$.}
+\label{fig:arch}
 \end{figure*}
 
 Battery degradation operates across multiple temporal scales: short
@@ -897,10 +891,16 @@ non-monotonic fleet data requires.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig_regen}
-\caption{PANASONIC test cell: full trajectory (left, green bands mark
+\includegraphics[width=0.97\textwidth]{fig_regen}\\[2pt]
+\includegraphics[width=0.38\textwidth]{fig_stages_pca}\hspace{0.02\textwidth}%
+\includegraphics[width=0.38\textwidth]{fig_stages_cm}
+\caption{\textbf{(a)} PANASONIC test cell: full trajectory (left, green bands mark
 regeneration segments) and zoom on the strongest regeneration zone
-(right). The model tracks the local capacity rise without overshoot.}
+(right); the model tracks the local capacity rise without
+overshoot. \textbf{(b)} Coarse-branch (patch 8) pooled representations of
+PANASONIC windows: PCA projection colored by degradation
+stage terciles. \textbf{(c)} Normalized three-stage confusion matrix of a
+linear classifier on the projection (accuracy $93.2\%$).}
 \label{fig:regen}
 \end{figure*}
 
@@ -1083,28 +1083,11 @@ SP & Zone & single & multi & multi + query & single & multi \\
 \subsection{Degradation-stage representation}
 \label{sec:stages}
 
-Figure~\ref{fig:stages} shows the coarse-branch pooled
+Figure~\ref{fig:regen}(b,c) shows the coarse-branch pooled
 representation of PANASONIC windows projected into two dimensions;
 early/mid/late-life windows form separable clusters, confirming that
 the coarse branch encodes the degradation stage ($93.2\%$ three-stage
 linear separability).
-
-\begin{figure*}[!t]
-\centering
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.78\colw]{fig_stages_pca}
-\end{subfigure}\hspace{\columnsep}%
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.78\colw]{fig_stages_cm}
-\end{subfigure}
-\caption{Coarse-branch (patch 8) pooled representations of
-PANASONIC windows. Left: PCA projection colored by degradation
-stage terciles; right: normalized three-stage confusion matrix of a
-linear classifier on the projection (accuracy $93.2\%$).}
-\label{fig:stages}
-\end{figure*}
 
 \subsection{Uncertainty quantification}
 \label{sec:conf}
@@ -1268,17 +1251,14 @@ measurement reported in this section was taken on it.
 
 \begin{figure*}[!t]
 \centering
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.707\colw]{cortexm4_front}
-\caption{Front, with the STM32F407ZGT6 at centre.}
-\end{subfigure}\hspace{\columnsep}%
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.707\colw]{cortexm4_back}
-\caption{Back.}
-\end{subfigure}
-\caption{Board used for the on-device measurements.}
+\includegraphics[width=0.34\textwidth]{cortexm4_front}\hspace{0.03\textwidth}%
+\includegraphics[width=0.34\textwidth]{cortexm4_back}\\[3pt]
+\includegraphics[width=0.48\textwidth]{fig_dep_memctx}
+\caption{\textbf{(a)} Front of the board used for the on-device measurements, with the
+STM32F407ZGT6 at centre. \textbf{(b)} Back. \textbf{(c)} Working memory against context length
+for an attention model of the same depth (six layers) and width
+($H{=}4$, $d_{\text{model}}{=}64$); both attention terms are drawn against our fixed $48$\,KB
+recurrent state.}
 \label{fig:board}
 \end{figure*}
 
@@ -1372,7 +1352,7 @@ memory bound rather than on timing.
 \subsection{Comparison with an attention model at equal context}
 \label{sec:memctx}
 
-Figure~\ref{fig:dep_memctx} makes the trade explicit for a model of the
+Figure~\ref{fig:board}(c) makes the trade explicit for a model of the
 same depth and width ($H{=}4$, $d_{\text{model}}{=}64$, six layers)
 attending over $L$ tokens, against our fixed 48\,KB state.
 
@@ -1387,15 +1367,6 @@ $16$\,MB, $341\times$ our state.
 The argument is therefore not that a linear-attention model is cheaper
 today, but that its cost does not move when the application needs more
 context: ours is the only quantity in the figure that is flat in $L$.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{fig_dep_memctx}
-\caption{Working memory against context length, for the same depth (six layers) and width
-($H{=}4$, $d_{\text{model}}{=}64$). Both attention terms are drawn against our fixed $48$\,KB
-recurrent state.}
-\label{fig:dep_memctx}
-\end{figure}
 
 \subsection{Validation scope}
 \label{sec:deploy_limits}
