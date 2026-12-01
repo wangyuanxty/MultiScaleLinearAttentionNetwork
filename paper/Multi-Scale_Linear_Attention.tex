@@ -713,7 +713,7 @@ per-SP training protocol of PatchFormer. For each combination of dataset, predic
 and random seed, a separate model with randomly initialized weights is trained from scratch, 
 with no pre-trained weights or cross-set parameter reuse allowed. The training set for
 a given SP is the full series of the training cells plus the test cell's cycles strictly
-before SP; cycles at or after SP are never used in training, validation, or target
+before SP (both held-out cells on MIT); cycles at or after SP are never used in training, validation, or target
 construction. We use ten seeds per
 SP (1--10), so each table cell aggregates ten independently trained
 models. The ablation studies (Section~\ref{sec:ablation}) use the
@@ -955,21 +955,23 @@ accuracy here translates into replacement planning with margin.
 
 
 
-\subsubsection{MIT: cross-cell generalization}
-MIT (LFP, 1.074\,Ah, 8 train / 2 test cells) is our held-out cross-cell
-split, where neither test cell is seen during training. Over the two
-test cells the model achieves R$^2 \ge 0.9995$ at every SP
-(Table~\ref{tab:tableA}), with mean AE $0.2$ cycles on one test cell
-and $2.0$ on the other (10-seed means), exceeding the published MIT
+\subsubsection{MIT: two held-out cells}
+MIT (LFP, 1.074\,Ah, 8 train / 2 test cells) is the only split with two
+test cells. Both cells contribute only their cycles before SP to
+training, as Section~\ref{sec:protocol} specifies, and the same model per
+(SP, seed) is evaluated on both, so no model is dedicated to a single
+cell. Over the two test cells the model achieves R$^2 \ge 0.9995$ at
+every SP (Table~\ref{tab:tableA}), with mean AE $0.2$ cycles on one test
+cell and $2.0$ on the other (10-seed means), exceeding the published MIT
 result of Zhou et al.\ \cite{ref_zhou2025}
 (R\textsuperscript{2} $0.9902$) under a different protocol (7-step multi-point).
 Against the two self-run baselines on this dataset
 (Table~\ref{tab:lit_all}) the model ranks first on both
 MAE and R\textsuperscript{2} at all three starting points, and within one
-cycle of the best AE. Per-SP protocol (every (SP, seed) retrained from scratch, 10 seeds
-per SP) is applied uniformly. Generalization across unseen cells at
-this accuracy is the property behind cell-to-cell screening and
-grading without per-cell retraining.
+cycle of the best AE. The per-SP protocol (every (SP, seed) retrained from
+scratch, 10 seeds per SP) is applied uniformly and no hyperparameter is
+tuned per cell; the two cells are forecast from their own pre-SP history
+under the same settings as every other dataset.
 
 
 \subsubsection{NASA: short-history rapid assessment}
