@@ -50,30 +50,30 @@ for On-Device Battery Prognostics with Prediction Intervals}
   country={China}}
 
 \begin{abstract}
-Lithium-ion battery fleets including electric vehicles, robotics, portable medical devices 
-and second-life applications require a continuous stream of maintenance and replacement decisions.
-Every such decision requires three capabilities that current monitoring
-technology cannot deliver simultaneously: models accurate enough to
-support a maintenance decision, yet small enough to run on the microcontrollers
-inside battery management systems rather than in the cloud;
-remaining-life predictions that stay accurate through the end-of-life
-tail, where maintenance decisions concentrate;
-and uncertainty statements that let operators trade risk against cost explicitly.
-To address these limitations, we propose a battery monitoring loop that operates on the
-capacity sequence and is built for deployment. Our work makes the following innovations: a multi-scale linear-attention encoder,
-deployed in C on an STM32F407ZGT6 (Cortex-M4F) with a fixed-size recurrent state,
-whose C implementation matches the PyTorch forward within floating-point rounding, runs in
-$0.10\,\mathrm{s}$ per inference, and fits in about $90$\,KB of SRAM;
-conformal-calibrated prediction intervals with verified coverage
-($93.5\%\pm0.9\%$ at a nominal $95\%$);
-and a degradation state carried inside the encoder, which conditions the cross-scale exchange and
-turns the one-step readout into a long-horizon rollout trained on multi-step targets rather than
-one-step residuals.
-Across six public battery datasets spanning multiple chemistries,
-the model's mean per-SP MAE ranks first on PANASONIC, TJU, GOTION and MIT
-and second on NASA and CALCE among protocol-matched baselines. In an autoregressive rollout
-launched at the earliest starting point of each dataset, the degradation state lowers MAE against
-the same model without it on every dataset.
+Maintenance and replacement decisions for lithium-ion battery fleets---across electric vehicles,
+grid-scale storage, and autonomous or aerospace systems---require three capabilities that
+existing prognostics models rarely deliver together: accuracy sufficient for operational
+planning within the memory budget of battery management system (BMS) microcontrollers rather
+than the cloud; long-horizon remaining useful life (RUL) forecasts that remain reliable through
+the end-of-life tail; and calibrated uncertainty intervals that let operators trade risk against
+cost explicitly.
+We propose a deployment-oriented prognostics framework operating on the capacity sequence.
+First, a multi-scale linear-attention encoder based on Gated DeltaNet-2 processes three patch
+branches (sizes 2, 4, and 8) with fixed-size recurrent states coupled by a per-layer
+stage-query cross-scale exchange.
+Second, a pinball-trained quantile head with conformal calibration produces $95\%$
+prediction intervals in a single forward pass without ensembling, raising empirical coverage
+from $89.1\%$ to $93.5\%\pm0.9\%$.
+Third, an internal irreversible degradation state conditions the cross-scale exchange and is
+trained on multi-step targets, turning one-step readout into stable autoregressive rollout.
+Across six public datasets spanning four chemistries and cell formats up to $27$\,Ah, the model
+ranks first in mean MAE on PANASONIC, TJU, GOTION, and MIT and second on
+NASA and CALCE among protocol-matched baselines.
+In long-horizon autoregressive rollout, the degradation state reduces MAE by $1.2\times$--$7.7\times$
+across all six datasets.
+Compiled in freestanding C99 on an STM32F407ZGT6 (Cortex-M4F) microcontroller, the INT8 model
+($504$\,KB weights) runs in $0.10\,\mathrm{s}$ per inference within $90$\,KB of static SRAM
+while matching PyTorch within floating-point rounding.
 \end{abstract}
 
 \begin{keyword}
@@ -1261,6 +1261,7 @@ measurement reported in this section was taken on it.
 \end{figure*}
 
 \subsection{Numerical fidelity across architectures}
+\label{sec:fidelity}
 
 We implement the full multi-scale model. We compile the same C source for
 the host and the STM32F407ZGT6 and compare the two outputs on identical
@@ -1283,11 +1284,12 @@ inputs.
 \subsection{Quantization}
 
 The fp32 weights occupy 1.85\,MB. Over ten seeds at CALCE SP300, INT8
-reduces this by $73.4\%$ to 504\,KB at no measurable MAE cost ($0.00558$ both,
-R\textsuperscript{2} $0.9962\pm0.0006$ both). The end-of-life error is
-$2.6\pm2.0$ cycles at both fp32 and INT8. The model is trained and
-evaluated under the same protocol, and the figures above concern
-quantization only.
+reduces this by $73.4\%$ to 504\,KB at no measurable MAE cost ($0.00655$ both,
+R\textsuperscript{2} $0.9951\pm0.0009$ both). The end-of-life error is
+$3.0\pm2.2$ cycles at both fp32 and INT8. Four-bit weights raise MAE by
+$8.7\,\%$ ($0.00712$, R\textsuperscript{2} $0.9947$). These figures follow the same
+per-SP protocol as Table~\ref{tab:tableA}, so the fp32 row reproduces that
+table exactly; the figures above concern quantization only.
 
 
 \subsection{Memory and stack budget}
@@ -1318,11 +1320,14 @@ made without relying on any timing measurement.
 On the STM32F407ZGT6 clocked at $168\,\mathrm{MHz}$, one inference of the
 full multi-scale INT8 model takes $17{,}246{,}340$ core cycles measured
 with the DWT cycle counter, i.e.\ $0.103\,\mathrm{s}$. The hard-float
-build takes $17{,}280{,}713$ cycles and differs from the reference by a
-few ULPs; the software floating-point build is the one used for the
-measurement. The measured count is insensitive to the input window
-because the kernel processes one token at a time and the state size is
-fixed.
+build takes $17{,}280{,}713$ cycles, $0.2\,\%$ more, and differs from the
+host build by $915$ ULPs (Section~\ref{sec:fidelity}); the software
+floating-point build is the one used for the measurement. Most of the
+kernel is integer INT8 work, so the FPU affects only its small
+floating-point fraction, and the calling-convention overhead of the
+hard-float build offset that gain. The measured count is insensitive to
+the input window because the kernel processes one token at a time and
+the state size is fixed.
 
 Energy follows from the same count and is clock-invariant: with core
 current $c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference
