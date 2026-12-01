@@ -92,15 +92,10 @@ def fig_dep_memctx_1col():
             color=COLORS[0], lw=1.3, ms=3.8,
             label=f"ours ({ATTN_LAYERS}-layer state)")
 
-    for xc, lab, col in ((CROSSOVER_KV, "KV", COLORS[1]),
-                         (CROSSOVER_L, "scores", COLORS[3])):
-        ax.axvline(xc, color="0.45", ls=":", lw=0.9, zorder=0)
-        ax.plot([xc], [STATE_MULTI_KB], "o", ms=4.4, mfc="white",
-                mec="0.2", mew=1.0, zorder=5)
-        ax.text(xc * 1.12, 1.05e4, f"{lab} $L{{=}}{xc:.0f}$", fontsize=6.0,
-                color=col, ha="left", va="top")
-
-    ax.axvline(32.0, color="0.55", ls="--", lw=0.8, zorder=0)
+    # At column width the two crossover verticals, the 32-token reference
+    # line and their four hollow markers made a thicket of near-parallel
+    # lines over the left third of the axis; the crossings are legible from
+    # the curves themselves and Section 5.4 gives the values.
     for yv, col, mk in ((ATTN_KB[0], COLORS[3], "o"), (KV_KB[0], COLORS[1], "s")):
         ax.plot([32.0], [yv], mk, ms=5.0, mfc="white", mec=col, mew=1.3, zorder=6)
 

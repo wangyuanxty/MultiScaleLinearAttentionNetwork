@@ -138,19 +138,9 @@ def fig_dep_memctx():
             color=COLORS[0], lw=1.4, ms=4.6,
             label=f"ours: {ATTN_LAYERS}-layer recurrent state")
 
-    # Two crossovers.  The KV cache is resident at every layer, so it passes
-    # the whole state first -- before the first plotted token; the score
-    # matrix only does so later, and only because it is quadratic in L.
-    for xc, lab, col in ((CROSSOVER_KV, "KV cache", COLORS[1]),
-                         (CROSSOVER_L, "scores", COLORS[3])):
-        ax.axvline(xc, color="0.45", ls=":", lw=1.0, zorder=0)
-        ax.plot([xc], [STATE_MULTI_KB], "o", ms=5.4, mfc="white",
-                mec="0.2", mew=1.1, zorder=5)
-        ax.text(xc * 1.07, 1.1e5, f"{lab}\n$L{{=}}{xc:.0f}$", fontsize=6.9,
-                color=col, ha="left", va="top", linespacing=1.3)
-
-    # evaluated operating point: 32 tokens on the finest (patch-2) branch
-    ax.axvline(32.0, color="0.55", ls="--", lw=0.9, zorder=0)
+    # The crossovers and the 32-token line are left as curves only: at
+    # column width the near-parallel verticals crowded the left third of
+    # the axis, and Section 5.4 gives L = 16 and L = 55 in the prose.
     for yv, col, mk in ((ATTN_KB[0], COLORS[3], "o"), (KV_KB[0], COLORS[1], "s")):
         ax.plot([32.0], [yv], mk, ms=6.2, mfc="white", mec=col,
                 mew=1.4, zorder=6)
