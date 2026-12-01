@@ -121,7 +121,7 @@
   </g>
   <g class="mid" text-anchor="middle" font-weight="700">
     <text x="402" y="273">Fine · Patch 2</text>
-    <text x="402" y="339">Mid · Patch 4</text>
+    <text x="402" y="339">Medium · Patch 4</text>
     <text x="402" y="405">Coarse · Patch 8</text>
   </g>
 
@@ -139,17 +139,21 @@
   <!-- Coarse state -> Stage query -->
   <path d="M500 390h69" class="query"/>
 
-  <!-- Vertical green query bus hitting Mid and Fine exchange nodes -->
-  <path d="M664 374v-27" class="query"/>
-  <path d="M664 319v-38" class="query"/>
-  <!-- Exchange nodes on Fine and Mid tracks -->
-  <circle cx="664" cy="332" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
-  <text x="664" y="338" class="mid teal" font-weight="700" text-anchor="middle">+</text>
-  <circle cx="664" cy="266" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
-  <text x="664" y="272" class="mid teal" font-weight="700" text-anchor="middle">+</text>
+  <!-- Parallel green query arrows from Stage query to Medium (x=620) and Fine (x=708) -->
+  <!-- Branch 1: Stage query -> Medium -->
+  <path d="M620 374v-27" class="query"/>
+  <!-- Branch 2: Stage query -> Fine (bridges cleanly over Medium grey wire at y=332) -->
+  <line x1="708" y1="324" x2="708" y2="340" stroke="#edf7f4" stroke-width="10"/>
+  <path d="M708 374v-93" class="query"/>
 
-  <!-- Clean non-overlapping label for green query bus -->
-  <text x="688" y="305" class="note teal" font-weight="700">queries finer scales</text>
+  <!-- Exchange nodes on Medium and Fine tracks -->
+  <circle cx="620" cy="332" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
+  <text x="620" y="338" class="mid teal" font-weight="700" text-anchor="middle">+</text>
+  <circle cx="708" cy="266" r="13" fill="#cae9df" stroke="#00796e" stroke-width="2.5"/>
+  <text x="708" y="272" class="mid teal" font-weight="700" text-anchor="middle">+</text>
+
+  <!-- Clean non-overlapping label for green query arrows -->
+  <text x="728" y="305" class="note teal" font-weight="700">queries finer scales</text>
 
   <!-- Fused features box -->
   <rect x="916" y="296" width="156" height="72" rx="10" fill="#ffffff" stroke="#9acdc1" stroke-width="2"/>
