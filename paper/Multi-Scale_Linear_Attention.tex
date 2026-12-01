@@ -891,9 +891,9 @@ non-monotonic fleet data requires.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.97\textwidth]{fig_regen}\\[2pt]
-\includegraphics[width=0.475\textwidth]{fig_stages_pca}\hspace{0.02\textwidth}%
-\includegraphics[width=0.475\textwidth]{fig_stages_cm}
+\includegraphics[width=0.86\textwidth]{fig_regen}\\[2pt]
+\includegraphics[width=0.42\textwidth]{fig_stages_pca}\hspace{0.02\textwidth}%
+\includegraphics[width=0.42\textwidth]{fig_stages_cm}
 \caption{\textbf{(a)} PANASONIC test cell: full trajectory (left, green bands mark
 regeneration segments) and zoom on the strongest regeneration zone
 (right); the model tracks the local capacity rise without
@@ -1251,11 +1251,10 @@ measurement reported in this section was taken on it.
 
 \begin{figure*}[!t]
 \centering
-\raisebox{0.082\textwidth}{\includegraphics[width=0.25\textwidth]{cortexm4_front}}\hspace{0.02\textwidth}%
-\raisebox{0.082\textwidth}{\includegraphics[width=0.25\textwidth]{cortexm4_back}}\hspace{0.02\textwidth}%
-\includegraphics[width=0.44\textwidth]{fig_dep_memctx}
-\caption{\textbf{(a)} Front of the board used for the on-device measurements, with the
-STM32F407ZGT6 at centre. \textbf{(b)} Back. \textbf{(c)} Working memory against context length
+\includegraphics[width=0.46\textwidth]{cortexm4_front}\hspace{0.02\textwidth}%
+\includegraphics[width=0.46\textwidth]{fig_dep_memctx}
+\caption{\textbf{(a)} The board used for the on-device measurements, with the STM32F407ZGT6
+at centre. \textbf{(b)} Working memory against context length
 for an attention model of the same depth (six layers) and width
 ($H{=}4$, $d_{\text{model}}{=}64$); both attention terms are drawn against our fixed $48$\,KB
 recurrent state.}
@@ -1352,7 +1351,7 @@ memory bound rather than on timing.
 \subsection{Comparison with an attention model at equal context}
 \label{sec:memctx}
 
-Figure~\ref{fig:board}(c) makes the trade explicit for a model of the
+Figure~\ref{fig:board}(b) makes the trade explicit for a model of the
 same depth and width ($H{=}4$, $d_{\text{model}}{=}64$, six layers)
 attending over $L$ tokens, against our fixed 48\,KB state.
 

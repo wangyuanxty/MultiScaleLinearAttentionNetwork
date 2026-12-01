@@ -226,9 +226,9 @@ def fig_stages():
     cm = confusion_matrix(terc, pred, normalize="true")
 
     # Two separate panels, each rendered at the size Figure 5 displays
-    # it (0.475 textwidth = 3.43 x 2.49 in, the same cell as each half of
+    # it (0.42 textwidth = 3.03 x 2.21 in, the same cell as each half of
     # the regeneration panel), so all four panels share one size.
-    fig, ax = plt.subplots(figsize=(3.43, 2.49))
+    fig, ax = plt.subplots(figsize=(3.03, 2.21))
     for t in np.unique(terc):
         ax.scatter(Xp[terc == t, 0], Xp[terc == t, 1], s=3,
                    label=f"stage {t}")
@@ -239,22 +239,34 @@ def fig_stages():
     fig.savefig(EXPORT + "fig_stages_pca.png", dpi=150)
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(3.43, 2.49))
+    fig, ax = plt.subplots(figsize=(3.03, 2.21))
     im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=1)
     ax.set_xticks([0, 1, 2])
     ax.set_yticks([0, 1, 2])
-    ax.set_xticklabels(["early", "mid", "late"], fontsize=7)
-    ax.set_yticklabels(["early", "mid", "late"], fontsize=7)
+    ax.set_xticklabels(["early", "mid", "late"])
+    ax.set_yticklabels(["early", "mid", "late"])
     ax.set_xlabel("predicted")
     ax.set_ylabel("true")
     for i in range(3):
         for j in range(3):
             ax.text(j, i, f"{cm[i, j]:.2f}", ha="center",
-                    va="center", fontsize=7,
+                    va="center",
                     color="white" if cm[i, j] > 0.5 else "black")
     ax.set_title(f"confusion (acc = {acc:.3f})")
     fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
+    # Centre the matrix + colourbar cluster: tight_layout leaves the slack
+    # on the left (room for the row labels), which reads as right-aligned.
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    boxes = [a.get_tightbbox(rend).transformed(fig.transFigure.inverted())
+             for a in fig.axes]
+    x0 = min(b.x0 for b in boxes)
+    x1 = max(b.x1 for b in boxes)
+    shift = 0.5 - 0.5 * (x0 + x1)
+    for a in fig.axes:
+        p = a.get_position()
+        a.set_position([p.x0 + shift, p.y0, p.width, p.height])
     fig.savefig(OUT + "fig_stages_cm.pdf")
     fig.savefig(EXPORT + "fig_stages_cm.png", dpi=150)
     plt.close(fig)
@@ -287,7 +299,9 @@ def fig_regen():
     a, b = best
     z0, z1 = max(0, a - 25), min(len(seg_t), b + 25)
     x_full = np.arange(len(seg_t)) + W
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
+    # Rendered at the size Figure 5 shows it (0.86 textwidth = 6.21 in),
+    # so its fonts match the 1:1 stage panels beside it.
+    fig, axes = plt.subplots(1, 2, figsize=(6.21, 2.21))
     axes[0].plot(x_full, seg_t, color="tab:blue", lw=1.0, label="true")
     axes[0].plot(x_full, seg_p, color="tab:red", lw=0.8, alpha=0.8, label="pred")
     for s in segs:
