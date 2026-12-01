@@ -713,7 +713,11 @@ SP (1--10), so each table cell aggregates ten independently trained
 models. The ablation studies (Section~\ref{sec:ablation}) use the
 same optimizer budget with ten seeds, and the uncertainty study uses
 the ten-seed full-data training described above (coverage
-$93.5\%\pm0.9\%$).
+$93.5\%\pm0.9\%$). Tables~\ref{tab:tableA} and~\ref{tab:lit_all} report results under
+this protocol, so they are directly comparable with the PatchFormer and RUL-Mamba
+numbers. Section~\ref{sec:rollout} adds a second setting: the model is launched at SP
+and then fed only its own predictions, with no true capacity entering the window after
+the launch.
 
 Every method in Table~\ref{tab:lit_all} is either rerun from an official
 implementation under this protocol or taken from its own reported values on
