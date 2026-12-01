@@ -69,8 +69,8 @@ model in freestanding C99 on an STM32F407ZGT6 (Cortex-M4F) microcontroller, wher
 $0.10\,\mathrm{s}$ within $90$\,KB of static SRAM and matches the PyTorch forward within floating-point rounding.
 Three patch branches (sizes 2, 4, and 8) capture local regeneration and global fade through a per-layer 
 stage-query cross-scale exchange. A pinball-trained quantile head with conformal calibration yields 
-calibrated prediction intervals in a single forward pass. Finally, an internal, irreversible state of degradation 
-constrains cross-scale exchange. Trained on multi-step targets, this state enables one-step readout to be converted 
+calibrated prediction intervals in a single forward pass. Finally, an internal, irreversible state of degradation
+conditions cross-scale exchange. Trained on multi-step targets, this state enables one-step readout to be converted 
 into stable autoregressive rollout. Across six public datasets spanning four chemistries, the model ranks first 
 in mean MAE on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE among protocol-matched baselines.
 In long-horizon autoregressive rollout, the degradation state reduces MAE by $1.2\times$--$7.7\times$
