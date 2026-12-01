@@ -64,8 +64,8 @@ Second, remaining useful life (RUL) forecasts should extend over long horizons a
 through the end-of-life tail. Third, uncertainty intervals need to be calibrated, enabling operators to 
 explicitly trade risk against cost. 
 To address this issue, we propose a deployment-oriented prognostics framework that operates on the capacity sequence.
-We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8 model 
-quantized model in freestanding C99 on STM32F407ZGT6 (Cortex-M4F) microcontroller. It achieves faster inference 
+We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8-quantized
+model in freestanding C99 on STM32F407ZGT6 (Cortex-M4F) microcontroller. It achieves faster inference 
 than several existing deep learning models, while maintaining numerical accuracy within floating-point rounding error.
 Three patch branches (sizes 2, 4, and 8) capture local regeneration and global fade through a per-layer 
 stage-query cross-scale exchange. A pinball-trained quantile head with conformal calibration yields 
