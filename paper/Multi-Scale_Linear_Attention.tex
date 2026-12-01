@@ -17,6 +17,11 @@
 
 \journal{Journal of Energy Storage}
 
+% True column width inside a double-column float: LaTeX's \@dblfloat sets
+% \columnwidth to \textwidth there, so derive the column from the geometry.
+\newlength{\colw}
+\setlength{\colw}{\dimexpr(\textwidth-\columnsep)/2\relax}
+
 % center the "Abstract" heading (elsarticle hardcodes \noindent) and give
 % the abstract paragraph the same first-line indent as the body text
 \makeatletter
@@ -1086,14 +1091,19 @@ linear separability).
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.8\textwidth]{fig_stages}\par
-\begin{minipage}{0.8\textwidth}
+\begin{subfigure}{\colw}
+\centering
+\includegraphics[width=0.78\colw]{fig_stages_pca}
+\end{subfigure}\hspace{\columnsep}%
+\begin{subfigure}{\colw}
+\centering
+\includegraphics[width=0.78\colw]{fig_stages_cm}
+\end{subfigure}
 \caption{Coarse-branch (patch 8) pooled representations of
 PANASONIC windows. Left: PCA projection colored by degradation
 stage terciles; right: normalized three-stage confusion matrix of a
 linear classifier on the projection (accuracy $93.2\%$).}
 \label{fig:stages}
-\end{minipage}
 \end{figure*}
 
 \subsection{Uncertainty quantification}
@@ -1258,21 +1268,18 @@ measurement reported in this section was taken on it.
 
 \begin{figure*}[!t]
 \centering
-\begin{subfigure}{0.34\textwidth}
+\begin{subfigure}{\colw}
 \centering
-\includegraphics[width=\linewidth]{cortexm4_front}
+\includegraphics[width=0.707\colw]{cortexm4_front}
 \caption{Front, with the STM32F407ZGT6 at centre.}
-\end{subfigure}\hspace{0.03\textwidth}%
-\begin{subfigure}{0.34\textwidth}
+\end{subfigure}\hspace{\columnsep}%
+\begin{subfigure}{\colw}
 \centering
-\includegraphics[width=\linewidth]{cortexm4_back}
+\includegraphics[width=0.707\colw]{cortexm4_back}
 \caption{Back.}
 \end{subfigure}
-\par
-\begin{minipage}{0.71\textwidth}
 \caption{Board used for the on-device measurements.}
 \label{fig:board}
-\end{minipage}
 \end{figure*}
 
 \subsection{Numerical fidelity across architectures}

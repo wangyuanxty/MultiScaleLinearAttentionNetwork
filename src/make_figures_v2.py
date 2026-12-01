@@ -225,33 +225,41 @@ def fig_stages():
     from sklearn.metrics import confusion_matrix
     cm = confusion_matrix(terc, pred, normalize="true")
 
-    # Rendered at the width the paper displays it (0.8 textwidth = 5.6 in),
-    # so the 8 pt fonts stay at their nominal size on the page.
-    fig, axes = plt.subplots(1, 2, figsize=(5.6, 2.56))
+    # Two separate panels, each rendered at the width the paper displays
+    # it (0.78 of a 3.45 in column), so they can sit centred in the two
+    # text columns with the 8 pt fonts at nominal size.
+    fig, ax = plt.subplots(figsize=(2.7, 2.56))
     for t in np.unique(terc):
-        axes[0].scatter(Xp[terc == t, 0], Xp[terc == t, 1], s=3,
-                        label=f"stage {t}")
-    axes[0].set_title("PCA projection")
-    axes[0].legend(fontsize=6)
-    im = axes[1].imshow(cm, cmap="Greens", vmin=0, vmax=1)
-    axes[1].set_xticks([0, 1, 2])
-    axes[1].set_yticks([0, 1, 2])
-    axes[1].set_xticklabels(["early", "mid", "late"], fontsize=7)
-    axes[1].set_yticklabels(["early", "mid", "late"], fontsize=7)
-    axes[1].set_xlabel("predicted")
-    axes[1].set_ylabel("true")
+        ax.scatter(Xp[terc == t, 0], Xp[terc == t, 1], s=3,
+                   label=f"stage {t}")
+    ax.set_title("PCA projection")
+    ax.legend(fontsize=6)
+    fig.tight_layout()
+    fig.savefig(OUT + "fig_stages_pca.pdf")
+    fig.savefig(EXPORT + "fig_stages_pca.png", dpi=150)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(2.7, 2.56))
+    im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=1)
+    ax.set_xticks([0, 1, 2])
+    ax.set_yticks([0, 1, 2])
+    ax.set_xticklabels(["early", "mid", "late"], fontsize=7)
+    ax.set_yticklabels(["early", "mid", "late"], fontsize=7)
+    ax.set_xlabel("predicted")
+    ax.set_ylabel("true")
     for i in range(3):
         for j in range(3):
-            axes[1].text(j, i, f"{cm[i, j]:.2f}", ha="center",
-                         va="center", fontsize=7,
-                         color="white" if cm[i, j] > 0.5 else "black")
-    axes[1].set_title(f"confusion (acc = {acc:.3f})")
-    fig.colorbar(im, ax=axes[1], fraction=0.046)
+            ax.text(j, i, f"{cm[i, j]:.2f}", ha="center",
+                    va="center", fontsize=7,
+                    color="white" if cm[i, j] > 0.5 else "black")
+    ax.set_title(f"confusion (acc = {acc:.3f})")
+    fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
-    fig.savefig(OUT + "fig_stages.pdf")
-    fig.savefig(EXPORT + "fig_stages.png", dpi=150)
+    fig.savefig(OUT + "fig_stages_cm.pdf")
+    fig.savefig(EXPORT + "fig_stages_cm.png", dpi=150)
     plt.close(fig)
-    print(f"saved fig_stages (acc={acc:.3f})", flush=True)
+
+    print(f"saved fig_stages_pca/_cm (acc={acc:.3f})", flush=True)
 
 
 # ---------------- fig_regen ----------------
