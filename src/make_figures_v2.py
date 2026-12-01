@@ -38,6 +38,12 @@ plt.rcParams.update({
     "font.size": 8,
 })
 
+# Figure 5 draws four panels of 3.03 x 2.21 in; giving them one axes
+# rectangle (figure fractions) makes the plot boxes line up across the
+# 2x2 grid instead of each panel balancing its own labels.
+AX_RECT = [0.19, 0.20, 0.78, 0.66]
+AX_RECT_CM = [0.19, 0.20, 0.4815, 0.66]    # square, for the confusion matrix
+
 
 def load_model(ds):
     ck = torch.load(f"../checkpoints/full_{ds}_seed42.pt",
@@ -234,7 +240,7 @@ def fig_stages():
                    label=f"stage {t}")
     ax.set_title("PCA projection")
     ax.legend(fontsize=6)
-    fig.tight_layout()
+    ax.set_position(AX_RECT)
     fig.savefig(OUT + "fig_stages_pca.pdf")
     fig.savefig(EXPORT + "fig_stages_pca.png", dpi=150)
     plt.close(fig)
@@ -253,20 +259,10 @@ def fig_stages():
                     va="center",
                     color="white" if cm[i, j] > 0.5 else "black")
     ax.set_title(f"confusion (acc = {acc:.3f})")
-    fig.colorbar(im, ax=ax, fraction=0.046)
-    fig.tight_layout()
-    # Centre the matrix + colourbar cluster: tight_layout leaves the slack
-    # on the left (room for the row labels), which reads as right-aligned.
-    fig.canvas.draw()
-    rend = fig.canvas.get_renderer()
-    boxes = [a.get_tightbbox(rend).transformed(fig.transFigure.inverted())
-             for a in fig.axes]
-    x0 = min(b.x0 for b in boxes)
-    x1 = max(b.x1 for b in boxes)
-    shift = 0.5 - 0.5 * (x0 + x1)
-    for a in fig.axes:
-        p = a.get_position()
-        a.set_position([p.x0 + shift, p.y0, p.width, p.height])
+    fig.colorbar(im, cax=fig.add_axes([0.692, 0.20, 0.022, 0.66]))
+    # Square axes starting at the same left edge as the panels above, so
+    # the four plot boxes line up across the grid.
+    ax.set_position(AX_RECT_CM)
     fig.savefig(OUT + "fig_stages_cm.pdf")
     fig.savefig(EXPORT + "fig_stages_cm.png", dpi=150)
     plt.close(fig)
@@ -312,7 +308,7 @@ def fig_regen():
     ax.set_xlabel("cycle")
     ax.set_ylabel("capacity (Ah)")
     ax.legend(fontsize=6)
-    fig.tight_layout()
+    ax.set_position(AX_RECT)
     fig.savefig(OUT + "fig_regen_left.pdf")
     fig.savefig(EXPORT + "fig_regen_left.png", dpi=150)
     plt.close(fig)
@@ -326,7 +322,7 @@ def fig_regen():
     ax.set_title("regeneration zone (zoom)")
     ax.set_xlabel("cycle")
     ax.legend(fontsize=6)
-    fig.tight_layout()
+    ax.set_position(AX_RECT)
     fig.savefig(OUT + "fig_regen_right.pdf")
     fig.savefig(EXPORT + "fig_regen_right.png", dpi=150)
     plt.close(fig)
