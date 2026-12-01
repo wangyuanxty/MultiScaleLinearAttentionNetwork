@@ -84,16 +84,19 @@ def fig_dep_memctx_1col():
     """
     fig, ax = plt.subplots(figsize=(COL_WIDTH, 2.75))
 
-    # Both terms reach their analytic value below the first evaluated token
-    # (32), so extend the lines to the left edge of the axis: the KV cache
-    # then visibly crosses the 48 KB state at L=16 and the score matrix at
-    # L=55, which replaces the old crossover verticals.  No markers are
+    # Every series starts at the left edge of the axis, so the flat state
+    # line spans the same range as the two attention terms.  The terms
+    # reach their analytic value below the first evaluated token (32): the
+    # KV cache visibly crosses the 48 KB state at L=16 and the score matrix
+    # at L=55, which replaces the old crossover verticals.  No markers are
     # plotted on the tails -- they are formula, not measurements.
     L_TAIL = np.geomspace(13.0, 32.0, 48)
     ax.plot(L_TAIL, ATTN_H * L_TAIL ** 2 * 4.0 / 1024.0,
             color=COLORS[3], lw=1.2, zorder=2)
     ax.plot(L_TAIL, ATTN_LAYERS * 2.0 * L_TAIL * MODEL_D * 4.0 / 1024.0,
             color=COLORS[1], lw=1.2, zorder=2)
+    ax.plot(L_TAIL, np.full_like(L_TAIL, STATE_MULTI_KB, dtype=float),
+            "--", color=COLORS[0], lw=1.3, zorder=2)
 
     ax.plot(TOKENS, ATTN_KB, "o-", color=COLORS[3], lw=1.2, ms=3.4,
             label="attention scores ($HL^2{\\times}4$ B)")
