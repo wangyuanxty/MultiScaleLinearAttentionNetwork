@@ -56,18 +56,15 @@ for On-Device Battery Prognostics with Prediction Intervals}
   country={China}}
 
 \begin{abstract}
-For battery fleets deployed in electric vehicles, grid-scale storage, and autonomous or aerospace systems, 
-maintenance and replacement decisions require several capabilities. Existing prognostics models rarely 
-provide these capabilities simultaneously. First, accuracy must be sufficient for operational planning 
-on battery management system (BMS) microcontrollers within their memory budget rather than relying on the cloud. 
-Second, remaining useful life (RUL) forecasts should extend over long horizons and remain reliable 
-through the end-of-life tail. Third, uncertainty intervals need to be calibrated, enabling operators to 
-explicitly trade risk against cost. 
+For battery fleets, maintenance and replacement decisions require several capabilities: 
+on-device accuracy within memory budgets, reliable long-horizon RUL forecasts through the end-of-life tail, 
+and calibrated uncertainty intervals for explicit risk-cost trade-offs. However, 
+Existing prognostics models rarely provide these capabilities simultaneously. 
 To address this issue, we propose a deployment-oriented prognostics framework that operates on the capacity sequence.
 We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8-quantized
-model in freestanding C99 on an STM32F407ZGT6 (Cortex-M4F) microcontroller, where one inference takes
-$0.10\,\mathrm{s}$ within $90$\,KB of static SRAM and matches the PyTorch forward within floating-point rounding.
-Three patch branches (sizes 2, 4, and 8) capture local regeneration and global fade through a per-layer 
+model in freestanding C99 on an STM32F407ZGT6 microcontroller. It achieves fast inference while 
+maintaining numerical accuracy within floating-point rounding error.
+Three patch branches capture local regeneration and global fade through a per-layer 
 stage-query cross-scale exchange. A pinball-trained quantile head with conformal calibration yields 
 calibrated prediction intervals in a single forward pass. Finally, an internal, irreversible state of degradation
 conditions cross-scale exchange. Trained on multi-step targets, this state enables one-step readout to be converted 
