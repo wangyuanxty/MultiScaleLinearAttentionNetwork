@@ -82,9 +82,9 @@ def fig_dep_memctx_1col():
     is reduced to two short lines placed bottom-left and the legend moves
     under the axis.
     """
-    # Rendered at the size Figure 8 shows it (0.46 textwidth = 3.32 in,
+    # Rendered at the size Figure 8 shows it (0.40 textwidth = 2.89 in,
     # 4:3 like the board photo beside it), so the two panels match.
-    fig, ax = plt.subplots(figsize=(3.32, 2.49))
+    fig, ax = plt.subplots(figsize=(2.89, 2.17))
 
     # Every series starts at the left edge of the axis, so the flat state
     # line spans the same range as the two attention terms.  The terms

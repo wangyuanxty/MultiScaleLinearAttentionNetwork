@@ -1251,8 +1251,14 @@ measurement reported in this section was taken on it.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.46\textwidth]{cortexm4_front}\hspace{0.02\textwidth}%
-\includegraphics[width=0.46\textwidth]{fig_dep_memctx}
+\begin{subfigure}{\colw}
+\centering
+\includegraphics[width=0.83\colw]{cortexm4_front}
+\end{subfigure}\hspace{\columnsep}%
+\begin{subfigure}{\colw}
+\centering
+\includegraphics[width=0.83\colw]{fig_dep_memctx}
+\end{subfigure}
 \caption{\textbf{(a)} The board used for the on-device measurements, with the STM32F407ZGT6
 at centre. \textbf{(b)} Working memory against context length
 for an attention model of the same depth (six layers) and width
