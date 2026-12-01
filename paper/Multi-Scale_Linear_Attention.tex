@@ -1340,16 +1340,21 @@ made without relying on any timing measurement.
 \label{sec:latency}
 
 On the STM32F407ZGT6 clocked at $168\,\mathrm{MHz}$, one inference of the
-full multi-scale INT8 model takes $17{,}246{,}340$ core cycles measured
+full multi-scale INT8 model at the deployed $W{=}64$ window takes
+$17{,}246{,}340$ core cycles measured
 with the DWT cycle counter, i.e.\ $0.103\,\mathrm{s}$. The hard-float
 build takes $17{,}280{,}713$ cycles, $0.2\,\%$ more, and differs from the
 host build by $915$ ULPs (Section~\ref{sec:fidelity}); the software
 floating-point build is the one used for the measurement. Most of the
 kernel is integer INT8 work, so the FPU affects only its small
 floating-point fraction, and the calling-convention overhead of the
-hard-float build offset that gain. The measured count is insensitive to
-the input window because the kernel processes one token at a time and
-the state size is fixed.
+hard-float build offset that gain. The count is linear in the tokens
+scanned rather than in the square of the window: at $W{=}64$ the three
+branches scan $32$, $16$ and $8$ tokens, i.e.\ $56$ token passes per
+layer ($112$ in the two-layer stack), whereas the $W{=}30$ configuration
+used on NASA, PANASONIC and GOTION pads to $15$, $8$ and $4$ tokens and
+costs roughly half as much. What does not change with the window is the
+state and the weight footprint.
 
 Energy follows from the same count and is clock-invariant: with core
 current $c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference
