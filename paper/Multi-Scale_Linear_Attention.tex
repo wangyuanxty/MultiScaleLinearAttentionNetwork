@@ -15,7 +15,7 @@
 \usepackage{algpseudocode}
 \usepackage{xcolor}
 
-\journal{Journal of Power Sources}
+\journal{Journal of Energy Storage}
 
 % True column width inside a double-column float: LaTeX's \@dblfloat sets
 % \columnwidth to \textwidth there, so derive the column from the geometry.
@@ -58,8 +58,8 @@ for On-Device Battery Prognostics with Prediction Intervals}
 \begin{abstract}
 For battery fleets, maintenance and replacement decisions require several capabilities: 
 on-device accuracy within memory budgets, reliable long-horizon RUL forecasts through the end-of-life tail, 
-and calibrated uncertainty intervals for explicit risk-cost trade-offs. However, 
-Existing prognostics models rarely provide these capabilities simultaneously. 
+and calibrated uncertainty intervals for explicit risk-cost trade-offs. However,
+existing prognostics models rarely provide these capabilities simultaneously.
 To address this issue, we propose a deployment-oriented prognostics framework that operates on the capacity sequence.
 We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8-quantized
 model in freestanding C99 on an STM32F407ZGT6 microcontroller. It achieves fast inference while 
@@ -1331,7 +1331,7 @@ host build by $915$ ULPs (Section~\ref{sec:fidelity}); the software
 floating-point build is the one used for the measurement. Most of the
 kernel is integer INT8 work, so the FPU affects only its small
 floating-point fraction, and the calling-convention overhead of the
-hard-float build offset that gain. The count is linear in the tokens
+hard-float build offsets that gain. The count is linear in the tokens
 scanned rather than in the square of the window: at $W{=}64$ the three
 branches scan $32$, $16$ and $8$ tokens, i.e.\ $56$ token passes per
 layer ($112$ in the two-layer stack), whereas the $W{=}30$ configuration
@@ -1411,13 +1411,13 @@ quantization brings the weights to $504$\,KB.
 \item \textbf{Multi-scale branches with cross-scale exchange.} A
 parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
 per-SP MAE to the cross-scale exchange, concentrated in the
-regeneration segments ($6$--$13\,\%$ against the the model without cross-scale exchange, with no
+regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with no
 difference outside them), and the coarse branch's
 representation encodes the degradation stage without supervision.
 
 \item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
 model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
-CALCE, ahead of every generic time-series transformer. It can tracks non-monotonic capacity recovery rather than
+CALCE, ahead of every generic time-series transformer. It can track non-monotonic capacity recovery rather than
 smoothing it away.
 
 \item \textbf{Calibrated uncertainty in one forward pass.} A single
