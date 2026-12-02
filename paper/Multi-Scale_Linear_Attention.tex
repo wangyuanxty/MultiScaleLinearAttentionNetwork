@@ -238,13 +238,16 @@ three branches at patch 2/4/8 exchange information through a single state-derive
 \label{fig:overview}
 \end{figure*}
 
-Figure~\ref{fig:overview} maps our technical contributions to three deployment regimes,
-each stressing a different design aspect. 
-In edge deployments without network connectivity (such as those involving satellites or drones), 
-reliance on the cloud is not feasible due to limited physical access and constrained onboard connectivity resources.
-With risk-aware scheduling, calibrated intervals determine when to perform maintenance on the battery.
-The experimental validation in this paper is conducted on public laboratory cycling
-data and Figure~\ref{fig:overview} is an application outlook.
+Figure~\ref{fig:overview} states the four design problems this work answers:
+a working memory that grows with the window, a single patch scale that either
+smooths over regeneration events or loses the global trend, an end-of-life
+crossing that a noisy trajectory makes ambiguous, and rollout drift that a
+one-step readout accumulates when self-fed. The deployment motivation differs
+by application: in edge deployments without network connectivity, such as
+satellites or drones, the cloud is not reachable and the model must run on the
+device, while with risk-aware scheduling calibrated intervals determine when to
+perform maintenance. The experimental validation in this paper is conducted on
+public laboratory cycling data, and this deployment framing is an outlook.
 
 
 The remainder of this paper is organized as follows.
@@ -557,8 +560,8 @@ with the pinball (quantile) loss
 \end{equation}
 where $c_i$ is the observed capacity, $\hat{c}_i^{(q)}$ is the
 predicted $q$-quantile, and the pinball function $\rho_q$ penalizes
-under-prediction (when $\hat{c}^{(q)} > c$) by a factor $q$ and
-over-prediction by $1-q$, so that the minimizer is the conditional
+under-prediction (when $\hat{c}^{(q)} < c$) by a factor $q$ and
+over-prediction (when $\hat{c}^{(q)} > c$) by $1-q$, so that the minimizer is the conditional
 $q$-quantile. Because a lower capacity trajectory crosses the EOL
 threshold earlier, P2.5 yields the \emph{earliest} plausible EOL
 crossing and P97.5 the \emph{latest}. The P2.5--P97.5 crossing
