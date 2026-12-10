@@ -349,6 +349,11 @@ noninvasive SOH estimation with a physics-informed optical convolution
 and mixture-of-experts model \cite{ref_huang_pinn}. An adaptive
 physics-informed neural network built on an electrochemical model has
 also been used for battery state estimation \cite{ref_he_pinn_meas}.
+While these methods improve physical consistency, they typically rely on
+electrochemical model formulations or auxiliary sensing modalities and do
+not address deterministic microcontroller deployment; in contrast, we
+embed an irreversible degradation state directly into a fixed-state
+encoder operating solely on the capacity sequence.
 
 \subsection{Linear attention and recurrent mixing}
 
