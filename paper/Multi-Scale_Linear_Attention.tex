@@ -1,7 +1,7 @@
 % ============================================================
 % Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals
 %
-% Target: Journal of Energy Storage (Elsevier, elsarticle)
+% Target: Measurement (Elsevier, elsarticle)
 % ============================================================
 \documentclass[final,5p,times,twocolumn]{elsarticle}
 
@@ -15,7 +15,7 @@
 \usepackage{algpseudocode}
 \usepackage{xcolor}
 
-\journal{Journal of Energy Storage}
+\journal{Measurement}
 
 % True column width inside a double-column float: LaTeX's \@dblfloat sets
 % \columnwidth to \textwidth there, so derive the column from the geometry.
@@ -75,8 +75,8 @@ across all six datasets.
 \end{abstract}
 
 \begin{keyword}
-Battery RUL \sep SOH prediction \sep Linear attention \sep Edge deployment \sep
-Uncertainty quantification
+Battery health monitoring \sep Remaining useful life \sep Linear attention \sep
+Embedded deployment \sep Uncertainty quantification
 \end{keyword}
 
 \end{frontmatter}
@@ -278,6 +278,8 @@ or voltage features, yet their fixed kernels cannot easily extrapolate
 over the strongly nonlinear EOL-acceleration phase. Impedance-derived
 geometric features combined with ensemble learners extend this to
 early-stage lifetime prediction \cite{ref_zhang_eis_ensemble}.
+Ensemble learners have also been paired with uncertainty quantification
+for state-of-health estimation \cite{ref_rasul_meas}.
 
 \subsection{Deep sequence models for battery prognostics}
 
@@ -300,6 +302,10 @@ transformers evaluated on battery tasks include Autoformer
 \cite{ref_pathformer}, and ModernTCN \cite{ref_moderntcn}. All
 attention-based methods share the quadratic-complexity bottleneck
 that constrains embedded deployment as the required context grows.
+Multi-scale temporal fusion with state-space models has also been
+applied to battery RUL \cite{ref_miao_meas}, and a signal-quality-aware
+predictor has been designed for noisy, resource-constrained operation
+\cite{ref_yu_meas}.
 Comprehensive surveys of this
 line are given in \cite{ref_lipu_review,ref_he_review}.
 
@@ -340,7 +346,9 @@ Later work applies PINNs to parameter estimation of electrochemical
 models \cite{ref_wang_pinn_echem}, to joint SOH and remaining-life
 estimation through degradation encoding \cite{ref_liu_pinn}, and to
 noninvasive SOH estimation with a physics-informed optical convolution
-and mixture-of-experts model \cite{ref_huang_pinn}.
+and mixture-of-experts model \cite{ref_huang_pinn}. An adaptive
+physics-informed neural network built on an electrochemical model has
+also been used for battery state estimation \cite{ref_he_pinn_meas}.
 
 \subsection{Linear attention and recurrent mixing}
 
