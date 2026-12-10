@@ -17,6 +17,13 @@
 
 \journal{Measurement}
 
+% Double-anonymized review build.  Build the review copy with
+%   pdflatex -jobname=<name> "\def\anonflag{}\input{Multi-Scale_Linear_Attention.tex}"
+% which drops the author block, the CRediT/acknowledgement sections and
+% the identifying repository URL.
+\newif\ifanon
+\ifdefined\anonflag\anontrue\fi
+
 % True column width inside a double-column float: LaTeX's \@dblfloat sets
 % \columnwidth to \textwidth there, so derive the column from the geometry.
 \newlength{\colw}
@@ -39,6 +46,9 @@
 \title{Multi-Scale Linear Attention
 for On-Device Battery Prognostics with Prediction Intervals}
 
+\ifanon
+% No author block in the anonymized review copy.
+\else
 \author[nuaa]{Yuan Wang}
 
 \author[nuaa]{Naiming Xie\corref{cor1}}
@@ -54,6 +64,7 @@ for On-Device Battery Prognostics with Prediction Intervals}
 \affiliation[gupt]{organization={Guangdong University of Petrochemical Technology},
   addressline={139 Guanduer Rd}, city={Maoming}, postcode={525011},
   country={China}}
+\fi
 
 \begin{abstract}
 For battery fleets, maintenance and replacement decisions require several capabilities: 
@@ -1460,14 +1471,21 @@ without compromising accuracy.
 
 \section*{Data and code availability}
 
+\ifanon
+The code repository is withheld during double-anonymized review because
+its URL identifies the authors; it will be released upon publication.
+\else
 The model code is available at
 \url{https://github.com/wangyuanxty/MultiScaleLinearAttentionNetwork}.
+\fi
 The datasets used in this study are public: CALCE (Center for
 Advanced Life Cycle Engineering, request access), NASA (Prognostics
 Center of Excellence Data Repository), MIT/Stanford
 (data.matr.io/1), PANASONIC and TJU (as distributed with the
-PatchFormer and RUL-Mamba repositories). 
+PatchFormer and RUL-Mamba repositories).
 
+\ifanon
+\else
 \section*{CRediT authorship contribution statement}
 
 Yuan Wang: Writing -- original draft, Visualization, Software,
@@ -1475,6 +1493,7 @@ Methodology, Data curation, Conceptualization. Naiming Xie: Writing --
 review and editing, Validation, Supervision, Conceptualization. Mingshan
 Li: Writing -- review and editing, Validation, Supervision,
 Conceptualization.
+\fi
 
 \section*{Declaration of competing interest}
 
@@ -1482,9 +1501,12 @@ The authors declare that they have no known competing financial
 interests or personal relationships that could have appeared to
 influence the work reported in this paper.
 
+\ifanon
+\else
 \section*{Acknowledgements}
 
 This work was supported by National Key R\verb|&|D Program of China under grant 2026YFE0153500.
+\fi
 
 \section*{Declaration of Generative AI and AI-assisted technologies in the writing process}
 
