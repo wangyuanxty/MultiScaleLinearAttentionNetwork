@@ -240,25 +240,14 @@ is reported in Section~\ref{sec:exp}.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
-\caption{The four design problems this work answers.
-(1) Attention memory grows quadratically with the window while a fixed-size recurrent state does not.
-(2) A single patch scale either smooths over regeneration events or loses the global trend, 
-three branches at patch 2/4/8 exchange information through a single state-derived query at every layer.
-(3) The end-of-life crossing of a noisy trajectory is ambiguous, a conformal interval in one forward pass localizes it.
-(4) Rollout drift: a one-step readout accumulates error when self-fed; a degradation state carries the trend.}
+\caption{End-to-end on-device prognostics workflow.
+\textbf{(1)} Sliding capacity windows $\mathbf{X}_t$ from upstream BMS estimation across four chemistries and six public benchmarks enter the network.
+\textbf{(2)} The multi-scale Gated DeltaNet-2 encoder with per-layer stage-query exchange and internal degradation state $L_t$ runs deterministically in freestanding C99 on an STM32F407ZGT6 microcontroller ($90$\,KB static SRAM, $504$\,KB INT8 weights, $0.10$\,s per inference, $12$\,ULPs vs.\ host C).
+\textbf{(3)} A single forward architecture supports regeneration-aware SOH tracking, drift-suppressed long-horizon rollout, and conformalized 95\% prediction intervals for risk-aware maintenance scheduling.}
 \label{fig:overview}
 \end{figure*}
 
-Figure~\ref{fig:overview} states the four design problems this work answers:
-a working memory that grows with the window, a single patch scale that either
-smooths over regeneration events or loses the global trend, an end-of-life
-crossing that a noisy trajectory makes ambiguous, and rollout drift that a
-one-step readout accumulates when self-fed. The deployment motivation differs
-by application: in edge deployments without network connectivity, such as
-satellites or drones, the cloud is not reachable and the model must run on the
-device, while with risk-aware scheduling calibrated intervals determine when to
-perform maintenance. The experimental validation in this paper is conducted on
-public laboratory cycling data, and this deployment framing is an outlook.
+Figure~\ref{fig:overview} summarizes the end-to-end workflow from upstream BMS capacity windows to verified on-device inference on the STM32F407ZGT6 microcontroller and downstream maintenance decisions. The deployment motivation differs by application: in edge deployments without network connectivity, such as satellites or drones, the cloud is not reachable and the model must run on the device, while in fleet management calibrated intervals determine when to schedule replacement. The experimental validation in this paper is conducted on public laboratory cycling data, and this deployment framing is an outlook.
 
 
 The remainder of this paper is organized as follows.
@@ -915,10 +904,7 @@ non-monotonic fleet data requires.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.42\textwidth]{fig_regen_left}\hspace{0.02\textwidth}%
-\includegraphics[width=0.42\textwidth]{fig_regen_right}\\[2pt]
-\includegraphics[width=0.42\textwidth]{fig_stages_pca}\hspace{0.02\textwidth}%
-\includegraphics[width=0.42\textwidth]{fig_stages_cm}
+\includegraphics[width=\textwidth]{fig_regen_stages.pdf}
 \caption{\textbf{(a)} PANASONIC test cell: full trajectory (left, green bands mark
 regeneration segments) and zoom on the strongest regeneration zone
 (right); the model tracks the local capacity rise without
@@ -1215,7 +1201,7 @@ MIT (200, 307) & 0.0386 & 0.1368 & \textbf{0.0145} & 0.0309 & 0.0463 \\
 \includegraphics[width=\textwidth]{fig_rollout.pdf}
 \caption{Long-horizon rollouts at the earliest starting point (CALCE, TJU, GOTION). Dark:
 measured; grey dashed: base model (no degradation state); ochre: degradation state. Dotted
-vertical: launch; light grey dashed horizontal: EOL threshold.}
+vertical: launch; red dashed horizontal: EOL threshold.}
 \label{fig:rollout}
 \end{figure*}
 
@@ -1271,26 +1257,8 @@ than the baselines at the evaluated window, but rather that its state size does 
 fixed at $d_k\times d_v$ per layer, it adds only activation scratch, linear in the number of tokens,
 whereas a quadratic attention buffer grows with the square of the
 context, forcing a larger buffer or a coarser representation of the same
-history. Figure~\ref{fig:board} shows the board; every on-device
+history. Figure~\ref{fig:overview} shows the target STM32F407ZGT6 board; every on-device
 measurement reported in this section was taken on it.
-
-\begin{figure*}[!t]
-\centering
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.83\colw]{cortexm4_front}
-\end{subfigure}\hspace{\columnsep}%
-\begin{subfigure}{\colw}
-\centering
-\includegraphics[width=0.83\colw]{fig_dep_memctx}
-\end{subfigure}
-\caption{\textbf{(a)} The board used for the on-device measurements, with the STM32F407ZGT6
-at centre. \textbf{(b)} Working memory against context length
-for an attention model of the same depth (six layers) and width
-($H{=}4$, $d_{\text{model}}{=}64$); both attention terms are drawn against our fixed $48$\,KB
-recurrent state.}
-\label{fig:board}
-\end{figure*}
 
 \subsection{Numerical fidelity across architectures}
 \label{sec:fidelity}
@@ -1382,9 +1350,18 @@ memory bound rather than on timing.
 \subsection{Comparison with an attention model at equal context}
 \label{sec:memctx}
 
-Figure~\ref{fig:board}(b) makes the trade explicit for a model of the
+Figure~\ref{fig:board} makes the trade explicit for a model of the
 same depth and width ($H{=}4$, $d_{\text{model}}{=}64$, six layers)
 attending over $L$ tokens, against our fixed 48\,KB state.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_dep_memctx}
+\caption{Working memory against context length for a standard attention
+model of the same depth (six layers) and width ($H{=}4$, $d_{\text{model}}{=}64$);
+both attention terms are drawn against our fixed $48$\,KB recurrent state.}
+\label{fig:board}
+\end{figure}
 
 The two attention terms do not behave alike. The score matrix is
 quadratic but transient: at the $32$ tokens our finest branch actually
