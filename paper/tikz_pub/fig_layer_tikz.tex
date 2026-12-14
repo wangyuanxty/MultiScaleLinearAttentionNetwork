@@ -1,0 +1,173 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cTealBg}{HTML}{E6F4F1}
+\definecolor{cSteel}{HTML}{2B5C8F}
+\definecolor{cSteelBg}{HTML}{E8F0F8}
+\definecolor{cOchre}{HTML}{C4831D}
+\definecolor{cOchreBg}{HTML}{FEF3C7}
+\definecolor{cInk}{HTML}{1E293B}
+\definecolor{cSlate}{HTML}{64748B}
+\definecolor{cBorder}{HTML}{CBD5E1}
+\definecolor{cPanelBg}{HTML}{F8FAFC}
+
+\tikzset{
+  zone/.style={draw=cBorder, line width=0.65pt, rounded corners=3.5pt, fill=white},
+  blk/.style={draw=cSlate!75, line width=0.55pt, rounded corners=2pt, fill=white,
+              font=\fontsize{6.1}{7.2}\selectfont, align=center, inner sep=1.4pt},
+  arr/.style={-{Stealth[length=1.5mm,width=1.05mm]}, line width=0.65pt, color=cInk},
+  tarr/.style={-{Stealth[length=1.5mm,width=1.05mm]}, line width=0.75pt, color=cTeal},
+  oarr/.style={-{Stealth[length=1.5mm,width=1.05mm]}, line width=0.70pt, color=cOchre!90!black},
+  opcirc/.style={circle, draw=cInk, fill=white, line width=0.6pt, inner sep=0.6pt,
+                 font=\fontsize{6.8}{7.0}\selectfont\bfseries},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% Outer canvas: 183 mm wide x 68.8 mm high
+\draw[zone] (0, 0) rectangle (183, 68.8);
+\node[anchor=north west, font=\fontsize{8.0}{9.2}\selectfont\bfseries, color=cInk] at (2.2, 67.2)
+  {Gated DeltaNet-2 Layer (Fixed-State Recurrent Update \& Readout)};
+
+\node[blk, fill=cPanelBg, draw=cInk!75, minimum width=9.5mm, minimum height=14mm] (xt) at (7.0, 33.5)
+  {$\mathbf{x}_t$\\[-1pt]\fontsize{5.2}{6.0}\selectfont $d{=}64$};
+
+\draw[line width=0.65pt, color=cInk] (xt.east) -- (14.2, 33.5);
+
+% ------------------------------------------------------------
+% TOP BUS: Q, K, V projections + Causal Conv1D + L2 Norm
+% Stay strictly ABOVE S_{t-1} and diag(alpha_t) top (y=37.5)
+% ------------------------------------------------------------
+\node[blk, draw=cSteel, fill=cSteelBg!55, minimum width=16.5mm, minimum height=5.2mm] (wq) at (26.2, 54.6)
+  {$\mathbf{W}_q\,(64\!\to\!64)$};
+\node[blk, draw=cSteel, fill=cSteelBg!55, minimum width=16.5mm, minimum height=5.2mm] (wk) at (26.2, 47.0)
+  {$\mathbf{W}_k\,(64\!\to\!64)$};
+\node[blk, draw=cSteel, fill=cSteelBg!55, minimum width=16.5mm, minimum height=5.2mm] (wv) at (26.2, 39.8)
+  {$\mathbf{W}_v\,(64\!\to\!128)$};
+
+\draw[arr] (14.2, 33.5) |- (wq.west);
+\draw[arr] (14.2, 33.5) |- (wk.west);
+\draw[arr] (14.2, 33.5) |- (wv.west);
+
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (cq) at (45.2, 54.6) {Conv1D ($k{=}4$)};
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (ck) at (45.2, 47.0) {Conv1D ($k{=}4$)};
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (cv) at (45.2, 39.8) {Conv1D ($k{=}4$)};
+
+\draw[arr] (wq) -- (cq); \draw[arr] (wk) -- (ck); \draw[arr] (wv) -- (cv);
+
+\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=10.5mm, minimum height=5.2mm] (nq) at (60.8, 54.6) {$L_2$ Norm};
+\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=10.5mm, minimum height=5.2mm] (nk) at (60.8, 47.0) {$L_2$ Norm};
+\draw[arr] (cq) -- (nq); \draw[arr] (ck) -- (nk);
+
+% ------------------------------------------------------------
+% MIDDLE-BOTTOM BUS: Shared F_proj -> alpha_t, b_t, w_t
+% Ordered top-to-bottom (Decay -> Erase -> Write) and routed
+% strictly BELOW S_{t-1} and diag(alpha_t) bottom (y=29.5)
+% with zero wire-wire or wire-box collisions
+% ------------------------------------------------------------
+\node[blk, draw=cOchre, fill=cOchreBg!60, minimum width=16.5mm, minimum height=14.8mm] (fproj) at (26.2, 19.2)
+  {$F_{\mathrm{proj}}$\\[-1pt]\fontsize{5.1}{5.9}\selectfont shared gate\\[-1pt]\fontsize{5.1}{5.9}\selectfont projection};
+\draw[arr] (14.2, 33.5) |- (fproj.west);
+
+\node[blk, draw=cOchre, fill=white, minimum width=24.0mm, minimum height=4.8mm] (ga) at (50.0, 24.4)
+  {\fontsize{5.4}{6.2}\selectfont Decay $\boldsymbol{\alpha}_t = \exp(\mathbf{g}_t)$};
+\node[blk, draw=cOchre, fill=white, minimum width=24.0mm, minimum height=4.5mm] (gb) at (50.0, 19.2)
+  {\fontsize{5.6}{6.4}\selectfont Erase $\mathbf{b}_t = \sigma(\cdot)$};
+\node[blk, draw=cOchre, fill=white, minimum width=24.0mm, minimum height=4.5mm] (gw) at (50.0, 14.2)
+  {\fontsize{5.6}{6.4}\selectfont Write $\mathbf{w}_t = \sigma(\cdot)$};
+
+\draw[oarr] (fproj.east) |- (ga.west);
+\draw[oarr] (fproj.east) -- (gb.west);
+\draw[oarr] (fproj.east) |- (gw.west);
+
+% ------------------------------------------------------------
+% OUTER BOTTOM SKIP BUS: SiLU output gate g_proj(x_t)
+% ------------------------------------------------------------
+\node[blk, draw=cSlate, fill=cPanelBg, minimum width=24.5mm, minimum height=4.6mm] (gproj) at (50.0, 4.2)
+  {\fontsize{5.6}{6.4}\selectfont Output gate $\mathrm{SiLU}(g_{\mathrm{proj}}(\mathbf{x}_t))$};
+\draw[arr] (14.2, 33.5) |- (gproj.west);
+
+% ------------------------------------------------------------
+% CENTER CONTAINER: FIXED-SIZE STATE RECURRENCE (O(1))
+% ------------------------------------------------------------
+\draw[draw=cTeal, fill=cTealBg!35, densely dashed, line width=0.8pt, rounded corners=3pt]
+  (73.5, 7.8) rectangle (139.0, 61.8);
+\node[anchor=north west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, text=cTeal] at (75.0, 60.5)
+  {Fixed-Size State ($\mathbf{S}_t \in \mathbb{R}^{4\times 16\times 32} = 8$\,KB/layer, zero growth)};
+
+% Prev state S_{t-1}: y in [29.5, 37.5]
+\node[blk, draw=cTeal, fill=cTealBg!85, minimum width=9.8mm, minimum height=8.0mm] (sprev) at (80.5, 33.5)
+  {$\mathbf{S}_{t-1}$};
+
+% Decay step: y in [29.5, 37.5]
+\node[blk, draw=cTeal, fill=white, minimum width=12.8mm, minimum height=8.0mm] (sdec) at (95.0, 33.5)
+  {$\operatorname{diag}(\boldsymbol{\alpha}_t)$\\[-1pt]\fontsize{5.1}{5.9}\selectfont decay};
+
+% Erase + Write Delta rule step: x in [104.7, 125.7], y in [26.25, 40.75]
+\node[blk, draw=cTeal, fill=white, minimum width=21.0mm, minimum height=14.5mm] (supd) at (115.2, 33.5)
+  {\fontsize{5.5}{6.3}\selectfont Erase \& Write:\\[1pt]
+   \fontsize{5.2}{6.0}\selectfont $(\mathbf{I}{-}\mathbf{k}_t(\mathbf{b}_t{\odot}\mathbf{k}_t)^\top)$\\[0.5pt]
+   \fontsize{5.2}{6.0}\selectfont $+\,\mathbf{k}_t(\mathbf{w}_t{\odot}\mathbf{v}_t)^\top$};
+
+% Updated state S_t: y in [29.5, 37.5]
+\node[blk, draw=cTeal, fill=cTealBg!85, minimum width=9.0mm, minimum height=8.0mm] (snew) at (133.0, 33.5)
+  {$\mathbf{S}_t$};
+
+% Readout block: x in [107.7, 122.7], y in [46.7, 54.3]
+\node[blk, draw=cTeal, fill=white, minimum width=15.0mm, minimum height=7.6mm] (readout) at (115.2, 50.5)
+  {$\mathbf{o}_t = \mathbf{S}_t^{\top}\mathbf{q}_t$\\[-1pt]\fontsize{5.1}{5.9}\selectfont readout};
+
+% Internal recurrence arrows
+\draw[tarr] (sprev) -- (sdec);
+\draw[tarr] (sdec) -- (supd);
+\draw[tarr] (supd) -- (snew);
+\draw[tarr] (snew.north) |- (126.5, 43.2) -| (readout.south);
+
+% Feedback delay loop cleanly along y=9.8 (BELOW all three gate wires)
+\draw[tarr, densely dotted] (snew.south) -- (133.0, 9.8) -- (80.5, 9.8) -- (sprev.south);
+\node[fill=white, draw=cTeal!45, line width=0.35pt, rounded corners=1.2pt, inner sep=1.4pt, font=\fontsize{5.2}{6.0}\selectfont, text=cTeal] at (107.0, 9.8)
+  {recurrent carry ($t{-}1 \to t$)};
+
+% Connect gates (alpha_t, b_t, w_t) cleanly BELOW S_{t-1} and diag(alpha_t), zero overlap
+\draw[oarr] (ga.east) -| (95.0, 29.5);
+\draw[oarr] (gb.east) -| (111.5, 26.25);
+\draw[oarr] (gw.east) -| (118.5, 26.25);
+
+% Connect v_t straight horizontally at y=39.8 (2.3 mm ABOVE S_{t-1} and diag(alpha_t))
+\draw[arr] (cv.east) -- (104.7, 39.8);
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cSteel] at (69.5, 40.0) {$\mathbf{v}_t$};
+
+% Connect k_t cleanly down into supd.north left of readout (no crossing with v_t or readout)
+\draw[arr] (nk.east) -- (106.2, 47.0) -- (106.2, 40.75);
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cTeal] at (69.5, 47.2) {$\mathbf{k}_t$};
+
+% Connect q_t cleanly into readout.west
+\draw[arr] (nq.east) -- (98.0, 54.6) |- (readout.west);
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cTeal] at (69.5, 54.8) {$\mathbf{q}_t$};
+
+% ------------------------------------------------------------
+% RIGHT OUTPUT PIPELINE: RMSNorm -> x (SiLU gate) -> Linear 128->64
+% ------------------------------------------------------------
+\node[blk, draw=cInk!75, fill=white, minimum width=11.0mm, minimum height=7.5mm] (rms) at (147.8, 50.5)
+  {RMSNorm};
+\node[opcirc] (ogate) at (147.8, 33.5) {$\times$};
+\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=13.4mm, minimum height=9.0mm] (wout) at (161.2, 33.5)
+  {Linear\\$128{\to}64$};
+\node[blk, fill=cPanelBg, draw=cInk!75, minimum width=7.8mm, minimum height=11.0mm] (yt) at (177.1, 33.5)
+  {$\mathbf{y}_t$\\[-1pt]\fontsize{5.1}{5.9}\selectfont $d{=}64$};
+
+\draw[arr] (readout.east) -- (rms.west);
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cTeal] at (140.7, 50.7) {$\mathbf{o}_t$};
+\draw[arr] (rms.south) -- (ogate.north);
+\draw[arr] (gproj.east) -| (ogate.south);
+\draw[arr] (ogate.east) -- (wout.west);
+\draw[arr] (wout.east) -- (yt.west);
+
+\end{tikzpicture}
+\end{document}

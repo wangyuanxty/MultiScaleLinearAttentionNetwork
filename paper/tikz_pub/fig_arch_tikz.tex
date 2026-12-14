@@ -1,0 +1,201 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cTealBg}{HTML}{E6F4F1}
+\definecolor{cSteel}{HTML}{2B5C8F}
+\definecolor{cSteelBg}{HTML}{E8F0F8}
+\definecolor{cOchre}{HTML}{C4831D}
+\definecolor{cOchreBg}{HTML}{FEF3C7}
+\definecolor{cInk}{HTML}{1E293B}
+\definecolor{cSlate}{HTML}{64748B}
+\definecolor{cBorder}{HTML}{CBD5E1}
+\definecolor{cPanelBg}{HTML}{F8FAFC}
+
+\tikzset{
+  zone/.style={draw=cBorder, line width=0.65pt, rounded corners=3.5pt, fill=white},
+  blk/.style={draw=cSlate!70, line width=0.55pt, rounded corners=2pt, fill=white,
+              font=\fontsize{6.3}{7.4}\selectfont, align=center, inner sep=1.5pt},
+  arr/.style={-{Stealth[length=1.6mm,width=1.1mm]}, line width=0.65pt, color=cInk},
+  qarr/.style={-{Stealth[length=1.6mm,width=1.1mm]}, line width=0.75pt, color=cOchre!90!black},
+  opcirc/.style={circle, draw=cInk, fill=white, line width=0.6pt, inner sep=0.6pt,
+                 font=\fontsize{6.8}{7.0}\selectfont\bfseries},
+  tok/.style={draw=cSlate!65, line width=0.45pt, rounded corners=1pt,
+              minimum width=3.6mm, minimum height=3.6mm, inner sep=0pt,
+              font=\fontsize{5.8}{6.3}\selectfont\bfseries},
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% ============================================================
+% (a) MULTI-SCALE LINEAR-ATTENTION ENCODER
+% Top: Fine (P=2), Middle: Coarse (P=8), Bottom: Mid (P=4)
+% Coarse L1/L2 emit TWO separate outputs:
+%   1) horizontal black token sequence h_c (c_g1 -> c_g2 -> Concat)
+%   2) separate ochre recurrent state S_c -> q (top/bottom ports -> Fine/Mid)
+% ============================================================
+\draw[zone] (0, 0) rectangle (118, 69);
+\node[anchor=north west, font=\fontsize{8.0}{9.2}\selectfont\bfseries, color=cInk] at (2.2, 67.4)
+  {(a)\; Multi-Scale Linear-Attention Encoder};
+
+% Branch lane backgrounds
+\fill[cTealBg!45, rounded corners=2pt]  (13.5, 45.5) rectangle (90.5, 59.5);
+\fill[cOchreBg!45, rounded corners=2pt] (13.5, 24.0) rectangle (90.5, 39.8);
+\fill[cSteelBg!50, rounded corners=2pt] (13.5, 5.5)  rectangle (90.5, 19.5);
+
+\node[blk, fill=cPanelBg, draw=cInk!70, minimum width=10mm, minimum height=26mm] (inp) at (6.8, 30.5)
+  {$\mathbf{X}_t$\\[1pt]\fontsize{5.4}{6.2}\selectfont $W{\times}1$\\[-1pt]\fontsize{5.4}{6.2}\selectfont cap.};
+
+\node[anchor=west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, color=cTeal] at (14.2, 57.6)
+  {Fine branch ($P{=}2,\; 32\text{ tok},\; d{=}64$)};
+\node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont\bfseries, color=cOchre!85!black] at (14.2, 38.0)
+  {Coarse ($P{=}8,\; 8\text{ tok}$)};
+\node[anchor=west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, color=cSteel] at (14.2, 17.6)
+  {Mid branch ($P{=}4,\; 16\text{ tok},\; d{=}64$)};
+
+% Top lane: Fine branch (y=50.5)
+\node[blk, draw=cTeal, fill=white, minimum width=12.2mm, minimum height=7.2mm] (f_pe)  at (21.2, 50.5) {Patch\\Embed};
+\node[blk, draw=cTeal, fill=cTealBg!70, minimum width=12.2mm, minimum height=7.2mm] (f_g1)  at (36.8, 50.5) {GDN-2\\Layer 1};
+\node[blk, draw=cOchre, fill=cOchreBg!55, minimum width=11.8mm, minimum height=7.2mm] (f_ex1) at (52.5, 50.5) {Stage\\Exch.};
+\node[blk, draw=cTeal, fill=cTealBg!70, minimum width=12.2mm, minimum height=7.2mm] (f_g2)  at (68.0, 50.5) {GDN-2\\Layer 2};
+\node[blk, draw=cOchre, fill=cOchreBg!55, minimum width=11.8mm, minimum height=7.2mm] (f_ex2) at (83.2, 50.5) {Stage\\Exch.};
+
+% Middle lane: Coarse token backbone (y=28.2) + standalone State boxes (y=35.2)
+\node[blk, draw=cOchre, fill=white, minimum width=12.2mm, minimum height=6.2mm] (c_pe)  at (21.2, 28.2) {Patch\\Embed};
+\node[blk, draw=cOchre, fill=cOchreBg!80, minimum width=12.2mm, minimum height=6.2mm] (c_g1)  at (36.8, 28.2) {GDN-2\\Layer 1};
+\node[blk, draw=cOchre, fill=cOchreBg!80, minimum width=12.2mm, minimum height=6.2mm] (c_g2)  at (68.0, 28.2) {GDN-2\\Layer 2};
+
+\node[blk, draw=cOchre!90!black, fill=white, line width=0.65pt, minimum width=11.0mm, minimum height=4.6mm] (c_s1) at (52.5, 35.2)
+  {\fontsize{5.4}{6.2}\selectfont\bfseries State $\mathbf{S}_c^{(1)}$};
+\node[blk, draw=cOchre!90!black, fill=white, line width=0.65pt, minimum width=11.0mm, minimum height=4.6mm] (c_s2) at (83.2, 35.2)
+  {\fontsize{5.4}{6.2}\selectfont\bfseries State $\mathbf{S}_c^{(2)}$};
+
+% Bottom lane: Mid branch (y=10.5)
+\node[blk, draw=cSteel, fill=white, minimum width=12.2mm, minimum height=7.2mm] (m_pe)  at (21.2, 10.5) {Patch\\Embed};
+\node[blk, draw=cSteel, fill=cSteelBg!75, minimum width=12.2mm, minimum height=7.2mm] (m_g1)  at (36.8, 10.5) {GDN-2\\Layer 1};
+\node[blk, draw=cOchre, fill=cOchreBg!55, minimum width=11.8mm, minimum height=7.2mm] (m_ex1) at (52.5, 10.5) {Stage\\Exch.};
+\node[blk, draw=cSteel, fill=cSteelBg!75, minimum width=12.2mm, minimum height=7.2mm] (m_g2)  at (68.0, 10.5) {GDN-2\\Layer 2};
+\node[blk, draw=cOchre, fill=cOchreBg!55, minimum width=11.8mm, minimum height=7.2mm] (m_ex2) at (83.2, 10.5) {Stage\\Exch.};
+
+% Input fanout arrows
+\draw[line width=0.65pt, color=cInk] (inp.east) -- (12.6, 30.5);
+\draw[arr] (12.6, 30.5) |- (f_pe.west);
+\draw[arr] (12.6, 30.5) |- (c_pe.west);
+\draw[arr] (12.6, 30.5) |- (m_pe.west);
+
+% Horizontal intra-branch token sequence arrows (black h_c stream)
+\draw[arr] (f_pe) -- (f_g1); \draw[arr] (f_g1) -- (f_ex1); \draw[arr] (f_ex1) -- (f_g2); \draw[arr] (f_g2) -- (f_ex2);
+\draw[arr] (c_pe) -- (c_g1); \draw[arr] (c_g1) -- (c_g2);
+\draw[arr] (m_pe) -- (m_g1); \draw[arr] (m_g1) -- (m_ex1); \draw[arr] (m_ex1) -- (m_g2); \draw[arr] (m_g2) -- (m_ex2);
+
+% Distinct token sequence labels on Coarse h_c stream (left of overpass crossings)
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cInk] at (46.8, 28.4) {$\mathbf{h}_c^{(1)}$};
+\node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cInk] at (77.8, 28.4) {$\mathbf{h}_c^{(2)}$};
+
+% Ochre recurrent-state extraction & vertical exchange to Fine/Mid Stage Exch.
+\draw[qarr] (39.5, 31.3) |- (c_s1.west);
+\draw[qarr] (70.7, 31.3) |- (c_s2.west);
+
+\draw[qarr] (c_s1.north) -- (f_ex1.south);
+\draw[cOchreBg!45, line width=2.2pt] (52.5, 26.8) -- (52.5, 29.6);
+\draw[qarr] (c_s1.south) -- (m_ex1.north);
+
+\draw[qarr] (c_s2.north) -- (f_ex2.south);
+\draw[cOchreBg!45, line width=2.2pt] (83.2, 26.8) -- (83.2, 29.6);
+\draw[qarr] (c_s2.south) -- (m_ex2.north);
+
+\node[anchor=west, font=\fontsize{5.4}{6.2}\selectfont\bfseries, color=cOchre!85!black] at (53.4, 42.6) {$\mathbf{q}^{(1)}$};
+\node[anchor=west, font=\fontsize{5.4}{6.2}\selectfont\bfseries, color=cOchre!85!black] at (53.4, 21.8) {$\mathbf{q}^{(1)}$};
+\node[anchor=west, font=\fontsize{5.4}{6.2}\selectfont\bfseries, color=cOchre!85!black] at (84.1, 42.6) {$\mathbf{q}^{(2)}$};
+\node[anchor=west, font=\fontsize{5.4}{6.2}\selectfont\bfseries, color=cOchre!85!black] at (84.1, 21.8) {$\mathbf{q}^{(2)}$};
+
+% Concat spans all three branches cleanly
+\node[blk, fill=cPanelBg, draw=cInk!75, minimum width=8.8mm, minimum height=46mm] (cat) at (97.2, 30.5)
+  {\rotatebox{90}{\fontsize{6.1}{7.0}\selectfont\bfseries Concat Last Token [192]}};
+
+\draw[arr] (f_ex2.east) -- (cat.west |- f_ex2.east);
+\draw[arr] (c_g2.east)  -- (cat.west |- c_g2.east);
+\draw[arr] (m_ex2.east) -- (cat.west |- m_ex2.east);
+
+\node[blk, fill=cTealBg!65, draw=cTeal, minimum width=12.5mm, minimum height=16mm] (mlp) at (109.8, 30.5)
+  {\textbf{MLP}\\192$\to$128\\GELU\\128$\to$out};
+\draw[arr] (cat.east) -- (mlp.west);
+
+\node[anchor=north, font=\fontsize{5.5}{6.4}\selectfont, color=cInk, align=center] at (109.8, 20.5)
+  {$\hat{c}_{t+1}$ /\\[-1pt]CQR / $z_t$};
+\draw[arr] (mlp.south) -- (109.8, 20.7);
+
+% ============================================================
+% (b) PER-LAYER STAGE-QUERY EXCHANGE
+% ============================================================
+\draw[zone] (121, 26.5) rectangle (183, 69);
+\node[anchor=north west, font=\fontsize{7.8}{9.0}\selectfont\bfseries, color=cInk] at (123.0, 67.4)
+  {(b)\; Per-Layer Stage-Query Exchange};
+
+\node[blk, draw=cOchre, fill=cOchreBg!70, minimum width=10.5mm, minimum height=6.5mm] (b_sc) at (128.2, 56.5)
+  {$\mathbf{S}_c$\\[-1pt]\fontsize{5.1}{5.9}\selectfont $\operatorname{vec}(\cdot)$};
+\node[blk, draw=cOchre, fill=white, minimum width=9.5mm, minimum height=6.5mm] (b_wq) at (142.0, 56.5)
+  {$\mathbf{W}_q$};
+\draw[qarr] (b_sc) -- (b_wq);
+
+\node[blk, draw=cOchre!80, fill=cOchreBg!35, densely dashed, minimum width=16.5mm, minimum height=5.0mm] (b_lt) at (142.0, 46.8)
+  {\fontsize{5.3}{6.1}\selectfont $+\,\mathbf{W}_{\text{link}}(10L_t)$};
+\draw[qarr, densely dashed] (b_lt.north) -- (b_wq.south);
+
+\node[blk, draw=cSteel, fill=cSteelBg!65, minimum width=10.5mm, minimum height=6.5mm] (b_ha) at (128.2, 35.5)
+  {$\mathbf{h}_a$\\[-1pt]\fontsize{5.1}{5.9}\selectfont Fine/Mid};
+\node[blk, draw=cSteel, fill=white, minimum width=11.0mm, minimum height=6.5mm] (b_kv) at (140.5, 35.5)
+  {$\mathbf{W}_k,\,\mathbf{W}_v$};
+\draw[arr] (b_ha) -- (b_kv);
+
+\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=14.0mm, minimum height=14.0mm] (b_attn) at (163.5, 46.5)
+  {Single-Query\\[-1pt]Softmax\\[-1pt]\fontsize{5.3}{6.1}\selectfont $O(L)$ readout};
+\draw[qarr] (b_wq.east) -| (153.2, 56.5) |- (156.5, 50.5);
+\node[anchor=south, font=\fontsize{5.5}{6.4}\selectfont\bfseries, color=cOchre!85!black] at (151.0, 56.8) {$\mathbf{q}$};
+\draw[arr] (b_kv.east) -| (153.2, 35.5) |- (156.5, 42.5);
+\node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, color=cSteel] at (150.2, 35.8) {$\mathbf{k}_t,\mathbf{v}_t$};
+
+\node[opcirc] (b_plus) at (175.0, 46.5) {$+$};
+\draw[arr] (b_attn.east) -- (b_plus.west);
+\draw[arr] (b_ha.south) -- ++(0, -3.2) -| (b_plus.south);
+\node[anchor=south, font=\fontsize{6.4}{7.2}\selectfont\bfseries, color=cInk] at (179.6, 48.0) {$\mathbf{h}_a'$};
+\draw[arr] (b_plus.east) -- (181.2, 46.5);
+
+% ============================================================
+% (c) ALIGN vs. RESTORE LENGTH OPERATIONS
+% ============================================================
+\draw[zone] (121, 0) rectangle (183, 24.0);
+\node[anchor=north west, font=\fontsize{7.8}{9.0}\selectfont\bfseries, color=cInk] at (123.0, 22.6)
+  {(c)\; Scale Alignment vs.\ Length Restore};
+
+\node[anchor=west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, color=cTeal] at (122.6, 14.8) {Align (Tile):};
+\node[tok, fill=cTealBg] at (142.8, 14.8) {a};
+\node[tok, fill=cSteelBg] at (146.6, 14.8) {b};
+\node[tok, fill=cOchreBg] at (150.4, 14.8) {c};
+\draw[arr] (152.8, 14.8) -- (156.2, 14.8);
+\node[tok, fill=cTealBg] at (158.6, 14.8) {a};
+\node[tok, fill=cSteelBg] at (162.4, 14.8) {b};
+\node[tok, fill=cOchreBg] at (166.2, 14.8) {c};
+\node[tok, fill=cTealBg] at (170.0, 14.8) {a};
+\node[tok, fill=cSteelBg] at (173.8, 14.8) {b};
+\node[tok, fill=cOchreBg] at (177.6, 14.8) {c};
+
+\node[anchor=west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, color=cSteel] at (122.6, 6.2) {Restore (Rep.):};
+\node[tok, fill=cTealBg] at (142.8, 6.2) {a};
+\node[tok, fill=cSteelBg] at (146.6, 6.2) {b};
+\node[tok, fill=cOchreBg] at (150.4, 6.2) {c};
+\draw[arr] (152.8, 6.2) -- (156.2, 6.2);
+\node[tok, fill=cTealBg] at (158.6, 6.2) {a};
+\node[tok, fill=cTealBg] at (162.4, 6.2) {a};
+\node[tok, fill=cSteelBg] at (166.2, 6.2) {b};
+\node[tok, fill=cSteelBg] at (170.0, 6.2) {b};
+\node[tok, fill=cOchreBg] at (173.8, 6.2) {c};
+\node[tok, fill=cOchreBg] at (177.6, 6.2) {c};
+
+\end{tikzpicture}
+\end{document}
