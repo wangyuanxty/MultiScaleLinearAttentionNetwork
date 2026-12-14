@@ -1,0 +1,12 @@
+{
+ "sp": 300,
+ "seeds": 1,
+ "arms": {
+  "H_gate_physrt": {
+   "mae_mean": 0.02503331667178664,
+   "mae_std": null,
+   "r2_mean": 0.646529669995096,
+   "ae_mean": 0.0
+  }
+ }
+}

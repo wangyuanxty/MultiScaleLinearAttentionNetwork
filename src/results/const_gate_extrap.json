@@ -1,0 +1,12 @@
+{
+ "sp": 300,
+ "seeds": 1,
+ "arms": {
+  "J_gate_const": {
+   "mae_mean": 0.03186222292499484,
+   "mae_std": null,
+   "r2_mean": 0.4763851137095484,
+   "ae_mean": 0.0
+  }
+ }
+}

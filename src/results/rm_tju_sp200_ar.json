@@ -1,0 +1,36 @@
+{
+  "dataset": "tju",
+  "sp": 200,
+  "steps": 686,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_1\\Start_Point_200\\Checkpoints\\epoch=21.ckpt",
+      "mae_ah": 0.05372561675118983,
+      "mse_ah2": 0.004810795837847853,
+      "ae": null,
+      "final_pred": 1.8180644512176514,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_2\\Start_Point_200\\Checkpoints\\epoch=18.ckpt",
+      "mae_ah": 0.05806415730071832,
+      "mse_ah2": 0.005522334536649562,
+      "ae": null,
+      "final_pred": 1.8261981010437012,
+      "final_truth": 1.6517738103866577
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\TJU\\Univariable\\RULMamba\\Repeat_3\\Start_Point_200\\Checkpoints\\epoch=18.ckpt",
+      "mae_ah": 0.071256790929216,
+      "mse_ah2": 0.008466006856513256,
+      "ae": null,
+      "final_pred": 1.8644022941589355,
+      "final_truth": 1.6517738103866577
+    }
+  ],
+  "mae_mean": 0.061015521660374716,
+  "mse_mean": 0.006266379077003556
+}

@@ -1,0 +1,37 @@
+{
+  "dataset": "panasonic",
+  "sp": 300,
+  "steps": 624,
+  "seql": 30,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_patchformer\\results_PANASONIC_RUL_prediction_sl_30\\Cell03\\PatchFormer\\SP300\\run1\\checkpoints\\epoch=110-step=1332.ckpt",
+      "mae_ah": 0.39799897932359773,
+      "mse_ah2": 0.2244980576595234,
+      "ae": 123,
+      "final_pred": 1.1607339504846248,
+      "final_truth": 1.714095115661621
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_patchformer\\results_PANASONIC_RUL_prediction_sl_30\\Cell03\\PatchFormer\\SP300\\run2\\checkpoints\\epoch=110-step=1332.ckpt",
+      "mae_ah": 0.18779480980356703,
+      "mse_ah2": 0.06091254651451674,
+      "ae": null,
+      "final_pred": 2.2646138221113348,
+      "final_truth": 1.714095115661621
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_patchformer\\results_PANASONIC_RUL_prediction_sl_30\\Cell03\\PatchFormer\\SP300\\run3\\checkpoints\\epoch=112-step=1356.ckpt",
+      "mae_ah": 0.24970895303222176,
+      "mse_ah2": 0.09824352933717173,
+      "ae": null,
+      "final_pred": 2.353376314202155,
+      "final_truth": 1.714095115661621
+    }
+  ],
+  "mae_mean": 0.2785009140531288,
+  "mse_mean": 0.12788471117040395
+}

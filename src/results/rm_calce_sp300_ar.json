@@ -1,0 +1,36 @@
+{
+  "dataset": "calce",
+  "sp": 300,
+  "steps": 581,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\CALCE\\Univariable\\RULMamba\\Repeat_1\\Start_Point_300\\Checkpoints\\epoch=10.ckpt",
+      "mae_ah": 0.16814014673643396,
+      "mse_ah2": 0.06356673452259622,
+      "ae": null,
+      "final_pred": 0.9199992537498475,
+      "final_truth": 0.326381653547287
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\CALCE\\Univariable\\RULMamba\\Repeat_2\\Start_Point_300\\Checkpoints\\epoch=41.ckpt",
+      "mae_ah": 0.19721262509359147,
+      "mse_ah2": 0.08111380080938045,
+      "ae": null,
+      "final_pred": 0.970583325624466,
+      "final_truth": 0.326381653547287
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\CALCE\\Univariable\\RULMamba\\Repeat_3\\Start_Point_300\\Checkpoints\\epoch=47.ckpt",
+      "mae_ah": 0.20076026575905945,
+      "mse_ah2": 0.08294773289344912,
+      "ae": null,
+      "final_pred": 0.9752227127552033,
+      "final_truth": 0.326381653547287
+    }
+  ],
+  "mae_mean": 0.1887043458630283,
+  "mse_mean": 0.07587608940847526
+}

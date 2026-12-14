@@ -1,0 +1,12 @@
+{
+ "sp": 50,
+ "seeds": 1,
+ "arms": {
+  "B2_query_scaled": {
+   "mae_mean": 0.009151170403192197,
+   "mae_std": null,
+   "r2_mean": 0.2723431054901192,
+   "ae_mean": 0.0
+  }
+ }
+}

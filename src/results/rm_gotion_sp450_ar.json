@@ -1,0 +1,36 @@
+{
+  "dataset": "gotion",
+  "sp": 450,
+  "steps": 970,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\GOTION\\Univariable\\RULMamba\\Repeat_1\\Start_Point_450\\Checkpoints\\epoch=4.ckpt",
+      "mae_ah": 1.824579810051574,
+      "mse_ah2": 4.717391706736296,
+      "ae": null,
+      "final_pred": 25.4267218708992,
+      "final_truth": 21.39806365966797
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\GOTION\\Univariable\\RULMamba\\Repeat_2\\Start_Point_450\\Checkpoints\\epoch=0.ckpt",
+      "mae_ah": 1.7528571439158056,
+      "mse_ah2": 4.458144284165473,
+      "ae": null,
+      "final_pred": 25.354194402694702,
+      "final_truth": 21.39806365966797
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\GOTION\\Univariable\\RULMamba\\Repeat_3\\Start_Point_450\\Checkpoints\\epoch=1.ckpt",
+      "mae_ah": 1.8033875394727765,
+      "mse_ah2": 4.639907868813637,
+      "ae": null,
+      "final_pred": 25.405350029468536,
+      "final_truth": 21.39806365966797
+    }
+  ],
+  "mae_mean": 1.793608164480052,
+  "mse_mean": 4.605147953238469
+}

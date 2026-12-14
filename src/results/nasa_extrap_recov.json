@@ -1,0 +1,12 @@
+{
+ "sp": 50,
+ "seeds": 1,
+ "arms": {
+  "K_gate_recov": {
+   "mae_mean": 0.007603305063751461,
+   "mae_std": null,
+   "r2_mean": 0.44908842169047725,
+   "ae_mean": 0.0
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "dataset": "panasonic",
+  "sp": 500,
+  "steps": 424,
+  "seql": 30,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_patchformer\\results_PANASONIC_RUL_prediction_sl_30\\Cell03\\PatchFormer\\SP500\\run1\\checkpoints\\epoch=15-step=208.ckpt",
+      "mae_ah": 8.352993785152718e+16,
+      "mse_ah2": 1.3070158938954917e+35,
+      "ae": 71,
+      "final_pred": -2.3764235574049495e+18,
+      "final_truth": 1.714095115661621
+    }
+  ],
+  "mae_mean": 8.352993785152718e+16,
+  "mse_mean": 1.3070158938954917e+35
+}

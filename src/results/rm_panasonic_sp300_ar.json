@@ -1,0 +1,36 @@
+{
+  "dataset": "panasonic",
+  "sp": 300,
+  "steps": 624,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_1\\Start_Point_300\\Checkpoints\\epoch=27.ckpt",
+      "mae_ah": 0.28769594685675987,
+      "mse_ah2": 0.12190199184117041,
+      "ae": null,
+      "final_pred": 2.399152080416679,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_2\\Start_Point_300\\Checkpoints\\epoch=3.ckpt",
+      "mae_ah": 0.2890722689519707,
+      "mse_ah2": 0.12278340555066365,
+      "ae": null,
+      "final_pred": 2.4006947833299637,
+      "final_truth": 1.7215485572814941
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\PANASONIC\\Univariable\\RULMamba\\Repeat_3\\Start_Point_300\\Checkpoints\\epoch=4.ckpt",
+      "mae_ah": 0.2909160311806659,
+      "mse_ah2": 0.12396946121447862,
+      "ae": null,
+      "final_pred": 2.4027522021532057,
+      "final_truth": 1.7215485572814941
+    }
+  ],
+  "mae_mean": 0.28922808232979885,
+  "mse_mean": 0.1228849528687709
+}

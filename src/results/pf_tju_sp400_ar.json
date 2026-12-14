@@ -1,0 +1,37 @@
+{
+  "dataset": "tju",
+  "sp": 400,
+  "steps": 486,
+  "seql": 64,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_patchformer\\results_TJU_RUL_prediction_sl_64\\CY25_1\\PatchFormer\\SP400\\run1\\checkpoints\\epoch=12-step=156.ckpt",
+      "mae_ah": 0.016974749021535115,
+      "mse_ah2": 0.0004787362815568836,
+      "ae": 41,
+      "final_pred": 1.711387320964568,
+      "final_truth": 1.6513379926049812
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_patchformer\\results_TJU_RUL_prediction_sl_64\\CY25_1\\PatchFormer\\SP400\\run2\\checkpoints\\epoch=32-step=396.ckpt",
+      "mae_ah": 0.04957127849772173,
+      "mse_ah2": 0.003614462361441097,
+      "ae": null,
+      "final_pred": 1.7802569790241438,
+      "final_truth": 1.6513379926049812
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_patchformer\\results_TJU_RUL_prediction_sl_64\\CY25_1\\PatchFormer\\SP400\\run3\\checkpoints\\epoch=30-step=372.ckpt",
+      "mae_ah": 0.0621870465153957,
+      "mse_ah2": 0.005327961977337172,
+      "ae": null,
+      "final_pred": 1.7988384804179793,
+      "final_truth": 1.6513379926049812
+    }
+  ],
+  "mae_mean": 0.04291102467821751,
+  "mse_mean": 0.003140386873445051
+}

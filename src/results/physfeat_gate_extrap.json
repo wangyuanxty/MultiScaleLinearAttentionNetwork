@@ -1,0 +1,12 @@
+{
+ "sp": 300,
+ "seeds": 1,
+ "arms": {
+  "I_gate_physfeat": {
+   "mae_mean": 0.025290185549694904,
+   "mae_std": null,
+   "r2_mean": 0.6017837470417732,
+   "ae_mean": 0.0
+  }
+ }
+}

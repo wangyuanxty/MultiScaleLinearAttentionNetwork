@@ -1,0 +1,37 @@
+{
+  "dataset": "gotion",
+  "sp": 450,
+  "steps": 970,
+  "seql": 30,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_patchformer\\results_GOTION_RUL_prediction_sl_30\\Cell01\\PatchFormer\\SP450\\run1\\checkpoints\\epoch=19-step=380.ckpt",
+      "mae_ah": 1.1029433678496197,
+      "mse_ah2": 2.0438901886988745,
+      "ae": null,
+      "final_pred": 24.424978066652415,
+      "final_truth": 21.543489456176758
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_patchformer\\results_GOTION_RUL_prediction_sl_30\\Cell01\\PatchFormer\\SP450\\run2\\checkpoints\\epoch=11-step=228.ckpt",
+      "mae_ah": 1.5087962052156503,
+      "mse_ah2": 3.6095114495274108,
+      "ae": null,
+      "final_pred": 25.08864249629856,
+      "final_truth": 21.543489456176758
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_patchformer\\results_GOTION_RUL_prediction_sl_30\\Cell01\\PatchFormer\\SP450\\run3\\checkpoints\\epoch=11-step=228.ckpt",
+      "mae_ah": 1.3511837423800932,
+      "mse_ah2": 3.04885899713818,
+      "ae": null,
+      "final_pred": 24.888797687965436,
+      "final_truth": 21.543489456176758
+    }
+  ],
+  "mae_mean": 1.3209744384817876,
+  "mse_mean": 2.900753545121488
+}

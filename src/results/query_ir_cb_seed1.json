@@ -1,0 +1,18 @@
+{
+ "sp": 300,
+ "seeds": 1,
+ "arms": {
+  "C_concat_ir": {
+   "mae_mean": 0.005992118174469184,
+   "mae_std": null,
+   "r2_mean": 0.9958821189536231,
+   "ae_mean": 1.0
+  },
+  "B_query_ir": {
+   "mae_mean": 0.007442840764232357,
+   "mae_std": null,
+   "r2_mean": 0.9928052159687959,
+   "ae_mean": 3.0
+  }
+ }
+}

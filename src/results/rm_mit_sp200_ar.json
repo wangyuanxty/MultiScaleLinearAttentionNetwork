@@ -1,0 +1,36 @@
+{
+  "dataset": "mit",
+  "sp": 200,
+  "steps": 307,
+  "runs": [
+    {
+      "run": 1,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\MIT\\Univariable\\RULMamba\\Repeat_1\\Start_Point_200\\Checkpoints\\epoch=13.ckpt",
+      "mae_ah": 0.006666264884440853,
+      "mse_ah2": 6.706990425594168e-05,
+      "ae": 8,
+      "final_pred": 0.8425799444317817,
+      "final_truth": 0.8273236155509949
+    },
+    {
+      "run": 2,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\MIT\\Univariable\\RULMamba\\Repeat_2\\Start_Point_200\\Checkpoints\\epoch=11.ckpt",
+      "mae_ah": 0.011177363059808071,
+      "mse_ah2": 0.0004113427524110989,
+      "ae": null,
+      "final_pred": 0.8889540925621986,
+      "final_truth": 0.8273236155509949
+    },
+    {
+      "run": 3,
+      "ckpt": "reference_repos\\ref_rul_mamba\\Outputs\\MIT\\Univariable\\RULMamba\\Repeat_3\\Start_Point_200\\Checkpoints\\epoch=11.ckpt",
+      "mae_ah": 0.007656927707723394,
+      "mse_ah2": 0.00013374574261387168,
+      "ae": 16,
+      "final_pred": 0.8594929873943329,
+      "final_truth": 0.8273236155509949
+    }
+  ],
+  "mae_mean": 0.008500185217324105,
+  "mse_mean": 0.0002040527997603041
+}

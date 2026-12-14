@@ -1,0 +1,52 @@
+{
+ "checkpoint": "D:\\research\\degradation_prognostics\\Transformer_and_Multi_Scale_Models\\reference_repos\\ref_patchformer\\results_CALCE_ABS_prediction_sl_64\\CS2_35\\PatchFormer\\SP500\\run1\\checkpoints\\epoch=25-step=494.ckpt",
+ "sp": 500,
+ "steps": 300,
+ "start": 501,
+ "true_eol": 640,
+ "threshold_ah": 0.77,
+ "diag": {
+  "scaler_mean": 0.5742183557053242,
+  "scaler_scale": 0.20356278221939356,
+  "target_scale_centre": 0.645107240242258,
+  "target_scale_scale": 0.18436472173898993,
+  "decode_err": 2.972559043357137e-08,
+  "n": 383
+ },
+ "horizons": {
+  "10": {
+   "mae_ah": 0.03285916524648501,
+   "mse_ah2": 0.0012946021575259074,
+   "last_ah": 0.9687224852296346
+  },
+  "20": {
+   "mae_ah": 0.05765479396510394,
+   "mse_ah2": 0.004147201222778547,
+   "last_ah": 1.0025328541625302
+  },
+  "50": {
+   "mae_ah": 0.09079414395039867,
+   "mse_ah2": 0.00935642987531007,
+   "last_ah": 0.997394508377933
+  },
+  "100": {
+   "mae_ah": 0.1292190319463542,
+   "mse_ah2": 0.019293618013294534,
+   "last_ah": 1.0735054922640275
+  },
+  "140": {
+   "mae_ah": 0.16105693724205297,
+   "mse_ah2": 0.030795115557429698,
+   "last_ah": 1.095602547705822
+  },
+  "300": {
+   "mae_ah": 0.3262960129829271,
+   "mse_ah2": 0.13665008147303925,
+   "last_ah": 1.128555232270054
+  }
+ },
+ "pred_crossing_cycle": null,
+ "ae": null,
+ "final_pred_ah": 1.128555232270054,
+ "final_truth_ah": 0.495054850782643
+}
