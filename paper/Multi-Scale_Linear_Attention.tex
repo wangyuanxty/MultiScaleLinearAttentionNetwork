@@ -240,10 +240,10 @@ is reported in Section~\ref{sec:exp}.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
-\caption{End-to-end on-device prognostics workflow.
-\textbf{(1)} Sliding capacity windows $\mathbf{X}_t$ from upstream BMS estimation across four chemistries and six public benchmarks enter the network.
-\textbf{(2)} The multi-scale Gated DeltaNet-2 encoder with per-layer stage-query exchange and internal degradation state $L_t$ runs deterministically in freestanding C99 on an STM32F407ZGT6 microcontroller ($90$\,KB static SRAM, $504$\,KB INT8 weights, $0.10$\,s per inference, $12$\,ULPs vs.\ host C).
-\textbf{(3)} A single forward architecture supports regeneration-aware SOH tracking, drift-suppressed long-horizon rollout, and conformalized 95\% prediction intervals for risk-aware maintenance scheduling.}
+\caption{End-to-end on-device prognostics workflow:
+\textbf{(1)} sliding capacity windows $\mathbf{X}_t$ across four chemistries,
+\textbf{(2)} fixed-state multi-scale GDN-2 inference on an STM32F407ZGT6 microcontroller, and
+\textbf{(3)} unified SOH tracking, long-horizon rollout, and single-pass CQR maintenance scheduling.}
 \label{fig:overview}
 \end{figure*}
 
