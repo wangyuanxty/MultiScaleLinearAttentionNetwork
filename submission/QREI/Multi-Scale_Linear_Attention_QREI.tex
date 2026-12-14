@@ -1,0 +1,1472 @@
+% ============================================================
+% Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals
+%
+% Target: Quality and Reliability Engineering International (Wiley, Free Format)
+% ============================================================
+\documentclass[9pt,twocolumn,a4paper]{extarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=13.5mm,right=13.5mm,top=17mm,bottom=18mm,columnsep=6mm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{1.2pt plus 0.4pt}
+\def\bibfont{\small}
+\usepackage[hidelinks]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+% Crisp neutral academic section styling (no publisher branding)
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 1pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt}
+
+% True column width inside a double-column float
+\newlength{\colw}
+\setlength{\colw}{\dimexpr(\textwidth-\columnsep)/2\relax}
+
+\begin{document}
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals\par}
+  \vspace{8pt}
+  {\large Yuan Wang$^{a}$, Naiming Xie$^{a,*}$, Mingshan Li$^{b}$\par}
+  \vspace{4pt}
+  {\small\itshape
+    $^{a}$College of Economics and Management, Nanjing University of Aeronautics and Astronautics, 29 Jiangjun Avenue, Nanjing 211106, China\\
+    $^{b}$Guangdong University of Petrochemical Technology, 139 Guanduer Rd, Maoming 525011, China\par}
+  \vspace{3pt}
+  {\small $^{*}$Corresponding author. E-mail: \href{mailto:xienaiming@nuaa.edu.cn}{xienaiming@nuaa.edu.cn}\par}
+\end{center}
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+\begin{center}
+  \textbf{Abstract}
+\end{center}
+\vspace{2pt}
+{\small\noindent For battery fleets, maintenance and replacement decisions require several capabilities: 
+on-device accuracy within memory budgets, reliable long-horizon RUL forecasts through the end-of-life tail, 
+and calibrated uncertainty intervals for explicit risk-cost trade-offs. However,
+existing prognostics models rarely provide these capabilities simultaneously.
+To address this issue, we propose a deployment-oriented prognostics framework that operates on the capacity sequence.
+We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8-quantized
+model in freestanding C99 on an STM32F407ZGT6 microcontroller. It achieves fast inference while 
+maintaining numerical accuracy within floating-point rounding error.
+Three patch branches capture local regeneration and global fade through a per-layer 
+stage-query cross-scale exchange. A pinball-trained quantile head with conformal calibration yields 
+calibrated prediction intervals in a single forward pass. Finally, an internal, irreversible state of degradation
+conditions cross-scale exchange. Trained on multi-step targets, this state enables one-step readout to be converted 
+into stable autoregressive rollout. Across six public datasets spanning four chemistries, the model ranks first 
+in mean MAE on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE among protocol-matched baselines.
+In long-horizon autoregressive rollout, the degradation state reduces MAE by $1.2\times$--$7.7\times$
+across all six datasets.\par}
+\vspace{5pt}
+{\small\noindent\textbf{Keywords:} Battery health monitoring; Remaining useful life; Linear attention; Embedded deployment; Uncertainty quantification\par}
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{10pt}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction}
+\label{sec:intro}
+
+Lithium-ion batteries power electric vehicles, grid-scale energy storage,
+ spacecraft and portable electronics. The market they serve is projected 
+ to grow several-fold over the coming decade
+\cite{ref_yang_review}, making battery health
+management a first-order economic concern rather than a technical
+nicety. Each application stresses battery management differently:
+electric-vehicle packs must track health under rapidly varying
+current, temperature, and state of charge, where capacity fade
+shortens range and raises thermal-safety risk; grid-scale storage
+integrates hundreds of thousands of cells into hierarchical
+cell--pack--cluster--container systems, where single-cell aging
+accumulates into fleet-level inconsistency that dominates life-cycle
+operating cost; spacecraft batteries must operate
+for years without on-site repair under radiation, vacuum, and
+extreme temperatures, where a battery fault is not a maintenance
+item but a mission risk; and in portable electronics battery
+monitoring is widespread but rarely followed by maintenance.
+
+Battery management systems (BMS) \cite{ref_jiang_bms_review} characterize battery health through three state quantities:
+state of charge (SOC), defined as the fraction of remaining usable charge; 
+state of health (SOH), defined as the current full capacity relative to rated capacity, 
+with end-of-life conventionally set at $70$--$80\%$ of rated capacity; and remaining useful life (RUL),
+defined as the number of cycles until that threshold is crossed. 
+These three quantities form a natural progression: SOC describes present energy availability, 
+SOH quantifies aging to date, and RUL forecasts remaining service life. 
+Of these, RUL is the forward-looking measure upon which maintenance and 
+replacement decisions ultimately depend.
+
+That progression rests on a fundamental contradiction: the chemistry
+prized for its high energy density and long cycle life ages
+inevitably under use. Two microscopic mechanisms dominate aging. 
+The first is loss of lithium inventory, as the growing solid-electrolyte interface consumes cyclable lithium. 
+The second is loss of active material, as electrode particles crack and detach. 
+Both processes manifest macroscopically as capacity fade and rising internal resistance
+\cite{ref_yang_review}. The resulting degradation is inherently nonlinear and heterogeneous: 
+a long-term monotonic fade is intertwined with capacity regeneration events, stage-wise transitions, 
+and measurement noise, which renders RUL prediction a challenging prognostics problem \cite{ref_rulmamba,ref_omnitie}.
+Moreover, the battery's internal state is inherently opaque: 
+health indicators cannot be observed directly and must instead be inferred from external measurements. 
+This opacity makes health prediction intrinsically uncertain and highlights the operational value
+of an estimator that runs on the capacity estimate a BMS already maintains.
+
+For operators, RUL is considerably more than an academic metric: 
+it transforms maintenance from reactive repair to planned intervention, 
+informs retirement and second-life decisions that extend a battery's economic life, 
+defines safety margins because capacity fade and resistance rise are recognized precursors of thermal runaway, 
+and constrains life-cycle cost---the dominant expense of large-scale storage fleets
+\cite{ref_yang_review}, while active prognostic scheduling directly informs group replacement
+strategies in battery-powered systems \cite{ref_wu_qrei2025}.
+
+Existing RUL prediction methods fall into two broad families.
+Model-based approaches (equivalent-circuit models, extended and unscented
+Kalman filters, particle filters) encode degradation physics explicitly
+\cite{ref_ekf_yan,ref_pf_echem,
+ref_pf_rbf,ref_pf_lui} but require accurate parameter identification
+and often lack the flexibility to capture regeneration dynamics.
+Data-driven approaches learn degradation patterns directly from
+cycling data; recent work predicts remaining life online from ten
+minutes of partial charging data and classifies cells accordingly
+\cite{ref_zhang_partial_charge}. Within this family, recurrent networks (LSTM, GRU)
+\cite{ref_lstm_transformer,ref_lstm_rul_zhang} model
+sequential capacity evolution but suffer from long-term dependency
+limitations \cite{ref_rulmamba}; Transformer-based models
+\cite{ref_vaswani} such as PatchFormer \cite{ref_patchformer}
+and general time-series transformers \cite{ref_autoformer}
+\cite{ref_fedformer} achieve strong accuracy but their quadratic
+attention complexity and growing memory footprint hinder deployment
+on resource-constrained embedded platforms. Most recently, state
+space models (SSMs) such as Mamba \cite{ref_mamba} have been applied
+to battery prognostics, with RUL-Mamba \cite{ref_rulmamba} reporting
+state-of-the-art performance on NASA, Oxford, and TJU datasets. Yet
+the reported efficiency is measured on GPUs, and edge-deployment
+feasibility is not addressed.
+
+Despite these advances, three limitations remain. First, quadratic
+self-attention makes Transformer-based models difficult to deploy on
+microcontrollers (MCUs) used in BMS once the required context
+outgrows a fixed attention buffer: the attention score matrix grows
+with sequence length, requiring dynamic memory allocation that is
+undesirable in safety-critical firmware. Second, degradation
+information lives at multiple time scales: fast regeneration
+events, intermediate stage transitions, and the slow monotonic
+fade. Models that treat the capacity sequence as a single scale
+either over-smooth the recoveries or lose the global trend
+\cite{ref_omnitie}. Third, purely data-driven models are assessed on clean laboratory data, 
+yet their performance deteriorates precisely when field operation departs from laboratory conditions. 
+The end-of-life acceleration tail, where maintenance decisions concentrate, 
+is the region whose values fall outside the trained range; consequently,
+learned predictors tend to flatten or drift there.
+
+Even an
+accurate SOH/RUL estimate is an intermediate product: translating
+it into a maintenance action today still relies on expert judgment.
+Space is an extreme operating regime: satellites run on
+lithium-ion batteries, in-orbit repair is impossible, and a battery fault
+cannot be serviced. In that regime, on-device prognostics is a requirement
+rather than a convenience.
+
+This paper proposes a multi-scale linear-attention
+network for battery prognostics designed from the outset for embedded
+deployment. Our contributions are:
+
+\begin{enumerate}
+\item \textbf{Fixed-state linear-attention encoder and its on-device implementation.}
+We build the encoder on Gated DeltaNet-2 \cite{ref_gdn2}, whose fixed-size matrix
+state ($8$\,KB per layer) replaces the growing attention buffer. For the
+microcontroller we implement the recurrence as a streaming kernel that processes
+one token at a time, store the recurrent state in 16-bit integers, allocate all
+working memory from a single static pool in the core-coupled memory, and keep the
+INT8 weights in flash. The C implementation matches the PyTorch forward within
+floating-point rounding. Memory, latency, and energy are reported in
+Section~\ref{sec:deploy}.
+
+\item \textbf{Multi-scale branches with stage-query cross-scale
+exchange.} We propose three patch branches with sizes of 2, 4 and 8 to capture degradation patterns at the local, 
+regional and global scales respectively. After each layer, the recurrent state of the coarse branch is projected 
+into a query that attends to the fine and mid branch sequences. Rather than relying on a learned or positional query, 
+we use the state itself as the query. Consequently, the information requested from the finer branches 
+is conditioned on the history compressed so far, rather than on the current token. This single-query formulation 
+keeps the interaction linear in sequence length, and applying it after every layer enables the scales to 
+correct one another throughout the stack, rather than only once at the output.
+The coarse branch also acts as an explicit degradation-stage indicator, the quantity that
+maintenance scheduling ultimately depends on.
+
+\item \textbf{Calibrated uncertainty at one forward pass.} A single pinball-trained model directly yields lower, 
+median, and upper quantile intervals. Conformal calibration on a held-out cell, 
+using only two scalar parameters and no ensembling, substantially improves coverage toward the nominal level. 
+What matters to a downstream replacement policy is the interval estimate, not the point estimate.
+
+\item \textbf{Degradation state inside the multi-scale linear attention.}
+We make the accumulated capacity loss part of the network rather than a correction added to its
+output. The degradation state conditions the query by which the coarse branch reads the finer branches, 
+and the fused multi-scale representation in turn produces the two increments of its per-cycle update.
+The increment combines a damage-proportional rate with a constant-rate term: the former accelerates as 
+loss accumulates, while the latter remains active even when the loss is small. 
+Because both are positive, the state is irreversible, and regeneration remains in the
+residual rather than in the state. We train the model on multi-step targets over the
+same horizons at which the rollout is evaluated, not on one-step residuals. Against the
+base model it lowers MAE on every dataset. The per-dataset comparison
+is reported in Section~\ref{sec:exp}.
+
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_problem_solution.pdf}
+\caption{End-to-end on-device prognostics workflow:
+\textbf{(1)} sliding capacity windows $\mathbf{X}_t$ across four chemistries,
+\textbf{(2)} fixed-state multi-scale GDN-2 inference on an STM32F407ZGT6 microcontroller, and
+\textbf{(3)} unified SOH tracking, long-horizon rollout, and single-pass CQR maintenance scheduling.}
+\label{fig:overview}
+\end{figure*}
+
+Figure~\ref{fig:overview} summarizes the end-to-end workflow from upstream BMS capacity windows to verified on-device inference on the STM32F407ZGT6 microcontroller and downstream maintenance decisions. The deployment motivation differs by application: in edge deployments without network connectivity, such as satellites or drones, the cloud is not reachable and the model must run on the device, while in fleet management calibrated intervals determine when to schedule replacement. The experimental validation in this paper is conducted on public laboratory cycling data, and this deployment framing is an outlook.
+
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:related} reviews related work.
+Section~\ref{sec:method} describes the proposed architecture.
+Section~\ref{sec:exp} presents datasets, evaluation protocols, and
+experimental results, including ablations and comparison with the
+baselines.
+Section~\ref{sec:deploy} reports the on-device deployment validation.
+Section~\ref{sec:conclusion} concludes the paper.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Model-based and traditional machine-learning methods}
+
+Physics-based prognostics build degradation models from electrochemical
+dynamics, estimated with filters such as extended Kalman filters
+\cite{ref_ekf_yan} and particle filters with electrochemical or empirical state models
+\cite{ref_pf_echem,ref_pf_rbf,ref_pf_lui}. These methods encode
+mechanistic knowledge but require accurate parameter identification
+and struggle with regeneration-rich or heterogeneous degradation.
+Traditional machine learning provides a lighter alternative:
+support vector machines \cite{ref_svm_klass,ref_svm_patil}, support
+vector regression \cite{ref_svr_wang}, and relevance vector machines
+\cite{ref_rvm_guo} regress health indicators directly from capacity
+or voltage features, yet their fixed kernels cannot easily extrapolate
+over the strongly nonlinear EOL-acceleration phase. Impedance-derived
+geometric features combined with ensemble learners extend this to
+early-stage lifetime prediction \cite{ref_zhang_eis_ensemble}.
+Ensemble learners have also been paired with uncertainty quantification
+for state-of-health estimation \cite{ref_rasul_meas}.
+
+\subsection{Deep sequence models for battery prognostics}
+
+Recurrent models were among the first deep approaches to capacity sequences:
+LSTM-based predictors \cite{ref_lstm_rul_zhang,ref_lstm_elman_li},
+GRU variants \cite{ref_gru_rnn}, and recurrent networks
+for RUL \cite{ref_rnn_catelani} capture temporal dynamics but suffer
+from long-term dependency limitations. Convolutional hybrids combine
+local feature extraction with recurrence, including CNN-BiLSTM
+\cite{ref_cnn_bilstm}, TCN-LSTM \cite{ref_tcn_lstm}, and attention
+mechanisms \cite{ref_lstm_transformer}. Transformer-based models
+\cite{ref_vaswani} brought global attention to battery prognostics:
+hybrid CEEMDAN-Transformer-DNN models \cite{ref_ceemdan_trans} and
+PatchFormer \cite{ref_patchformer}, which combines dual patch-wise
+attention with feature-wise attention. General time-series
+transformers evaluated on battery tasks include Autoformer
+\cite{ref_autoformer}, FEDformer \cite{ref_fedformer}, iTransformer
+\cite{ref_itransformer}, PatchTST \cite{ref_patchtst}, TimesNet
+\cite{ref_timesnet}, TimeMixer \cite{ref_timemixer}, PathFormer
+\cite{ref_pathformer}, and ModernTCN \cite{ref_moderntcn}. All
+attention-based methods share the quadratic-complexity bottleneck
+that constrains embedded deployment as the required context grows.
+Multi-scale temporal fusion with state-space models has also been
+applied to battery RUL \cite{ref_miao_meas}, and a signal-quality-aware
+predictor has been designed for noisy, resource-constrained operation
+\cite{ref_yu_meas}. Deep sequence networks have further been investigated for assessing
+fractional degradation dynamics and reliability bounds on lithium-ion battery
+data \cite{ref_boros_qrei2024}.
+Comprehensive surveys of this
+line are given in \cite{ref_lipu_review,ref_he_review}.
+
+\subsection{State space models}
+
+Mamba \cite{ref_mamba} is a selective state space model with
+linear-time inference, extensively surveyed in \cite{ref_mamba_survey}
+and evaluated for general time-series forecasting in
+\cite{ref_samamba_tsf}. For batteries, RUL-Mamba \cite{ref_rulmamba}
+combines a Mamba encoder with a feature attention network and a gated
+residual decoder, reporting state-of-the-art results on NASA, Oxford,
+and TJU datasets. While these works emphasize
+efficient training and fast inference, their efficiency claims are
+based on GPU measurements; none of them validates execution on
+embedded hardware, which is the target of the present work.
+
+\subsection{Grey system models}
+
+Grey system theory models degradation using accumulated sequences and
+fractional-order operators. Recent work includes grey models with
+capacity-regeneration consideration \cite{ref_grey_hybrid}, adaptive
+weighted fractional-order reverse accumulation for SOH
+\cite{ref_grey_frac}, fractional-order heuristic models for PEMFC
+prognostics \cite{ref_grey_pemfc}, self-adaptive grey neural networks
+for real-time PEMFC degradation \cite{ref_grey_nn}, grey Kalman
+filtering for SOC estimation \cite{ref_grey_kalman}, and grey
+iterative modeling for battery health management \cite{ref_grey_iter}.
+These methods are lightweight and interpretable but rely on
+hand-crafted model forms that must be re-specified for each battery
+chemistry and operating regime.
+
+\subsection{Physics-informed battery modeling}
+
+Physics-informed neural networks (PINNs) embed degradation physics
+into the learning objective. Wang et al.\ \cite{ref_wang_pinn}
+proposed a physics-informed network for stable degradation modeling.
+Later work applies PINNs to parameter estimation of electrochemical
+models \cite{ref_wang_pinn_echem}, to joint SOH and remaining-life
+estimation through degradation encoding \cite{ref_liu_pinn}, and to
+noninvasive SOH estimation with a physics-informed optical convolution
+and mixture-of-experts model \cite{ref_huang_pinn}. An adaptive
+physics-informed neural network built on an electrochemical model has
+also been used for battery state estimation \cite{ref_he_pinn_meas}.
+While these methods improve physical consistency, they typically rely on
+electrochemical model formulations or auxiliary sensing modalities and do
+not address deterministic microcontroller deployment; in contrast, we
+embed an irreversible degradation state directly into a fixed-state
+encoder operating solely on the capacity sequence.
+
+\subsection{Linear attention and recurrent mixing}
+
+Linear attention and state space models share the recurrent-state
+view, and the two families are sometimes presented as one; we keep
+them apart because the battery-SSM literature above frames
+efficiency as a GPU concern, while the delta-rule family below is
+the technical lineage of our backbone. Linear attention replaces the softmax attention map with a recurrent
+matrix state, achieving $O(N)$ complexity. Gated DeltaNet
+\cite{ref_gdn} combined the delta rule with learned gating, and
+Gated DeltaNet-2 \cite{ref_gdn2} decoupled channel-wise erase
+and write gates, improving long-context retrieval in language
+modeling. To our knowledge, the present work is the first to report
+floating-point-accurate MCU deployment of a linear-attention battery model.
+
+Stepping back from individual architectures, the surveyed literature
+answers one question, which model is most accurate on public cycling
+data, while leaving the questions that decide operational adoption
+largely open. First, accuracy has been demonstrated only on
+server-class hardware: none of the battery-specific models above
+reports a deployment path onto the microcontrollers that production
+BMS firmware actually runs on, so operators must either pay for
+cloud connectivity or accept simpler on-device estimators. Second,
+forecasts are evaluated as point trajectories, yet the operational
+consumer of a forecast is a maintenance schedule, which requires an
+explicit statement of risk; few works report calibrated intervals
+suitable for scheduling. Third, evaluations are confined to clean
+laboratory data: the end-of-life acceleration tail, where field
+decisions concentrate, is rarely tested, so reported accuracy says
+little about how a predictor will behave in deployment. The model is designed around
+these three operational gaps rather than around a single benchmark
+number.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem formulation and input design}
+\label{sec:formulation}
+
+We formulate battery prognostics as a sliding-window capacity
+forecasting problem. Let $c_t$ denote the measured capacity at cycle
+$t$. Given a fixed-length input window
+$\mathbf{X}_{t} = [c_{t-W+1}, \ldots, c_t]$ of historical capacity,
+the model predicts future capacity values. The input is restricted to the capacity
+series because every benchmark in Section~\ref{sec:main} is defined on it, so the
+comparison isolates the temporal model rather than a different input set. Capacity
+itself is not a raw measurement: a BMS samples voltage, current and temperature and
+estimates capacity, for example by coulomb counting between reference cycles, before
+any health model sees it. That estimator is upstream of this work; its output is
+taken as the input series.
+
+\subsection{Linear-attention backbone}
+\label{sec:gdn2}
+
+The backbone is Gated DeltaNet-2 \cite{ref_gdn2}, a
+recurrent linear attention layer with channel-wise erase and write
+gates. It generalizes Gated DeltaNet \cite{ref_gdn} by replacing its single scalar gate—
+which couples erasing and writing—with separate channel-wise gates: one for erasing on the key axis and 
+another for writing on the value axis. It recovers Gated DeltaNet exactly when both gates and the decay
+collapse to scalars. For one head with key dimension $d_k$ and value dimension
+$d_v$, the recurrence is
+\begin{equation}
+\label{eq:gdn2}
+\mathbf{S}_t \;=\; \left( \mathbf{I} - \mathbf{k}_t(\mathbf{b}_t
+\odot \mathbf{k}_t)^{\top} \right)
+\operatorname{diag}(\boldsymbol{\alpha}_t)\, \mathbf{S}_{t-1}
+\;+\; \mathbf{k}_t(\mathbf{w}_t \odot \mathbf{v}_t)^{\top},
+\end{equation}
+\begin{equation}
+\label{eq:readout}
+\mathbf{o}_t \;=\; \mathbf{S}_t^{\top}\mathbf{q}_t,
+\end{equation}
+where $\mathbf{q}_t,\mathbf{k}_t \in \mathbb{R}^{d_k}$ and
+$\mathbf{v}_t \in \mathbb{R}^{d_v}$ are query, key, and value vectors;
+$\mathbf{b}_t \in \mathbb{R}^{d_k}$ is the channel-wise erase gate and
+$\mathbf{w}_t \in \mathbb{R}^{d_v}$ the channel-wise write gate, both
+bounded to $[0,1]$ by a sigmoid; and
+$\boldsymbol{\alpha}_t = \exp(\mathbf{g}_t)$ is the channel-wise decay
+with
+\begin{equation}
+\mathbf{g}_t \;=\; -A_{\log}\cdot
+\operatorname{softplus}\!\big( f(\mathbf{x}_t) + \mathbf{d}_t \big),
+\end{equation}
+where $\mathbf{x}_t$ is the input token at position $t$ (the embedded
+capacity, or the branch's hidden representation after the first
+layer), $A_{\log}$ is the per-head log-rate, $f(\cdot)$ is the two-layer
+projection, and $\mathbf{d}_t$ is the per-channel bias. The state
+$\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$ is fixed-size and
+updated incrementally, yielding $O(N)$ scan complexity with
+constant memory. With $H$ heads, $d_k=16$ and $d_v=32$, the total
+state is $H \cdot d_k \cdot d_v \cdot 4$ bytes $= 8$\,KB per layer.
+During a window scan the state is updated incrementally: each new
+cycle erases part of the old memory (via $\mathbf{b}_t$) and writes
+new information (via $\mathbf{w}_t$), so the fixed-size matrix acts
+as an adaptive compression of the degradation history rather than a
+static buffer. Decoupling the two axes makes this compression effective for capacity series,
+which combine a slow global fade that should persist in the state with regeneration excursions that should not. 
+A single scalar gate can only trade these off uniformly across channels, whereas separate erase and 
+write gates allow the layer to drop stale associations without suppressing trend-carrying channels.
+
+\subsection{Multi-scale branches with per-layer cross-scale exchange}
+\label{sec:multiscale}
+
+Figure~\ref{fig:arch} shows the multi-scale encoder
+together with the per-layer cross-scale exchange submodule (panels b
+and c of the upper image), and details the internal
+recurrence of one linear-attention layer below.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_arch_tikz.pdf}\\[2pt]
+\includegraphics[width=0.98\textwidth]{fig_layer_tikz.pdf}
+\caption{Backbone structure. \textbf{Top:} multi-scale linear-attention encoder and the cross-scale
+exchange; the window is encoded at patch 2/4/8 with two linear-attention layers per branch, the
+coarse branch's state forms the query of the per-layer exchange, and the last-token readout predicts
+the next-cycle capacity. \textbf{Bottom:} one linear-attention layer. The input token $x_t$ is projected to
+queries/keys/values ($W_q$: $64\to64$, $W_k$: $64\to64$,
+$W_v$: $64\to128$), each through a causal 1-D convolution
+(kernel $k{=}4$, $L2$-normalized for $q$ and $k$), while a shared
+projection $F_{\mathrm{proj}}$ generates the erase
+($\mathbf{b}_t$, sigmoid), write ($\mathbf{w}_t$, sigmoid) and
+per-channel decay ($\boldsymbol{\alpha}_t = \exp(g)$) gates. The
+$k_t$ and $v_t$ vectors enter the gated update with those gates and
+produce the fixed-size state $\mathbf{S}_t$
+($4\times16\times32$ elements $= 8$\,KB, zero growth), which $q_t$
+reads as $\mathbf{o}_t = \mathbf{S}_t^{\top}\mathbf{q}_t$. The
+output then passes through RMSNorm, a SiLU gate
+$g_{\mathrm{proj}}(x_t)$, and Linear $128\to64$.}
+\label{fig:arch}
+\end{figure*}
+
+Battery degradation operates across multiple temporal scales: short
+regeneration events, mid-range knee-point transitions, and the
+long-term monotonic envelope. We encode these with three parallel
+branches using patch sizes $P \in \{2,4,8\}$. Each branch projects its
+patched input to a common $d_{\text{model}}=64$ embedding and applies
+two linear-attention layers. Each branch scans at its own token count (32, 16 and
+8 for patch sizes 2, 4 and 8), and the branches are aligned to the
+longest only before an exchange, since aligning first would scan the
+wrong sequence length. The two length operations differ: aligning tiles
+the whole sequence to the longest token count
+($[a,b,c]\mapsto[a,b,c,a,b,c]$), whereas restoring a branch to the full
+input length repeats each token ($[a,b,c]\mapsto[a,a,b,b,c,c]$).
+After every linear-attention layer, branches exchange
+information through a stage-query mechanism: the coarse branch's
+recurrent state, which compresses the degradation history and acts as a
+stage indicator, is projected to a single query, and the fine and
+mid branch sequences provide keys and values. For branch
+$\mathbf{h}_a$ with the coarse state $\mathbf{S}_c$,
+\begin{equation}
+\label{eq:stagequery}
+\mathbf{q} \;=\; \mathbf{W}_q \operatorname{vec}(\mathbf{S}_c),
+\qquad
+\mathbf{h}_a' \;=\; \mathbf{h}_a \;+\;
+\sum_{t} \frac{\exp\!\big(\mathbf{k}_t^{\top}\mathbf{q}/\sqrt{d_k}\big)}
+{\sum_{s} \exp\!\big(\mathbf{k}_s^{\top}\mathbf{q}/\sqrt{d_k}\big)}
+\,\mathbf{v}_t,
+\end{equation}
+where $\mathbf{k}_t = \mathbf{W}_k \mathbf{h}_a[t]$ and
+$\mathbf{v}_t = \mathbf{W}_v \mathbf{h}_a[t]$, and the summation is a
+single-query linear-attention readout with $O(L)$ cost per layer.
+The exchange is additive (residual, no gating) and applied
+per layer. A parameter-matched ablation
+(Section~\ref{sec:ablation}) isolates its contribution: with all three arms
+grown to the same parameter count on PANASONIC, the exchange lowers
+per-SP MAE by $5.7\,\%$ on average ($p=0.049$), winning $23$ of the $30$
+(starting point, seed) pairs, with the gain confined to the regeneration
+segments (Section~\ref{sec:ablation}).
+
+An interpretability analysis (Section~\ref{sec:stages}) reveals that
+the coarse branch (patch 8) spontaneously encodes the degradation
+stage: its pooled representation is $93.2\%$ linearly separable into
+early/mid/late life stages on the PANASONIC dataset ($2.9\times$
+chance), providing stage-aware state awareness at no additional
+supervision cost.
+
+\subsection{Readout and training protocol}
+\label{sec:readout}
+
+After the multi-scale encoder, the fused last-token representation
+$\mathbf{h}_{t}$ is passed through a readout
+\begin{equation}
+\label{eq:head}
+\hat{c}_{t+1}
+\;=\; \operatorname{Head}(\mathbf{h}_t)
+\;=\; \mathbf{W}_2\, \mathrm{GELU}(\mathbf{W}_1 \mathbf{h}_t),
+\end{equation}
+with $d = 3 \cdot d_{\text{model}} = 192$, and the dimension of the fused
+last-token representation (concatenation of the three branches),
+$\mathbf{W}_1 \in \mathbb{R}^{128 \times d}$ and
+$\mathbf{W}_2 \in \mathbb{R}^{1 \times 128}$. The model is trained
+with the per-window z-score target protocol of PatchFormer and
+RUL-Mamba for baseline comparability: the input window is normalized
+globally with training-cell min--max statistics, the target is
+$(c_{t+1} - \bar{c})/\sigma_c$ with window statistics
+$(\bar{c}, \sigma_c)$, and predictions are de-normalized with the
+same window statistics at evaluation.
+
+\subsection{Uncertainty quantification with conformal calibration}
+\label{sec:quantile}
+
+Safety-critical BMS decisions require not only a point estimate of
+the health state but a calibrated interval, e.g., ``the cell will
+cross the EOL threshold within 30--50 cycles with 95\% confidence''.
+To provide this without the cost of an ensemble, the readout head
+outputs three quantiles per forward pass,
+$q \in \{0.025, 0.5, 0.975\}$ (P2.5, the median P50, and P97.5),
+bounding a central 95\% interval. The head is trained
+with the pinball (quantile) loss
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\text{pin}} &=
+\frac{1}{N}\sum_{i}\sum_{q \in \{0.025,0.5,0.975\}}
+\rho_q\!\left( c_i - \hat{c}_i^{(q)} \right), \\
+&\quad \rho_q(u) = \max(q u, (q-1) u),
+\end{split}
+\end{equation}
+where $c_i$ is the observed capacity, $\hat{c}_i^{(q)}$ is the
+predicted $q$-quantile, and the pinball function $\rho_q$ penalizes
+under-prediction (when $\hat{c}^{(q)} < c$) by a factor $q$ and
+over-prediction (when $\hat{c}^{(q)} > c$) by $1-q$, so that the minimizer is the conditional
+$q$-quantile. Because a lower capacity trajectory crosses the EOL
+threshold earlier, P2.5 yields the \emph{earliest} plausible EOL
+crossing and P97.5 the \emph{latest}. The P2.5--P97.5 crossing
+window is therefore a safety-relevant interval (the pessimistic
+bound drives maintenance scheduling).
+
+It is well known that quantile regression alone suffers from miscalibration under distribution shift. 
+We therefore apply \emph{conformalized quantile
+regression} (CQR): a held-out calibration cell provides conformity
+scores $s_i = \max(\hat{c}_i^{\text{lo}} - c_i,\; c_i -
+\hat{c}_i^{\text{hi}})$, and the deployed interval is inflated by
+$q_{\text{adj}}$, the $(1-\alpha)(1+1/n)$ empirical quantile of the
+scores, where $\alpha = 0.05$ and $n$ is the calibration size.
+Calibration and coverage results are reported in
+Section~\ref{sec:conf}. The entire UQ mechanism costs one forward
+pass and two scalars at deployment: no ensemble, no MC sampling.
+
+
+\subsection{Degradation state and long-horizon rollout}
+\label{sec:degstate}
+
+The readout of Section~\ref{sec:readout} is a one-step predictor. Over a long horizon its own
+output is fed back into the window, and a small level bias accumulates. We therefore carry the
+accumulated capacity loss as an explicit state, initialized at the launch point $t_0$ from the last
+observed capacity,
+\begin{equation}
+\label{eq:loss-state}
+L_{t_0} = c_0 - c_{t_0},
+\end{equation}
+where $c_t$ is the capacity at cycle $t$ (Section~\ref{sec:formulation}) and $c_0$ is the value at
+the first observed cycle. The state is then advanced with
+\begin{equation}
+\label{eq:state-update}
+L_{t+1} = L_t\left(1 + k\,e^{\delta_t}\right) + \beta_t,
+\end{equation}
+where $k=\operatorname{softplus}(k_{\mathrm{raw}})$ is one learned scalar, $\delta_t$ and
+$\beta_t$ are produced by two linear heads from the fused representation $\mathbf{h}_t$ concatenated
+with $\log(1+10L_t)$. The first term is damage-proportional and grows with the loss already
+accumulated; the second is a constant-rate increment that keeps acting while the loss is still
+small. Both terms are positive, so $L_t$ cannot decrease, and regeneration remains in the
+residual rather than in the state. Both heads are zero-initialized ($\delta_t=0$,
+$\beta_t\approx 0$), so training starts from the base model.
+
+The state also enters the network. The first cross-scale query projection becomes
+\begin{equation}
+\label{eq:state-query}
+\mathbf{q} = \mathbf{W}_q\operatorname{vec}(\mathbf{S}_c)
++ \mathbf{W}_{\mathrm{link}}(10L_t),
+\end{equation}
+with $\mathbf{W}_{\mathrm{link}}$ zero-initialized, so the accumulated loss changes the direction
+in which the coarse branch interrogates the fine and mid branches, while the fused multi-scale
+representation in turn produces the two increments of Equation~\ref{eq:state-update}. Decoding
+subtracts the state and adds the window-scaled residual,
+\begin{equation}
+\label{eq:state-decode}
+\hat{c}_{t+1} = c_0 - L_{t+1} + \sigma_t z_t,
+\end{equation}
+where $z_t$ is the base readout and $\sigma_t$ the standard deviation of the current window; the
+residual is clipped at the 99.5th percentile of the training residuals. At inference the window is
+self-fed, but the state is advanced by Equation~\ref{eq:state-update} only.
+
+Training keeps the one-step residual objective of Section~\ref{sec:readout} and adds two
+multi-step terms evaluated on true windows: a 20-step integrated target and an end-of-life target
+that integrates up to 60 steps before the threshold crossing. Both targets are drawn only
+from training-cell segments; for the test cell, windows and targets stop at SP, so no
+test-segment capacity enters the objective. Both are computed by rolling
+Equation~\ref{eq:state-update} along the true loss trajectory, and both act on $\delta_t$ and
+$\beta_t$ rather than on the one-step readout, so the objective covers the horizon over which the
+rollout is measured.
+
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Datasets}
+\label{sec:datasets}
+
+We evaluate on six public battery degradation datasets spanning
+different chemistries, capacities, and degradation behaviors
+(Table~\ref{tab:datasets}): CALCE (LCO, rated 1.1\,Ah), NASA
+\cite{ref_nasa_data} (LCO, 2.0\,Ah), MIT/Stanford \cite{ref_severson}
+(LFP, 124 cells), PANASONIC (NCA, 3.03\,Ah), TJU (NCM+NCA,
+2.5\,Ah), and GOTION (LFP large-format, 27\,Ah). End-of-life (EOL) thresholds follow rated
+capacity times convention: 70\% for small cells and 80\% for
+large-format cells; for the MIT/Stanford set we follow the 80\% convention of its
+original publications \cite{ref_severson}. One cell per dataset is held out for testing and
+the remaining cells train the models: CALCE CS2\_35 from CS2\_36/37/38, NASA B0005 from
+B0006/B0007/B0018, PANASONIC Cell03 from Cell01/Cell02, TJU CY25\_1 from CY25\_2/CY25\_3,
+and GOTION Cell01 from Cell02/Cell03. For MIT we use a 10-cell subset (8 training, 2 test:
+batch2\_cell5 and batch2\_cell47).
+All models consume only the capacity series.
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset overview.}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Chemistry & Rated & Cells & EOL (Ah) & Role \\
+\midrule
+CALCE & LCO & 1.1 Ah & 4 & 0.77 & primary (IR) \\
+NASA & LCO & 2.0 Ah & 4 & 1.40 & short hist. \\
+MIT & LFP & 1.07 Ah & 10$^{\ast}$ & 0.86 & cross-cell \\
+PANASONIC & NCA & 3.03 Ah & 3 & 2.12 & regen. \\
+TJU & NCM+NCA & 2.5 Ah & 3 & 1.75 & long-cycle \\
+GOTION & LFP & 27 Ah & 3 & 21.60 & large-format \\
+\bottomrule
+\multicolumn{6}{@{}p{\dimexpr\columnwidth-6pt\relax}@{}}{\footnotesize
+$^{\ast}$MIT results use a 10-cell subset (8 training, 2 test); every other
+dataset holds out one cell (Section~\ref{sec:datasets}).}\\
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation protocol}
+\label{sec:protocol}
+
+Following the standard protocol in PatchFormer \cite{ref_patchformer}
+and RUL-Mamba \cite{ref_rulmamba}, we report trajectory
+metrics per starting point (SP): R\textsuperscript{2}, MAE (mean absolute error),
+RMSE (root mean squared error), and AE. Let TRUL be the true
+remaining useful life in cycles at an SP (cycles from the SP to the
+true EOL crossing), PRUL is the predicted RUL from the first threshold
+crossing of the predicted capacity sequence, and AE $= |\text{TRUL} - \text{PRUL}|$ is the absolute RUL error in
+cycles.
+
+\emph{Training configuration.} All models use Adam (learning rate
+$1\times10^{-3}$, batch size 64) for 100 epochs with a window of
+$W{=}64$ cycles ($W{=}30$ for NASA, PANASONIC and GOTION, matching the
+window convention of the baseline literature). These settings were
+fixed during the ablation stage and held constant across datasets,
+seeds, and model variants. In the results reported in this paper, the same set of hyperparameter settings was used 
+for all datasets and all model variants, no individual optimizations were performed for any specific combination.
+Every variant compared in Section~\ref{sec:ablation} shares the same optimizer
+budget. A sensitivity note on these choices is in Section~\ref{sec:limitations}.
+The main results (Table~\ref{tab:tableA}) additionally follow the
+per-SP training protocol of PatchFormer. For each combination of dataset, prediction Start Point (SP), 
+and random seed, a separate model with randomly initialized weights is trained from scratch, 
+with no pre-trained weights or cross-set parameter reuse allowed. The training set for
+a given SP is the full series of the training cells plus the test cell's cycles strictly
+before SP (both held-out cells on MIT); cycles at or after SP are never used in training, validation, or target
+construction. We use ten seeds per
+SP (1--10), so each table cell aggregates ten independently trained
+models. The ablation studies (Section~\ref{sec:ablation}) use the
+same optimizer budget with ten seeds, and the uncertainty study uses
+the ten-seed full-data training described above (coverage
+$93.5\%\pm0.9\%$). Tables~\ref{tab:tableA} and~\ref{tab:lit_all} report results under
+this protocol, so they are directly comparable with the PatchFormer and RUL-Mamba
+numbers. Section~\ref{sec:rollout} adds a second setting: the model is launched at SP
+and then fed only its own predictions, with no true capacity entering the window after
+the launch.
+
+Every method in Table~\ref{tab:lit_all} is either rerun from an official
+implementation under this protocol or taken from its own reported values on
+the same dataset. PatchFormer and RUL-Mamba are rerun here with ten seeds
+per starting point, the remaining rows are the values reported in the
+original publications, and MambaSimple denotes the plain Mamba model of
+\cite{ref_mamba}. OmniTIEFormer \cite{ref_omnitie} is a tri-branch multi-scale
+model built on softmax transformers. Its repository states that the core model
+code is not released, so it could not be rerun and is not entered in the
+table; Section~\ref{sec:memctx} compares the two backbones structurally. The
+branch layout is shared with that work, and the mechanisms evaluated here---the
+per-layer stage query (Section~\ref{sec:ablation}), the single-pass conformal
+head (Section~\ref{sec:conf}) and the degradation state
+(Section~\ref{sec:rollout})---are ablated independently of it.
+
+\subsection{Main results}
+\label{sec:main}
+
+Figure~\ref{fig:traj} shows representative SOH trajectories with
+sliding-window predictions for one cell of each dataset;
+Table~\ref{tab:tableA} reports the full per-SP results. The six datasets span distinct degradation regimes 
+and operational scenarios. We present each as a standalone case study in the sections below: 
+each case concludes with a discussion of the practical implications of our experimental results, 
+as well as a benchmark comparison against state-of-the-art results reported on the same dataset.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_traj}
+\caption{Capacity prediction on one test cell per
+dataset. Green dashed lines mark the starting points (SPs); red
+dotted lines mark the EOL thresholds.}
+\label{fig:traj}
+\end{figure*}
+
+
+Figure~\ref{fig:compare} shows our model ranks first (mean per-SP MAE) on PANASONIC, TJU, GOTION and MIT,
+and second on NASA and CALCE---top-2 on all six datasets and
+ahead of every generic time-series transformer.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_compare}
+\caption{Per-SP trajectory MAE of the compared methods on all six
+datasets, averaged over the three SPs (log scale). Green: Ours; blue:
+PatchFormer/RUL-Mamba; gray: other baselines.}
+\label{fig:compare}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-SP trajectory results, mean $\pm$ std
+over ten seeds (1--10) per SP under the PatchFormer-consistent
+per-SP protocol (a fresh model per (SP, seed)).}
+\label{tab:tableA}
+\footnotesize
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lr rrrrr}
+\toprule
+Dataset & SP & TRUL & MAE & RMSE & R\textsuperscript{2} & AE \\
+\midrule
+CALCE & 300 & 339 & 0.0066$_{\pm0.0007}$ & 0.0145$_{\pm0.0013}$ & 0.9951$_{\pm0.0009}$ & 3.0 \\
+  & 400 & 239 & 0.0077$_{\pm0.0010}$ & 0.0169$_{\pm0.0019}$ & 0.9932$_{\pm0.0015}$ & 2.4 \\
+  & 500 & 139 & 0.0091$_{\pm0.0015}$ & 0.0195$_{\pm0.0029}$ & 0.9898$_{\pm0.0030}$ & 2.4 \\
+NASA & 50 & 73 & 0.0081$_{\pm0.0015}$ & 0.0126$_{\pm0.0010}$ & 0.9911$_{\pm0.0015}$ & 0.7 \\
+  & 70 & 53 & 0.0076$_{\pm0.0007}$ & 0.0131$_{\pm0.0004}$ & 0.9821$_{\pm0.0011}$ & 0.6 \\
+  & 90 & 33 & 0.0069$_{\pm0.0007}$ & 0.0102$_{\pm0.0009}$ & 0.9802$_{\pm0.0035}$ & 0.6 \\
+PANASONIC & 300 & 287 & 0.0038$_{\pm0.0002}$ & 0.0098$_{\pm0.0001}$ & 0.9976$_{\pm0.0001}$ & 0.8 \\
+  & 400 & 187 & 0.0037$_{\pm0.0002}$ & 0.0103$_{\pm0.0001}$ & 0.9965$_{\pm0.0001}$ & 0.8 \\
+  & 500 & 87 & 0.0041$_{\pm0.0004}$ & 0.0114$_{\pm0.0003}$ & 0.9935$_{\pm0.0004}$ & 0.8 \\
+TJU & 200 & 577 & 0.0009$_{\pm0.0001}$ & 0.0015$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.5 \\
+  & 300 & 477 & 0.0010$_{\pm0.0001}$ & 0.0016$_{\pm0.0001}$ & 0.9999$_{\pm0.0000}$ & 0.7 \\
+  & 400 & 377 & 0.0013$_{\pm0.0003}$ & 0.0020$_{\pm0.0004}$ & 0.9996$_{\pm0.0001}$ & 1.7 \\
+MIT & 200 & 406 & 0.0005$_{\pm0.0001}$ & 0.0008$_{\pm0.0001}$ & 0.9997$_{\pm0.0001}$ & 1.1 \\
+  & 300 & 306 & 0.0006$_{\pm0.0001}$ & 0.0009$_{\pm0.0003}$ & 0.9997$_{\pm0.0003}$ & 0.9 \\
+  & 400 & 206 & 0.0007$_{\pm0.0002}$ & 0.0010$_{\pm0.0002}$ & 0.9996$_{\pm0.0002}$ & 1.1 \\
+GOTION & 450 & 921 & 0.0476$_{\pm0.0007}$ & 0.0643$_{\pm0.0011}$ & 0.9970$_{\pm0.0001}$ & 17.8 \\
+  & 600 & 771 & 0.0519$_{\pm0.0021}$ & 0.0695$_{\pm0.0030}$ & 0.9958$_{\pm0.0004}$ & 10.1 \\
+  & 750 & 621 & 0.0552$_{\pm0.0010}$ & 0.0737$_{\pm0.0019}$ & 0.9937$_{\pm0.0003}$ & 14.9 \\
+\midrule
+\multicolumn{7}{l}{\emph{Average across all SPs and seeds: AE = 3.4 cycles, R\textsuperscript{2} = 0.9947.}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison with reference baselines on the six published-comparison datasets. MAE in Ah;
+bold marks the best value in each column (ties both bold). Ours, PatchFormer and
+RUL-Mamba: ten seeds (1--10). $^{\ast}$GOTION's EOL reference is ambiguous; see the text.}
+\label{tab:lit_all}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll rrr rrr rrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{SP1} & \multicolumn{3}{c}{SP2} & \multicolumn{3}{c}{SP3} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} & AE \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{PANASONIC\\\emph{300/400/500}}} & PatchFormer & \textbf{0.0033} &\textbf{0.9977}&1.0& \textbf{0.0037} &\textbf{0.9965}&1.0& 0.0167 &0.9698&3.6 \\
+  & RUL-Mamba & 0.0174 &0.9725&2.3& 0.0182 &0.9563&2.0& 0.0212 &0.9183&2.0 \\
+  & iTransformer & 0.0162 &0.9790&1.2& 0.0175 &0.9654&1.2& 0.0203 &0.9278&1.4 \\
+  & Autoformer & 0.0231 &0.9737&2.6& 0.0241 &0.9585&3.8& 0.0263 &0.9258&7.2 \\
+  & FEDformer & 0.0257 &0.9648&6.8& 0.0269 &0.9446&6.8& 0.0295 &0.8896&8.4 \\
+  & Ours &0.0038&0.9976&\textbf{0.8}&\textbf{0.0037}&\textbf{0.9965}&\textbf{0.8}&\textbf{0.0041}&\textbf{0.9935}&\textbf{0.8} \\
+\midrule
+\multirow{12}{*}{\shortstack[l]{TJU\\\emph{200/300/400}}} & TimeMixer & 0.0071 &0.9963&7.6& 0.0086 &0.9919&6.0& 0.0123 &0.9777&6.5 \\
+  & TimesNet & 0.0163 &0.9830&1.0& 0.0146 &0.9808&\textbf{0.2}& 0.0130 &0.9783&\textbf{0.4} \\
+  & PatchTST & 0.0078 &0.9960&9.8& 0.0069 &0.9952&7.4& 0.0067 &0.9925&5.8 \\
+  & MambaSimple & 0.0119 &0.9902&9.5& 0.0107 &0.9887&7.7& 0.0094 &0.9874&5.5 \\
+  & ModernTCN & 0.0014 &0.9998&2.8& 0.0015 &0.9997&2.7& 0.0016 &0.9995&2.7 \\
+  & Autoformer & 0.0050 &0.9979&5.5& 0.0049 &0.9970&5.4& 0.0047 &0.9957&4.8 \\
+  & FEDformer & 0.0058 &0.9977&6.0& 0.0056 &0.9968&5.7& 0.0054 &0.9954&4.9 \\
+  & iTransformer & 0.0017 &0.9998&1.8& 0.0018 &0.9996&1.8& 0.0019 &0.9994&1.4 \\
+  & PathFormer & 0.0100 &0.9930&9.9& 0.0112 &0.9855&12.1& 0.0152 &0.9606&15.6 \\
+  & PatchFormer & 0.0014 &0.9998&2.1& 0.0015 &0.9997&2.2& 0.0019 &0.9994&3.0 \\
+  & RUL-Mamba & 0.0014 &0.9998&2.8& 0.0015 &0.9997&2.9& 0.0016 &0.9995&2.9 \\
+  & Ours &\textbf{0.0009}&\textbf{0.9999}&\textbf{0.5}&\textbf{0.0010}&\textbf{0.9999}&0.7&\textbf{0.0013}&\textbf{0.9996}&1.7 \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{GOTION\\\emph{450/600/750}}} & ModernTCN & 0.0553 &0.9960&\textbf{8.3}& 0.0570 &0.9947&\textbf{8.0}& 0.0619 &0.9921&\textbf{7.8} \\
+  & Autoformer & 0.0694 &0.9930&9.9& 0.0716 &0.9909&9.4& 0.0783 &0.9864&8.8 \\
+  & FEDformer & 0.0720 &0.9922&10.5& 0.0733 &0.9902&10.1& 0.0794 &0.9857&9.5 \\
+  & iTransformer & 0.0564 &0.9957&9.8& 0.0586 &0.9944&9.5& 0.0642 &0.9913&9.0 \\
+  & PathFormer & 0.1663 &0.9276&12.8& 0.1925 &0.8797&15.2& 0.2306 &0.7766&16.7 \\
+  & PatchFormer & 0.0536 &0.9964&9.6& 0.0563 &0.9952&9.1& 0.0606 &0.9928&8.0 \\
+  & RUL-Mamba & 0.0525 &0.9960&15.2& 0.0552 &0.9946&15.9& 0.0598 &0.9917&15.7 \\
+  & Ours &\textbf{0.0476}&\textbf{0.9970}&17.8\;(3.2)$^{\ast}$&\textbf{0.0519}&\textbf{0.9958}&10.1\;(10.9)&\textbf{0.0552}&\textbf{0.9937}&14.9\;(6.3) \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{MIT\\\emph{200/300/400}}} & PatchFormer & 0.0008 &0.9997&\textbf{0.6}& 0.0008 &\textbf{0.9997}&\textbf{0.8}& 0.0009 &\textbf{0.9995}&\textbf{0.4} \\
+  & RUL-Mamba & 0.0011 &0.9994&1.4& 0.0016 &0.9991&1.1& 0.0022 &0.9979&1.0 \\
+  & Ours &\textbf{0.0005}&\textbf{0.9997}&1.1&\textbf{0.0006}&\textbf{0.9997}&0.9&\textbf{0.0007}&\textbf{0.9996}&1.1 \\
+\midrule
+\multirow{12}{*}{\shortstack[l]{NASA\\\emph{50/70/90}}} & TimeMixer & 0.0239 &0.9540&8.0& 0.0241 &0.9014&6.7& 0.0203 &0.8290&9.0 \\
+  & TimesNet & 0.0364 &0.8753&3.0& 0.0298 &0.8349&2.9& 0.0213 &0.8699&3.0 \\
+  & PatchTST & 0.0260 &0.9405&4.2& 0.0201 &0.9333&3.9& 0.0150 &0.9209&5.0 \\
+  & MambaSimple & 0.0301 &0.9254&6.7& 0.0250 &0.9034&5.7& 0.0188 &0.8943&4.1 \\
+  & ModernTCN & 0.0166 &0.9750&2.9& 0.0127 &0.9700&4.4& 0.0098 &0.9483&6.8 \\
+  & Autoformer & 0.0234 &0.9341&3.6& 0.0230 &0.8721&4.1& 0.0213 &0.8153&4.2 \\
+  & FEDformer & 0.0215 &0.9569&4.7& 0.0199 &0.9217&5.0& 0.0172 &0.8961&5.8 \\
+  & iTransformer & 0.0076 &0.9891&5.4& 0.0078 &0.9772&4.3& 0.0086 &0.9528&4.5 \\
+  & PathFormer & 0.0274 &0.9228&5.1& 0.0214 &0.9100&5.6& 0.0186 &0.8941&7.9 \\
+  & PatchFormer & \textbf{0.0061} &\textbf{0.9919}&\textbf{0.2}& \textbf{0.0072} &0.9808&1.4& 0.0072 &0.9623&2.5 \\
+  & RUL-Mamba & 0.0089 &0.9889&1.7& 0.0090 &0.9771&1.3& 0.0091 &0.9568&1.8 \\
+  & Ours &0.0081&0.9911&0.7&0.0076&\textbf{0.9821}&\textbf{0.6}&\textbf{0.0069}&\textbf{0.9802}&\textbf{0.6} \\
+\midrule
+\multirow{12}{*}{\shortstack[l]{CALCE\\\emph{300/400/500}}} & TimeMixer & 0.0244 &0.9608&15.8& 0.0287 &0.9512&16.4& 0.0341 &0.9245&16.7 \\
+  & TimesNet & 0.0369 &0.9469&42.0& 0.0456 &0.9304&44.3& 0.0559 &0.8938&47.0 \\
+  & PatchTST & 0.0200 &0.9750&9.5& 0.0230 &0.9683&11.4& 0.0276 &0.9497&11.5 \\
+  & MambaSimple & 0.0239 &0.9682&15.8& 0.0281 &0.9607&18.6& 0.0333 &0.9416&19.9 \\
+  & ModernTCN & 0.0109 &0.9909&3.2& 0.0124 &0.9888&3.3& 0.0147 &0.9838&5.3 \\
+  & Autoformer & 0.0216 &0.9738&10.3& 0.0242 &0.9681&11.0& 0.0281 &0.9550&12.0 \\
+  & FEDformer & 0.0197 &0.9782&14.4& 0.0224 &0.9735&15.9& 0.0260 &0.9628&17.6 \\
+  & iTransformer & 0.0141 &0.9880&6.9& 0.0166 &0.9849&8.1& 0.0198 &0.9787&10.9 \\
+  & PathFormer & 0.0431 &0.9060&40.3& 0.0532 &0.8814&41.9& 0.0659 &0.8212&43.4 \\
+  & RUL-Mamba & 0.0175 &0.9782&11.5& 0.0201 &0.9733&13.1& 0.0245 &0.9605&15.7 \\
+  & PatchFormer & \textbf{0.0057} &\textbf{0.9962}&\textbf{0.9}& \textbf{0.0068} &\textbf{0.9951}&\textbf{0.9}& \textbf{0.0081} &\textbf{0.9930}&\textbf{1.0} \\
+  & Ours &0.0066&0.9951&3.0&0.0077&0.9932&2.4&0.0091&0.9898&2.4 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{PANASONIC: regeneration-rich fleet operation}
+PANASONIC (NCA, 3.03\,Ah) is the regeneration benchmark: staircase
+profiles with local capacity recoveries. Our model ranks first on the
+mean per-SP MAE (Table~\ref{tab:lit_all}: $0.0039$, against $0.0079$
+for the closest method, an official repository fork of PatchFormer,
+and $0.0162$ for the strongest published baseline at SP300). That
+reproduction is ahead at one start point only, SP300 (MAE $0.0033$
+vs.\ $0.0038$, $p<10^{-3}$ over ten seeds). At SP400, the two are
+indistinguishable ($p=0.12$) and ours leads SP500 by $\sim$4$\times$
+(MAE $0.0041$ vs.\ $0.0167$). Figure~\ref{fig:regen}
+shows the readout following a $0.024$\,Ah local rise
+without overshoot, which is what scheduling around recovery events in
+non-monotonic fleet data requires.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_regen_stages.pdf}
+\caption{\textbf{(a)} PANASONIC test cell: full trajectory (left, green bands mark
+regeneration segments) and zoom on the strongest regeneration zone
+(right); the model tracks the local capacity rise without
+overshoot. \textbf{(b)} Coarse-branch (patch 8) pooled representations of
+PANASONIC windows: PCA projection colored by degradation
+stage terciles. \textbf{(c)} Normalized three-stage confusion matrix of a
+linear classifier on the projection (accuracy $93.2\%$).}
+\label{fig:regen}
+\end{figure*}
+
+
+\subsubsection{TJU: long-life cycle counting}
+TJU (NCM/NCA, 2.5\,Ah, $\sim$900-cycle cells) is the long-life,
+low-noise regime. The model leads on MAE at every starting point
+(Table~\ref{tab:lit_all}: $0.0009$, $0.0010$ and $0.0013$ against
+$0.0014$, $0.0015$ and $0.0016$ for the closest baselines), and its
+R\textsuperscript{2} is best at SP400 as well ($0.9996$ vs.\ $0.9995$).
+Its AE there is $1.7$ cycles, below the two reproduced baselines
+($2.7$--$2.9$) but above the lowest published AE ($0.4$).
+Long-life assets accumulate decisions slowly, so near-perfect
+trajectory fit plus calibrated intervals (Section~\ref{sec:conf})
+support low-frequency, high-stakes replacement planning.
+
+
+
+
+
+\subsubsection{GOTION: large-format fleet operation}
+GOTION (LFP, 27\,Ah, three cells, 2 train / 1 test) is the
+large-format regime: 1400-cycle deep-discharge profiles with a wide
+dynamic range, the format of grid-storage and heavy-duty
+applications. Our
+model leads every reported and reproduced baseline on MAE at each SP
+(Table~\ref{tab:lit_all}: $0.0476$--$0.0552$ against $0.0525$--$0.0598$
+for the closest of them), and also leads their R\textsuperscript{2} at every
+starting point ($0.9970$ against $0.9964$, $0.9958$ against $0.9952$, and
+$0.9937$ against $0.9928$); the margin over the reported
+time-series baselines ranges from $1.2\times$ (ModernTCN) to
+$4.2\times$ (PathFormer). Part of that spread comes from the EOL reference
+itself: the measured series crosses the threshold nine times between cycles
+1371 and 1415. The unparenthesised AE takes the first crossing, cycle~1371;
+measuring instead against cycle~1392, the reference the cited
+sources use, gives $3.2/10.9/6.3$ (footnote
+$^{\ast}$ in Table~\ref{tab:lit_all}). The remainder is scale-dependent:
+the 27\,Ah envelope spans
+$6.7$\,Ah at $\sim$4.7\,mAh/cycle, so an error of the same relative size
+displaces the crossing several times further than it would on a small cell,
+which is why the absolute AE is large here while the relative error itself
+stays at $1.4$--$2.4$\%. \emph{Operational implication:} large-format assets
+are exactly where on-device monitoring pays for itself; the surplus
+accuracy here translates into replacement planning with margin.
+
+
+
+
+
+\subsubsection{MIT: two held-out cells}
+MIT (LFP, 1.074\,Ah, 8 train / 2 test cells) is the only split with two
+test cells. Both cells contribute only their cycles before SP to
+training, as Section~\ref{sec:protocol} specifies, and the same model per
+(SP, seed) is evaluated on both, so no model is dedicated to a single
+cell. Over the two test cells the model achieves R$^2 \ge 0.9995$ at
+every SP (Table~\ref{tab:tableA}), with mean AE $0.2$ cycles on one test
+cell and $2.0$ on the other (10-seed means), exceeding the published MIT
+result of Zhou et al.\ \cite{ref_zhou2025}
+(R\textsuperscript{2} $0.9902$) under a different protocol (7-step multi-point).
+Against the two self-run baselines on this dataset
+(Table~\ref{tab:lit_all}) the model ranks first on both
+MAE and R\textsuperscript{2} at all three starting points, and within one
+cycle of the best AE. The per-SP protocol (every (SP, seed) retrained from
+scratch, 10 seeds per SP) is applied uniformly and no hyperparameter is
+tuned per cell; the two cells are forecast from their own pre-SP history
+under the same settings as every other dataset.
+
+
+\subsubsection{NASA: short-history rapid assessment}
+NASA (LCO, 2.0\,Ah, $\sim$168-cycle cells) is the shortest-history
+scenario: each cell provides only 168 cycles, the history of a newly
+commissioned battery, or of one whose operation is logged only at
+occasional intervals. With only 168 cycles the
+model still reaches R$^2 \ge 0.9802$ and mean AE $0.6$ cycles
+(Table~\ref{tab:lit_all}); on R\textsuperscript{2} we exceed the self-run
+PatchFormer result at SP90
+($0.9802$ vs.\ $0.9623$) and at SP70 ($0.9821$ vs.\ $0.9808$), and at
+SP90 it leads on MAE as well ($0.0069$ vs.\ $0.0072$; AE $0.6$ vs.\
+$2.5$). PatchFormer stays ahead on MAE at SP50 and SP70.
+\emph{Operational implication:} a usable degradation trajectory is
+available within the first fifty cycles, so a newly commissioned asset,
+or one whose operation is logged only occasionally, can be graded long
+before full-life data exist.
+
+
+
+\subsubsection{CALCE: long-term monotonic monitoring}
+CALCE (LCO, 1.1\,Ah, four cells) exhibits smooth, monotonic fade over
+$\sim$900 cycles, the canonical asset-monitoring regime. The model
+ranks second only to PatchFormer on every reported metric among all
+compared baselines (Table~\ref{tab:lit_all}: MAE
+$0.0066$--$0.0091$ vs.\ $0.0057$--$0.0081$; R\textsuperscript{2} within $0.004$; AE
+mean $2.4$--$3.0$ vs.\ $0.9$--$1.0$); the AE seed-to-seed spread
+($1$--$7$ cycles, per-SP means $3.0$/$2.4$/$2.4$), comes from seeds
+whose near-flat tail crossing
+amplifies a small trajectory bias into several cycles of RUL error,
+as quantified below. \emph{Operational
+implication:} in this regime the trajectory itself is the health
+signal, so day-to-day monitoring is served by the tracked capacity
+curve and not by the exact cycle of the end-of-life crossing.
+
+
+\emph{On the CALCE AE spread.} The AE column deserves an
+explicit note: across the ten seeds per SP the AE values span
+1--7 at SP300 (mean 3.0), 1--7 at SP400 (mean 2.4) and 1--6 at
+SP500 (mean 2.4), and the maximum is not a training failure but a
+geometric property of the test cell. Near the EOL threshold the
+CALCE trajectory is nearly flat (local slope $\approx 1.9$\,mAh/cycle),
+so a local
+prediction bias of $\sim$10\,mAh near the tail, diluted
+to $\le 0.001$ in the full-segment MAE, shifts the threshold
+crossing by 5--7 cycles.
+The same mechanism keeps PatchFormer's CALCE AE in a narrow band
+(0.9--1.0): on flat tails AE is a coarse-grained statistic; we report the
+mean and flag the seed-to-seed spread explicitly. On CALCE, where we
+additionally run PatchFormer's official code under our identical
+protocol, the self-run baseline gives AE $=$ 0.9 at SP300 against our
+AE $=$ 3.0 (R\textsuperscript{2} $0.9962$ vs.\ $0.9951$).
+
+\subsection{Ablation studies}
+\label{sec:ablation}
+
+This section ablates the architecture only. The comparison is run
+on PANASONIC, the regeneration-rich benchmark whose staircase profiles
+stress the multi-scale design's intended regime. The
+same per-SP protocol and ten seeds as the main results are used, so the
+two tables are directly comparable.
+
+Three arms are compared, all grown to the main model's parameter count
+($483{,}514$ to $484{,}067$ against $483{,}866$, a $0.1\,\%$ spread):
+a single branch widened to $d_{\text{model}}=304$, the three-branch model
+without the exchange at $d_{\text{model}}=95$, and the main model with
+the exchange at $d_{\text{model}}=64$. Differences between the arms are
+therefore architectural rather than capacity.
+
+Over the whole post-SP trajectory the exchange lowers MAE against the
+no-exchange arm at every starting point, by $7.6\,\%$, $4.9\,\%$ and
+$4.6\,\%$ (paired two-sided Wilcoxon over ten seeds, $p=0.014$ and
+$p=0.037$ at the first two, $p=0.322$ at SP500). Averaged per seed over
+the three starting points it wins $23$ of the $30$ pairs ($p=0.005$,
+sign test) with a $5.7\,\%$ mean reduction ($p=0.049$).
+
+That average is dominated by stationary cycles, so we also split the
+metric. A regeneration segment starts at the first cycle of a one-cycle
+capacity rise above 0.004\,Ah and ends when the capacity falls back below
+its pre-rise level; the segments cover $162$--$231$ of the $423$--$623$
+post-SP cycles. Inside them the main model has the lowest MAE at every
+starting point against both controls, by $6.1$--$12.7\,\%$ against the
+no-exchange arm and $9.2$--$15.4\,\%$ against the single branch,
+significant in four of the six comparisons. Outside the segments the
+three arms are indistinguishable (within $5\,\%$, all $p \ge 0.43$). The
+exchange therefore acts on the non-stationary part of the trajectory and
+leaves the stationary part unchanged.
+\begin{table}[htbp]
+\centering
+\caption{Architecture ablation on PANASONIC, under the per-SP protocol of Table~\ref{tab:tableA}.
+All three arms sit within $0.1\,\%$ of the main model's parameter count. MAE in Ah, mean over ten
+seeds. \emph{Segment}: complete regeneration segments ($162$--$231$ of the $423$--$623$ post-SP
+cycles); \emph{rest}: the remaining cycles. $p$ is the paired two-sided Wilcoxon of
+multi + stage-query against each control; bold marks the lowest segment MAE.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll ccc cc}
+\toprule
+ & & \multicolumn{3}{c}{MAE (Ah)} & \multicolumn{2}{c}{$p$ vs} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+SP & Zone & single & multi & multi + query & single & multi \\
+\midrule
+300 & segment & 0.0065 & 0.0068 & $\mathbf{0.0059}$ & 0.037 & 0.027 \\
+    & rest    & 0.0025 & 0.0025 & 0.0025 & 0.557 & 1.000 \\
+400 & segment & 0.0072 & 0.0066 & $\mathbf{0.0061}$ & 0.004 & 0.049 \\
+    & rest    & 0.0025 & 0.0024 & 0.0024 & 0.432 & 0.922 \\
+500 & segment & 0.0072 & 0.0069 & $\mathbf{0.0065}$ & 0.105 & 0.432 \\
+    & rest    & 0.0026 & 0.0026 & 0.0025 & 0.695 & 0.492 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Degradation-stage representation}
+\label{sec:stages}
+
+Figure~\ref{fig:regen}(b,c) shows the coarse-branch pooled
+representation of PANASONIC windows projected into two dimensions;
+early/mid/late-life windows form separable clusters, confirming that
+the coarse branch encodes the degradation stage ($93.2\%$ three-stage
+linear separability).
+
+\subsection{Uncertainty quantification}
+\label{sec:conf}
+
+Table~\ref{tab:quantile} reports the quantile and conformal results on
+CALCE. The P50 estimate has MAE $0.0075\pm0.0007$. Raw pinball quantiles are miscalibrated. The P2.5--P97.5
+interval covers only $89.1\%$ of observations against the nominal
+$95\%$, a known failure mode of quantile regression under
+distribution shift. Conformal calibration on a held-out cell
+($n = 869$ windows) lifts coverage to
+$93.5\%\pm0.9\%$ overall (ten training seeds, range
+$91.9$--$95.1\%$), at a modest
+$+25\%$ interval-width cost. The small residual gap to $95\%$
+reflects finite-sample calibration ($n{=}869$) and cross-cell
+distribution drift.
+Figure~\ref{fig:uq_band} shows the calibrated band on the test cell.
+
+\emph{From intervals to a decision rule.} The calibrated band
+translates into an operational policy directly: the simplest
+risk-aware rule is ``schedule replacement at the first cycle where
+the P2.5 trajectory crosses the EOL threshold.'' With CQR the
+$93.5\%\pm0.9\%$ coverage bounds the missed-EOL rate, at the
+$+25\%$ interval width quantified above. Quantifying the associated
+maintenance-cost trade-off under a concrete cost model is left to future
+work.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_uq_band}
+\caption{CQR-calibrated P2.5--P97.5 interval on the CALCE test cell
+(shaded band), with the P50 trajectory and the measured capacity.}
+\label{fig:uq_band}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Uncertainty quantification: pinball quantiles with
+conformalized quantile regression (CQR), CALCE. MAE and interval width
+in Ah.}
+\label{tab:quantile}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Metric & Raw pinball & CQR & Target \\
+\midrule
+P50 MAE & 0.0075 & --- & --- \\
+Coverage (overall) & 0.891 & 0.935 & 0.95 \\
+Interval width & 0.0334 & 0.0418 & --- \\
+\bottomrule
+\multicolumn{4}{@{}p{\dimexpr\columnwidth-6pt\relax}@{}}{\footnotesize Ten seed-verified models (mean values; per-SP coverage is not broken out here -- the seed-to-seed spread 0.919--0.951 dominates the per-SP variation).}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Long-horizon autoregressive rollout}
+\label{sec:rollout}
+
+The results of Section~\ref{sec:main} predict one step from a true window. A maintenance schedule
+instead consumes a rolled-out trajectory, which is the setting in which the degradation state acts.
+We launch each model at the earliest starting point of each dataset and let it run autoregressively
+to the end of the series, so that after the launch the model's own output is the only capacity it
+sees. Table~\ref{tab:rollout} reports MAE over the full horizon in Ah, against PatchFormer and
+RUL-Mamba run in their own pipelines and against a parameter-free linear fit of the launch
+window.
+
+The degradation-state model lowers MAE against the base model on every dataset: by
+$1.5\times$ on CALCE, $1.8\times$ on NASA, $2.4\times$ on PANASONIC, $7.7\times$ on TJU,
+$3.6\times$ on GOTION and $1.2\times$ on MIT. Figure~\ref{fig:rollout} shows the three trajectories. It is the lowest mean in those rows except MIT, where RUL-Mamba is the
+strongest (0.0145), and CALCE, where the parameter-free linear fit is lower (0.1014 against
+0.1125). The smallest gain is on MIT, and it is a property of the training cells: their
+50\%-to-90\% fade rates span an order of magnitude, from 0.0023 to 0.0242 per cycle, the launch
+loss is still small, and the constant increment that would have to carry the early trajectory can
+only be weakly identified from the window.
+
+\begin{table*}[!t]
+\centering
+\caption{Long-horizon rollout at the earliest starting point of each dataset. MAE in Ah over
+the full horizon; ten seeds for every learned model (base, PatchFormer, RUL-Mamba and
+degradation state); the linear fit is parameter-free. Bold marks the lowest MAE.}
+\label{tab:rollout}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset (SP, steps) & Base & PatchFormer & RUL-Mamba & Degrad.-state & Linear \\
+\midrule
+CALCE (300, 581) & 0.1670 & 0.1906 & 0.1941 & 0.1125 & \textbf{0.1014} \\
+NASA (50, 118) & 0.1257 & 0.1714 & 0.2301 & \textbf{0.0685} & 0.1021 \\
+PANASONIC (300, 624) & 0.2845 & 0.2499 & 0.2910 & \textbf{0.1193} & 0.1269 \\
+TJU (200, 686) & 0.1424 & 0.0277 & 0.0446 & \textbf{0.0186} & 0.0525 \\
+GOTION (450, 970) & 1.6672 & 1.2761 & 1.8022 & \textbf{0.4585} & 2.0132 \\
+MIT (200, 307) & 0.0386 & 0.1368 & \textbf{0.0145} & 0.0309 & 0.0463 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_rollout.pdf}
+\caption{Long-horizon rollouts at the earliest starting point (CALCE, TJU, GOTION). Dark:
+measured; grey dashed: base model (no degradation state); ochre: degradation state. Dotted
+vertical: launch; red dashed horizontal: EOL threshold.}
+\label{fig:rollout}
+\end{figure*}
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+All main results are aggregated over ten training seeds per
+starting point (seeds 1--10, per-SP protocol,
+Table~\ref{tab:tableA}); the architecture ablation is PANASONIC-only,
+under the same protocol and with parameter-matched arms, so it
+isolates the cross-scale mechanism; the
+uncertainty study uses a
+single calibration cell (CS2\_36), with its coverage verified over
+ten training seeds ($93.5\%\pm0.9\%$). \emph{Epoch
+sensitivity.} A continuation study on CALCE and NASA (ten seeds
+per SP) found that extending every model from 100 to 200 epochs
+changes MAE unevenly across starting points and widens the CALCE AE
+spread, while extension to 300 epochs adds nothing beyond noise. We
+therefore keep a \emph{uniform} 100-epoch budget for every dataset
+and variant, so all compared models share one optimizer budget
+rather than a per-dataset one. The
+official-style 0.8/0.2 row-tail early stopping was also tried; the
+small validation window made it terminate at 2--16 epochs with
+systematically worse test metrics, so the fixed schedule is kept.
+All validation is on public laboratory cycling data;
+field conditions such as partial cycling, pack-level effects, and
+non-stationary loads remain open. The deployment chain is verified
+separately, and the caveats that come with it are stated in
+Section~\ref{sec:deploy}.
+
+
+\section{On-Device Deployment}
+\label{sec:deploy}
+
+
+\subsection{Constraints and design goals}
+
+Our target is the microcontroller inside a battery management system,
+which operates without a cloud link, on-device retraining, or an
+application processor: an STM32F407ZGT6 (Cortex-M4F, 168\,MHz,
+1\,MB flash, 192\,KB SRAM). That platform imposes two constraints: firmware
+alongside protection and balancing logic must not allocate dynamically,
+and prediction cost must not grow with the history the operator uses,
+because a battery is monitored for its entire service life and that
+history only accumulates. Our implementation satisfies the first
+directly: freestanding C99, a static pool allocator that reports
+exhaustion rather than overrunning its array, and weights held as
+const arrays in flash. Meeting both puts the accuracy machinery
+inside the device rather than in the cloud: the model runs inside
+the BMS microcontroller itself, the prerequisite for per-device
+monitoring at fleet scale. The focus of this work is not that the model is smaller or faster 
+than the baselines at the evaluated window, but rather that its state size does not scale with the window length: 
+fixed at $d_k\times d_v$ per layer, it adds only activation scratch, linear in the number of tokens,
+whereas a quadratic attention buffer grows with the square of the
+context, forcing a larger buffer or a coarser representation of the same
+history. Figure~\ref{fig:overview} shows the target STM32F407ZGT6 board; every on-device
+measurement reported in this section was taken on it.
+
+\subsection{Numerical fidelity across architectures}
+\label{sec:fidelity}
+
+We implement the full multi-scale model. We compile the same C source for
+the host and the STM32F407ZGT6 and compare the two outputs on identical
+inputs.
+
+\begin{itemize}
+\item host C against the PyTorch forward: relative error
+  $1.07\times10^{-6}$;
+\item the STM32F407ZGT6 build in software floating point against the host
+  C build on the same input: $12$ ULPs in the 32-bit output
+  ($\mathtt{0xBF42A78B}$ against $\mathtt{0xBF42A797}$), a relative
+  difference of about $10^{-6}$. The two use the same C source, weights,
+  and 16-bit recurrent state; they differ only in the math library
+  (newlib against the host libc), which rounds the exponential and
+  square-root routines differently. The hardware-floating-point build
+  differs by $915$ ULPs ($\mathtt{0xBF42A3F8}$); the deployed build uses
+  software floating point for closer agreement with the host.
+\end{itemize}
+
+\subsection{Quantization}
+
+The fp32 weights occupy 1.85\,MB. Over ten seeds at CALCE SP300, INT8
+reduces this by $73.4\%$ to 504\,KB at no measurable MAE cost ($0.00655$ both,
+R\textsuperscript{2} $0.9951\pm0.0009$ both). The end-of-life error is
+$3.0\pm2.2$ cycles at both fp32 and INT8. Four-bit weights raise MAE by
+$8.7\,\%$ ($0.00712$, R\textsuperscript{2} $0.9947$). These figures follow the same
+per-SP protocol as Table~\ref{tab:tableA}, so the fp32 row reproduces that
+table exactly; the figures above concern quantization only.
+
+
+\subsection{Memory and stack budget}
+
+The deployed build processes one token at a time through all layers, so the
+projections for a whole window are never held in memory at once. A
+non-streaming implementation that keeps every layer's token activations
+for the window and allocates scratch per layer needs about 690\,KB and
+does not fit the 128\,KB of main SRAM. Processing one token
+at a time keeps only the recurrent state and one token's working set
+live; the state is stored as 16-bit integers (24\,KB rather than 48\,KB at
+fp32), the per-token buffers are reused from a fixed pool, the INT8
+weights stay in flash, and the pool is placed in the 64\,KB core-coupled
+memory (CCM). On the STM32F407ZGT6 the measured peak of the runtime pool is
+$57{,}488$\,B ($56.1$\,KB), of which $24$\,KB is the recurrent state and
+the remainder is activation scratch. Static buffers add
+$12$\,KB and the compiler reports about $20$\,KB of stack for the deepest
+call chain, so the whole model needs about $90$\,KB of SRAM, known at
+compile time. The INT8 image occupies $540{,}672$\,B ($528$\,KB) of the
+1\,MB flash. The implementation is non-recursive and allocates nothing at
+run time beyond that fixed pool, a property that safety-related firmware
+reviews specifically require. Consequently, the memory argument can be
+made without relying on any timing measurement.
+
+\subsection{On latency and energy}
+\label{sec:latency}
+
+On the STM32F407ZGT6 clocked at $168\,\mathrm{MHz}$, one inference of the
+full multi-scale INT8 model at the deployed $W{=}64$ window takes
+$17{,}246{,}340$ core cycles measured
+with the DWT cycle counter, i.e.\ $0.103\,\mathrm{s}$. The hard-float
+build takes $17{,}280{,}713$ cycles, $0.2\,\%$ more, and differs from the
+host build by $915$ ULPs (Section~\ref{sec:fidelity}); the software
+floating-point build is the one used for the measurement. Most of the
+kernel is integer INT8 work, so the FPU affects only its small
+floating-point fraction, and the calling-convention overhead of the
+hard-float build offsets that gain. The count is linear in the tokens
+scanned rather than in the square of the window: at $W{=}64$ the three
+branches scan $32$, $16$ and $8$ tokens, i.e.\ $56$ token passes per
+layer ($112$ in the two-layer stack), whereas the $W{=}30$ configuration
+used on NASA, PANASONIC and GOTION pads to $15$, $8$ and $4$ tokens and
+costs roughly half as much. What does not change with the window is the
+state and the weight footprint.
+
+Energy follows from the same count and is clock-invariant: with core
+current $c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference
+of $N$ cycles costs
+\begin{equation}
+E \;=\; c \, V \, N \times 10^{-12}~\mathrm{J}.
+\end{equation}
+At $c = 300\,\mu\mathrm{A}/\mathrm{MHz}$ and $V = 3.3\,\mathrm{V}$ an
+inference costs $1.7\times10^{-2}\,\mathrm{J}$; spread over a
+charge--discharge cycle hours apart, that is an average draw below a
+milliwatt. The energy figure is a core-current estimate, not a
+board-level power measurement, and the deployment argument rests on the
+memory bound rather than on timing.
+
+\subsection{Comparison with an attention model at equal context}
+\label{sec:memctx}
+
+Figure~\ref{fig:board} makes the trade explicit for a model of the
+same depth and width ($H{=}4$, $d_{\text{model}}{=}64$, six layers)
+attending over $L$ tokens, against our fixed 48\,KB state.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_dep_memctx}
+\caption{Working memory against context length for a standard attention
+model of the same depth (six layers) and width ($H{=}4$, $d_{\text{model}}{=}64$);
+both attention terms are drawn against our fixed $48$\,KB recurrent state.}
+\label{fig:board}
+\end{figure}
+
+The two attention terms do not behave alike. The score matrix is
+quadratic but transient: at the $32$ tokens our finest branch actually
+sees, it is $16$\,KB, smaller than our state. The KV cache is linear but
+resident, and each of the six layers holds its own, so it is $96$\,KB at
+those same $32$ tokens---twice our whole state---and it passes the
+state at $L\approx16$. At $L{=}1024$ the score matrix alone reaches
+$16$\,MB, $341\times$ our state.
+
+The argument is therefore not that a linear-attention model is cheaper
+today, but that its cost does not move when the application needs more
+context: ours is the only quantity in the figure that is flat in $L$.
+
+\subsection{Validation scope}
+\label{sec:deploy_limits}
+
+The deployment measurements above are from one STM32F407ZGT6 part at
+room temperature, with a $168\,\mathrm{MHz}$ core clock and a software
+floating-point build. Flash wait states and bus contention are included
+in the cycle count, but board-level power, thermal behaviour, and
+part-to-part variation are not; the energy figure is a core-current
+estimate. The capacity series is taken as given: producing it from the
+raw voltage, current and temperature streams is a separate estimation
+problem and is not modelled here.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presents a battery monitoring loop that operates on the capacity sequence and is built on a 
+recurrent linear-attention backbone. The proposed loop transforms battery health monitoring from 
+cloud-side accuracy benchmarking into a calibrated capability running directly on the device. 
+The backbone is built on a gated DeltaNet-2 layer with a fixed-size matrix state, 
+which occupies only $8$\,KB per layer in the deployed configuration.
+This bounded state footprint is precisely what enables the same model weights to be executed directly on a 
+BMS microcontroller. Degradation is captured at three time scales by patch branches (2/4/8) reading local, regional, 
+and global views. A pinball-trained quantile head outputs
+P2.5/P50/P97.5 in a single forward pass, which conformal calibration on a held-out cell turns into a coverage-verified band.
+We evaluate the proposed framework under the per-SP protocol of PatchFormer and RUL-Mamba on six public datasets 
+spanning LCO, NCA, NCM, and LFP chemistries, with architecture, degradation-state,
+uncertainty, and deployment studies validated under the same protocol discipline. The findings
+are as follows:
+
+\begin{enumerate}
+\item \textbf{Verified edge deployment.} The full multi-scale model runs in
+freestanding C99 on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz). Its C
+implementation matches the PyTorch forward within floating-point rounding.
+The recurrent state is fixed and does not grow with the window. The model
+fits the device within a static footprint known at compile time, and INT8
+quantization brings the weights to $504$\,KB.
+
+\item \textbf{Multi-scale branches with cross-scale exchange.} A
+parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
+per-SP MAE to the cross-scale exchange, concentrated in the
+regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with no
+difference outside them), and the coarse branch's
+representation encodes the degradation stage without supervision.
+
+\item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
+model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
+CALCE, ahead of every generic time-series transformer. It can track non-monotonic capacity recovery rather than
+smoothing it away.
+
+\item \textbf{Calibrated uncertainty in one forward pass.} A single
+pinball-trained model produces P2.5/P50/P97.5 directly, and conformal
+calibration on a held-out cell, using two scalar parameters and no ensembling,
+raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
+
+\item \textbf{Degradation state inside the encoder.} Carrying the accumulated capacity
+loss as a state that conditions the first cross-scale query and producing its per-cycle
+increment from the fused multi-scale representation turns the one-step readout into a
+long-horizon rollout. Launched at the earliest starting point and run to the end of each series,
+it lowers MAE against the same model without the state on every dataset, including CALCE
+($0.167$ to $0.1125$) and GOTION ($1.667$ to $0.459$); the smallest gain is on MIT, where the
+training cells' fade rates span an order of magnitude.
+\end{enumerate}
+
+These results show that on-device feasibility, cross-scale exchange, trajectory
+accuracy, calibrated uncertainty and degradation-state conditioning can be achieved
+together in one model.
+Looking ahead, in terms of deployment, there remains room for further optimization of the INT8 version. Specifically, 
+whether techniques such as mixed-precision or pruning could be employed to further reduce the model's footprint 
+without compromising accuracy.
+
+
+\section*{Data and code availability}
+
+The model code is available at
+\url{https://github.com/wangyuanxty/MultiScaleLinearAttentionNetwork}.
+
+The datasets used in this study are public: CALCE (Center for
+Advanced Life Cycle Engineering, request access), NASA (Prognostics
+Center of Excellence Data Repository), MIT/Stanford
+(data.matr.io/1), PANASONIC, TJU, and GOTION (as distributed with the
+PatchFormer and RUL-Mamba repositories).
+
+\section*{Author contributions}
+
+Yuan Wang: Writing -- original draft, Visualization, Software,
+Methodology, Data curation, Conceptualization. Naiming Xie: Writing --
+review and editing, Validation, Supervision, Conceptualization. Mingshan
+Li: Writing -- review and editing, Validation, Supervision,
+Conceptualization.
+
+
+\section*{Conflict of interest}
+
+The authors declare that they have no known competing financial
+interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+
+\section*{Acknowledgements}
+
+This work was supported by National Key R\verb|&|D Program of China under grant 2026YFE0153500.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs_qrei}
+
+\end{document}
