@@ -1,0 +1,478 @@
+\begin{thebibliography}{58}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Yang et~al.(2025{\natexlab{a}})Yang, Wang, Zhou, Fernandez, and
+  Blaabjerg]{ref_yang_review}
+Kuo Yang, Shunli Wang, Lei Zhou, Carlos Fernandez, and Frede Blaabjerg.
+\newblock A critical review of {AI}-based battery remaining useful life
+  prediction for energy storage systems.
+\newblock \emph{Batteries}, 11\penalty0 (10):\penalty0 376, 2025{\natexlab{a}}.
+\newblock \doi{10.3390/batteries11100376}.
+
+\bibitem[Jiang et~al.(2024)Jiang, Li, Li, Chen, Yan, Lin, Yu, Jiang, Wei, Yan,
+  and Yang]{ref_jiang_bms_review}
+Ming Jiang, Dongjiang Li, Zonghua Li, Zhuo Chen, Qinshan Yan, Fu~Lin, Cheng Yu,
+  Bo~Jiang, Xuezhe Wei, Wensheng Yan, and Yong Yang.
+\newblock Advances in battery state estimation of battery management system in
+  electric vehicles.
+\newblock \emph{Journal of Power Sources}, 612:\penalty0 234781, 2024.
+\newblock \doi{10.1016/j.jpowsour.2024.234781}.
+
+\bibitem[Huang et~al.(2025)Huang, Liu, Zhao, Li, and Li]{ref_rulmamba}
+Jiahui Huang, Lei Liu, Hongwei Zhao, Tianqi Li, and Bin Li.
+\newblock {RUL-Mamba}: Mamba-based remaining useful life prediction for
+  lithium-ion batteries.
+\newblock \emph{Journal of Energy Storage}, 120:\penalty0 116376, 2025.
+\newblock \doi{10.1016/j.est.2025.116376}.
+
+\bibitem[Yi et~al.(2026)Yi, Xiao, Lei, Hu, Wu, Xu, and Ouyang]{ref_omnitie}
+Xuan Yi, Jianmao Xiao, Gang Lei, Xin Hu, Musheng Wu, Bo~Xu, and Chuying Ouyang.
+\newblock Omnitieformer: A tri-branch transformer with cross-scale transfer
+  learning for multi-scale battery life-cycle forecasting.
+\newblock \emph{Applied Energy}, 414:\penalty0 127858, 2026.
+\newblock \doi{10.1016/j.apenergy.2026.127858}.
+
+\bibitem[Wu et~al.(2025)Wu, Zhou, Jo, Saleem, Qu, and Jeong]{ref_wu_qrei2025}
+Lang Wu, Qiang Zhou, Hongki Jo, Muhammad~M. Saleem, Qiang Qu, and Jong-Hyun
+  Jeong.
+\newblock Prognostic-based active battery degradation management in wireless
+  sensor networks for group replacement.
+\newblock \emph{Quality and Reliability Engineering International}, 41\penalty0
+  (3):\penalty0 933--942, 2025.
+\newblock \doi{10.1002/qre.3695}.
+
+\bibitem[Yan et~al.(2019)Yan, Zhang, Zhao, Tang, Niu, and Wang]{ref_ekf_yan}
+Wuzhao Yan, Bo~Zhang, Guangming Zhao, Shijie Tang, Gang Niu, and Xiaofeng Wang.
+\newblock A battery management system with a {Lebesgue}-sampling-based extended
+  {Kalman} filter.
+\newblock \emph{IEEE Transactions on Industrial Electronics}, 66\penalty0
+  (4):\penalty0 3227--3236, 2019.
+\newblock \doi{10.1109/TIE.2018.2842808}.
+
+\bibitem[Lyu et~al.(2017)Lyu, Lai, Ge, Yu, Wang, and Ma]{ref_pf_echem}
+Chao Lyu, Qingzhi Lai, Tengfei Ge, Honghai Yu, Lixin Wang, and Ning Ma.
+\newblock A lead-acid battery's remaining useful life prediction by using
+  electrochemical model in the particle filtering framework.
+\newblock \emph{Energy}, 120:\penalty0 975--984, 2017.
+\newblock \doi{10.1016/j.energy.2016.12.004}.
+
+\bibitem[Sbarufatti et~al.(2017)Sbarufatti, Corbetta, Giglio, and
+  Cadini]{ref_pf_rbf}
+Claudio Sbarufatti, Matteo Corbetta, Marco Giglio, and Francesco Cadini.
+\newblock Adaptive prognosis of lithium-ion batteries based on the combination
+  of particle filters and radial basis function neural networks.
+\newblock \emph{Journal of Power Sources}, 344:\penalty0 128--140, 2017.
+\newblock \doi{10.1016/j.jpowsour.2017.01.105}.
+
+\bibitem[Lui et~al.(2021)Lui, Li, Downey, Shen, Nemani, Ye, VanElzen, and
+  Hu]{ref_pf_lui}
+Yuhang Lui, Meng Li, Allan Downey, Siyuan Shen, Vishnu~Prasad Nemani, Haiying
+  Ye, Cody VanElzen, and Chao Hu.
+\newblock Physics-based prognostics of implantable-grade lithium-ion battery
+  for remaining useful life prediction.
+\newblock \emph{Journal of Power Sources}, 485:\penalty0 229327, 2021.
+\newblock \doi{10.1016/j.jpowsour.2020.229327}.
+
+\bibitem[Zhang et~al.(2024{\natexlab{a}})Zhang, Zhao, and
+  Xiong]{ref_zhang_partial_charge}
+Yongzhi Zhang, Mingyuan Zhao, and Rui Xiong.
+\newblock Online data-driven battery life prediction and quick classification
+  based on partial charging data within 10 min.
+\newblock \emph{Journal of Power Sources}, 594:\penalty0 234007,
+  2024{\natexlab{a}}.
+\newblock \doi{10.1016/j.jpowsour.2023.234007}.
+
+\bibitem[Hochreiter and Schmidhuber(1997)]{ref_lstm_transformer}
+Sepp Hochreiter and J{\"u}rgen Schmidhuber.
+\newblock Long short-term memory.
+\newblock \emph{Neural Computation}, 9\penalty0 (8):\penalty0 1735--1780, 1997.
+\newblock \doi{10.1162/neco.1997.9.8.1735}.
+
+\bibitem[Zhang et~al.(2018)Zhang, Xiong, He, and Pecht]{ref_lstm_rul_zhang}
+Yongzhi Zhang, Rui Xiong, Hongwen He, and Michael~G. Pecht.
+\newblock Long short-term memory recurrent neural network for remaining useful
+  life prediction of lithium-ion batteries.
+\newblock \emph{IEEE Transactions on Vehicular Technology}, 67\penalty0
+  (7):\penalty0 5695--5705, 2018.
+\newblock \doi{10.1109/TVT.2018.2805189}.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+  Kaiser, and Polosukhin]{ref_vaswani}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N. Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~30, pages 5998--6008, 2017.
+\newblock arXiv:1706.03762.
+
+\bibitem[Liu et~al.(2025)Liu, Huang, Zhao, Li, and Li]{ref_patchformer}
+Lei Liu, Jiahui Huang, Hongwei Zhao, Tianqi Li, and Bin Li.
+\newblock Patchformer: A novel patch-based transformer for accurate remaining
+  useful life prediction of lithium-ion batteries.
+\newblock \emph{Journal of Power Sources}, 631:\penalty0 236187, 2025.
+\newblock \doi{10.1016/j.jpowsour.2025.236187}.
+
+\bibitem[Wu et~al.(2021)Wu, Xu, Wang, and Long]{ref_autoformer}
+Haixu Wu, Jiehui Xu, Jianmin Wang, and Mingsheng Long.
+\newblock Autoformer: Decomposition transformers with auto-correlation for
+  long-term series forecasting.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~34, pages 22419--22430, 2021.
+\newblock arXiv:2106.13008.
+
+\bibitem[Zhou et~al.(2022)Zhou, Ma, Wen, Wang, Sun, and Jin]{ref_fedformer}
+Tian Zhou, Ziqing Ma, Qingsong Wen, Xue Wang, Liang Sun, and Rong Jin.
+\newblock {FEDformer}: Frequency enhanced decomposed transformer for long-term
+  series forecasting.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, volume
+  162, pages 27268--27286, 2022.
+\newblock arXiv:2201.12740.
+
+\bibitem[Gu and Dao(2024)]{ref_mamba}
+Albert Gu and Tri Dao.
+\newblock Mamba: Linear-time sequence modeling with selective state spaces.
+\newblock In \emph{First Conference on Language Modeling (COLM)}, 2024.
+
+\bibitem[Hatamizadeh et~al.(2026)Hatamizadeh, Choi, and Kautz]{ref_gdn2}
+Ali Hatamizadeh, Yejin Choi, and Jan Kautz.
+\newblock Gated {DeltaNet-2}: Decoupling erase and write in linear attention,
+  2026.
+\newblock URL \url{https://arxiv.org/abs/2605.22791}.
+\newblock Accepted at NeurIPS 2026.
+
+\bibitem[Klass et~al.(2014)Klass, Behm, and Lindbergh]{ref_svm_klass}
+Viktor Klass, M{\aa}rten Behm, and G{\"o}ran Lindbergh.
+\newblock A support vector machine-based state-of-health estimation method for
+  lithium-ion batteries under electric vehicle operation.
+\newblock \emph{Journal of Power Sources}, 270:\penalty0 262--272, 2014.
+\newblock \doi{10.1016/j.jpowsour.2014.07.116}.
+
+\bibitem[Patil et~al.(2015)Patil, Tagade, Hariharan, Kolake, Song, Yeo, and
+  Doo]{ref_svm_patil}
+Mayank~A. Patil, Piyush Tagade, Krishnan~S. Hariharan, Subramanya~M. Kolake,
+  Taewon Song, Taejung Yeo, and Seokgwang Doo.
+\newblock A novel multistage support vector machine based approach for {Li} ion
+  battery remaining useful life estimation.
+\newblock \emph{Applied Energy}, 159:\penalty0 285--297, 2015.
+\newblock \doi{10.1016/j.apenergy.2015.08.119}.
+
+\bibitem[Wang et~al.(2014)Wang, Zhao, Su, and Ma]{ref_svr_wang}
+Shunli Wang, Li~Zhao, Xiaoping Su, and Peng Ma.
+\newblock Prognostics of lithium-ion batteries based on battery performance
+  analysis and flexible support vector regression.
+\newblock \emph{Energies}, 7\penalty0 (10):\penalty0 6492--6508, 2014.
+\newblock \doi{10.3390/en7106492}.
+
+\bibitem[Guo and He(2022)]{ref_rvm_guo}
+Weimin Guo and Min He.
+\newblock An optimal relevance vector machine with a modified degradation model
+  for remaining useful lifetime prediction of lithium-ion batteries.
+\newblock \emph{Applied Soft Computing}, 124:\penalty0 108967, 2022.
+\newblock \doi{10.1016/j.asoc.2022.108967}.
+
+\bibitem[Zhang et~al.(2024{\natexlab{b}})Zhang, Yuan, Wang, Cheng, and
+  Wang]{ref_zhang_eis_ensemble}
+Shude Zhang, Weiru Yuan, Yingzhou Wang, Shun Cheng, and Jianguo Wang.
+\newblock Early-stage lifetime prediction for lithium-ion batteries: Linear
+  regression--ensemble learning hybrid model based on impedance spectroscopy
+  geometry.
+\newblock \emph{Journal of Power Sources}, 617:\penalty0 235153,
+  2024{\natexlab{b}}.
+\newblock \doi{10.1016/j.jpowsour.2024.235153}.
+
+\bibitem[Rasul et~al.(2026)Rasul, Abbas, Baek, and Kim]{ref_rasul_meas}
+Mohamed J. M.~A. Rasul, Asad Abbas, Jongbok Baek, and Jonghoon Kim.
+\newblock A hybrid ensemble learning framework with uncertainty quantification
+  for state-of-health estimation in lithium-ion batteries.
+\newblock \emph{Measurement}, 266:\penalty0 120528, 2026.
+\newblock \doi{10.1016/j.measurement.2026.120528}.
+
+\bibitem[Li et~al.(2019)Li, Zhang, Wang, and Dong]{ref_lstm_elman_li}
+Xueyi Li, Long Zhang, Zhenpo Wang, and Peng Dong.
+\newblock Remaining useful life prediction for lithium-ion batteries based on a
+  hybrid model combining the long short-term memory and {Elman} neural
+  networks.
+\newblock \emph{Journal of Energy Storage}, 21:\penalty0 510--518, 2019.
+\newblock \doi{10.1016/j.est.2018.12.017}.
+
+\bibitem[Song et~al.(2018)Song, Li, Peng, and Liu]{ref_gru_rnn}
+Yongchao Song, Ling Li, Yu~Peng, and Datong Liu.
+\newblock Lithium-ion battery remaining useful life prediction based on
+  {GRU-RNN}.
+\newblock In \emph{2018 12th International Conference on Reliability,
+  Maintainability, and Safety (ICRMS)}, pages 317--322, 2018.
+\newblock \doi{10.1109/ICRMS.2018.00067}.
+
+\bibitem[Catelani et~al.(2021)Catelani, Ciani, Fantacci, Patrizi, and
+  Picano]{ref_rnn_catelani}
+Marcantonio Catelani, Lorenzo Ciani, Romano Fantacci, Gabriele Patrizi, and
+  Benedetta Picano.
+\newblock Remaining useful life estimation for prognostics of lithium-ion
+  batteries based on recurrent neural network.
+\newblock \emph{IEEE Transactions on Instrumentation and Measurement},
+  70:\penalty0 1--11, 2021.
+\newblock \doi{10.1109/TIM.2021.3057786}.
+
+\bibitem[Zhu et~al.(2022)Zhu, Yang, Liu, and Gao]{ref_cnn_bilstm}
+Zhenyu Zhu, Qing Yang, Xin Liu, and Dexin Gao.
+\newblock Attention-based {CNN-BiLSTM} for {SOH} and {RUL} estimation of
+  lithium-ion batteries.
+\newblock \emph{Journal of Algorithms and Computational Technology}, 16, 2022.
+\newblock \doi{10.1177/17483026221130598}.
+
+\bibitem[Li et~al.(2023)Li, Han, Zhang, Li, Rao, Liao, and Yan]{ref_tcn_lstm}
+Chuan Li, Xu~Han, Qing Zhang, Miao Li, Zhonghao Rao, Wangbin Liao, and Zhuo
+  Yan.
+\newblock State-of-health and remaining-useful-life estimations of lithium-ion
+  battery based on temporal convolutional network-long short-term memory.
+\newblock \emph{Journal of Energy Storage}, 74:\penalty0 109413, 2023.
+\newblock \doi{10.1016/j.est.2023.109413}.
+
+\bibitem[Cai et~al.(2023)Cai, Li, Zahid, Zheng, Zhang, and
+  Xu]{ref_ceemdan_trans}
+Yunhong Cai, Wei Li, Taimoor Zahid, Chunxian Zheng, Qi~Zhang, and Kun Xu.
+\newblock Early prediction of remaining useful life for lithium-ion batteries
+  based on {CEEMDAN}-transformer-{DNN} hybrid model.
+\newblock \emph{Heliyon}, 9, 2023.
+\newblock \doi{10.1016/j.heliyon.2023.e17754}.
+
+\bibitem[Liu et~al.(2024)Liu, Hu, Zhang, Wu, Wang, Ma, and
+  Long]{ref_itransformer}
+Yong Liu, Tengge Hu, Haoran Zhang, Haixu Wu, Shiyu Wang, Lintao Ma, and
+  Mingsheng Long.
+\newblock {iTransformer}: Inverted transformers are effective for time series
+  forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, pages 1--24, 2024.
+\newblock arXiv:2310.06625.
+
+\bibitem[Nie et~al.(2023)Nie, Nguyen, Sinthong, and Kalagnanam]{ref_patchtst}
+Yuqi Nie, Nam~H. Nguyen, Phanwadee Sinthong, and Jayant Kalagnanam.
+\newblock A time series is worth 64 words: Long-term forecasting with
+  transformers.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, pages 1--16, 2023.
+\newblock arXiv:2211.14730.
+
+\bibitem[Wu et~al.(2023)Wu, Hu, Liu, Zhou, Wang, and Long]{ref_timesnet}
+Haixu Wu, Tengge Hu, Yong Liu, Hang Zhou, Jianmin Wang, and Mingsheng Long.
+\newblock Timesnet: Temporal 2d-variation modeling for general time series
+  analysis.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, pages 1--18, 2023.
+\newblock arXiv:2210.02186.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Wu, Shi, Hu, Luo, Ma, Zhang, and
+  Zhou]{ref_timemixer}
+Shiyu Wang, Haixu Wu, Xiaoming Shi, Tengge Hu, Huakun Luo, Lintao Ma, James~Y.
+  Zhang, and Jun Zhou.
+\newblock Timemixer: Decomposable multiscale mixing for time series
+  forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, pages 1--23, 2024{\natexlab{a}}.
+\newblock arXiv:2405.14616.
+
+\bibitem[Chen et~al.(2024)Chen, Zhang, Cheng, Shu, Wang, Wen, Yang, and
+  Guo]{ref_pathformer}
+Peng Chen, Yingying Zhang, Yunyao Cheng, Yang Shu, Yihang Wang, Qingsong Wen,
+  Bin Yang, and Chenjuan Guo.
+\newblock Pathformer: Multi-scale transformers with adaptive pathways for time
+  series forecasting.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+\newblock arXiv:2402.05956.
+
+\bibitem[Luo and Wang(2024)]{ref_moderntcn}
+Donghao Luo and Xue Wang.
+\newblock {ModernTCN}: A modern pure convolution structure for general time
+  series analysis.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+\newblock Spotlight; OpenReview vpJMJerXHU.
+
+\bibitem[Miao et~al.(2026)Miao, Gao, Yang, and Liang]{ref_miao_meas}
+Yu~Miao, Yang Gao, Yanru Yang, and Yuan Liang.
+\newblock Multi-scale temporal fusion state-space modeling for remaining useful
+  life prediction of lithium-ion batteries.
+\newblock \emph{Measurement}, 292:\penalty0 123687, 2026.
+\newblock \doi{10.1016/j.measurement.2026.123687}.
+
+\bibitem[Yu and Wei(2026)]{ref_yu_meas}
+Difan Yu and Haijun Wei.
+\newblock Signal-quality-aware adaptive prediction for lithium-ion battery
+  remaining useful life under noisy and resource-constrained conditions.
+\newblock \emph{Measurement}, 286:\penalty0 122434, 2026.
+\newblock \doi{10.1016/j.measurement.2026.122434}.
+
+\bibitem[Boros et~al.(2024)Boros, Csan{\'a}dy, Ivkovic, Nagy, Luk{\'a}cs, and
+  M{\'a}rkus]{ref_boros_qrei2024}
+D{\'a}niel Boros, B{\'a}lint~Zsombor Csan{\'a}dy, Iv{\'a}n Ivkovic,
+  L{\'o}r{\'a}nt Nagy, Andr{\'a}s Luk{\'a}cs, and L{\'a}szl{\'o} M{\'a}rkus.
+\newblock Deep learning the {Hurst} parameter of linear fractional processes
+  and assessing its reliability.
+\newblock \emph{Quality and Reliability Engineering International}, 40\penalty0
+  (8):\penalty0 4228--4246, 2024.
+\newblock \doi{10.1002/qre.3641}.
+
+\bibitem[Lipu et~al.(2018)Lipu, Hannan, Hussain, Hoque, Ker, Saad, and
+  Ayob]{ref_lipu_review}
+M.S.~Hossain Lipu, M.A. Hannan, A.~Hussain, M.M. Hoque, P.J. Ker, M.H.M. Saad,
+  and A.~Ayob.
+\newblock A review of state of health and remaining useful life estimation
+  methods for lithium-ion battery in electric vehicles: challenges and
+  recommendations.
+\newblock \emph{Journal of Cleaner Production}, 205:\penalty0 115--133, 2018.
+\newblock \doi{10.1016/j.jclepro.2018.09.065}.
+
+\bibitem[He et~al.(2023)He, Li, Liu, Liu, Guo, Du, Li, and Zou]{ref_he_review}
+Wei He, Ziyang Li, Tong Liu, Zhiyu Liu, Xuan Guo, Junfeng Du, Dongpu Li, and
+  Zhong Zou.
+\newblock Research progress and application of deep learning in remaining
+  useful life, state of health and battery thermal management of lithium
+  batteries.
+\newblock \emph{Journal of Energy Storage}, 70:\penalty0 107868, 2023.
+\newblock \doi{10.1016/j.est.2023.107868}.
+
+\bibitem[Qu et~al.(2026)Qu, Ning, An, Fan, Derr, Xu, and Li]{ref_mamba_survey}
+Haohao Qu, Liangbo Ning, Rui An, Wenqi Fan, Tyler Derr, Xin Xu, and Qing Li.
+\newblock A survey of mamba.
+\newblock \emph{ACM Transactions on Intelligent Systems and Technology},
+  17\penalty0 (5):\penalty0 1--43, 2026.
+
+\bibitem[Wang et~al.(2025)Wang, Kong, Feng, Wang, Yang, Zhao, Wang, and
+  Zhang]{ref_samamba_tsf}
+Zihan Wang, Fanheng Kong, Shi Feng, Ming Wang, Xiaocui Yang, Han Zhao, Daling
+  Wang, and Yifei Zhang.
+\newblock Is mamba effective for time series forecasting?
+\newblock \emph{Neurocomputing}, 619:\penalty0 129178, 2025.
+\newblock \doi{10.1016/j.neucom.2024.129178}.
+
+\bibitem[Li et~al.(2025)Li, Xie, and Li]{ref_grey_hybrid}
+Kailing Li, Naiming Xie, and Hui Li.
+\newblock A hybrid grey approach for battery remaining useful life prediction
+  considering capacity regeneration.
+\newblock \emph{Expert Systems with Applications}, 274:\penalty0 126905, 2025.
+\newblock \doi{10.1016/j.eswa.2025.126905}.
+
+\bibitem[Sapnken et~al.(2026{\natexlab{a}})Sapnken, Wang, Xie, Ntegmi, and
+  Molu]{ref_grey_frac}
+Flavian~Emmanuel Sapnken, Yong Wang, Naiming Xie, Ghislain Junior~Bangoup
+  Ntegmi, and Reagan Jean~Jacques Molu.
+\newblock A novel adaptive weighted fractional-order reverse accumulation grey
+  model for predicting state-of-health in lithium-ion batteries.
+\newblock \emph{Energy 360}, 5:\penalty0 100060, 2026{\natexlab{a}}.
+\newblock \doi{10.1016/j.energ.2026.100060}.
+
+\bibitem[Sapnken et~al.(2025)Sapnken, Wang, Posso, Xie, Noumo, Ntegmi, Molu,
+  and Tamba]{ref_grey_pemfc}
+Flavian~Emmanuel Sapnken, Yong Wang, Fausto Posso, Naiming Xie, Prosper~Gopdjim
+  Noumo, Ghislain Junior~Bangoup Ntegmi, Reagan Jean~Jacques Molu, and
+  Jean~Gaston Tamba.
+\newblock A novel fractional-order heuristic grey model for robust prognostics
+  of {PEMFC} degradation under static and dynamic operating regimes.
+\newblock \emph{Energy 360}, 4:\penalty0 100046, 2025.
+\newblock \doi{10.1016/j.energ.2025.100046}.
+
+\bibitem[Sapnken et~al.(2026{\natexlab{b}})Sapnken, Wang, Posso, Ntegmi, Molu,
+  and Xie]{ref_grey_nn}
+Flavian~Emmanuel Sapnken, Yong Wang, Fausto Posso, Ghislain Junior~Bangoup
+  Ntegmi, Reagan Jean~Jacques Molu, and Naiming Xie.
+\newblock Real-time degradation prognostics for proton exchange membrane fuel
+  cells using a self-adaptive grey neural network model.
+\newblock \emph{Journal of Power Sources}, 688:\penalty0 240651,
+  2026{\natexlab{b}}.
+\newblock \doi{10.1016/j.jpowsour.2026.240651}.
+
+\bibitem[Xu and Xie(2025)]{ref_grey_kalman}
+Zhicun Xu and Naiming Xie.
+\newblock State of charge estimation for lithium battery based on grey {Kalman}
+  filter model.
+\newblock \emph{Journal of Systems Engineering and Electronics}, 36\penalty0
+  (6):\penalty0 1579--1594, 2025.
+\newblock \doi{10.23919/JSEE.2025.000125}.
+
+\bibitem[Li et~al.(2026)Li, Xie, Chen, Dong, and Gu]{ref_grey_iter}
+Kailing Li, Naiming Xie, Nan Chen, Wenjie Dong, and Liudong Gu.
+\newblock Battery degradation prognosis and its health management based on grey
+  iterative modeling.
+\newblock \emph{Engineering Failure Analysis}, 185:\penalty0 110384, 2026.
+\newblock \doi{10.1016/j.engfailanal.2025.110384}.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Zhai, Zhao, Di, and
+  Chen]{ref_wang_pinn}
+Fujin Wang, Zhi Zhai, Zhibin Zhao, Yi~Di, and Xuefeng Chen.
+\newblock Physics-informed neural network for lithium-ion battery degradation
+  stable modeling and prognosis.
+\newblock \emph{Nature Communications}, 15:\penalty0 4332, 2024{\natexlab{b}}.
+\newblock \doi{10.1038/s41467-024-48779-z}.
+
+\bibitem[Wang et~al.(2024{\natexlab{c}})Wang, Peng, Meng, Liu, Peng, and
+  Teodorescu]{ref_wang_pinn_echem}
+Jingrong Wang, Qiao Peng, Jinhao Meng, Tianqi Liu, Jichang Peng, and Remus
+  Teodorescu.
+\newblock A physics-informed neural network approach to parameter estimation of
+  lithium-ion battery electrochemical model.
+\newblock \emph{Journal of Power Sources}, 621:\penalty0 235271,
+  2024{\natexlab{c}}.
+\newblock \doi{10.1016/j.jpowsour.2024.235271}.
+
+\bibitem[Liu et~al.(2026)Liu, Yao, Huang, Jiang, Qiu, and Tang]{ref_liu_pinn}
+Zheng Liu, Linfeng Yao, Wenjing Huang, Yanjun Jiang, Siyuan Qiu, and Xiaofeng
+  Tang.
+\newblock Joint estimation of battery state of health and remaining useful life
+  via degradation encoding and implicit physics-informed neural networks.
+\newblock \emph{Journal of Power Sources}, 692:\penalty0 241124, 2026.
+\newblock \doi{10.1016/j.jpowsour.2026.241124}.
+
+\bibitem[Huang et~al.(2026)Huang, Zhang, and Chen]{ref_huang_pinn}
+Sy~Ruen Huang, Tai~Yuan Zhang, and Sin~Yan Chen.
+\newblock Physics-informed optical convolution and mixture-of-experts learning
+  for noninvasive lithium-ion battery state-of-health estimation.
+\newblock \emph{Journal of Power Sources}, 692:\penalty0 241063, 2026.
+\newblock \doi{10.1016/j.jpowsour.2026.241063}.
+
+\bibitem[He et~al.(2026)He, Tian, Ding, Dong, Wang, Gao, and
+  Jiang]{ref_he_pinn_meas}
+Luyao He, Aina Tian, Tao Ding, Kailang Dong, Yuqin Wang, Yang Gao, and Jiuchun
+  Jiang.
+\newblock Lithium-ion battery state estimation based on adaptive
+  physics-informed neural network of electrochemical model.
+\newblock \emph{Measurement}, 257:\penalty0 118985, 2026.
+\newblock \doi{10.1016/j.measurement.2025.118985}.
+
+\bibitem[Yang et~al.(2025{\natexlab{b}})Yang, Kautz, and Hatamizadeh]{ref_gdn}
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh.
+\newblock Gated delta networks: Improving {Mamba2} with delta rule.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, pages 1--22, 2025{\natexlab{b}}.
+\newblock OpenReview; arXiv:2412.06464.
+
+\bibitem[Saha and Goebel(2007)]{ref_nasa_data}
+Bhaskar Saha and Kai Goebel.
+\newblock Battery data set.
+\newblock NASA Ames Prognostics Data Repository, 2007.
+\newblock https://www.nasa.gov/prognostics-data-repository.
+
+\bibitem[Severson et~al.(2019)Severson, Attia, Jin, Perkins, Jiang, Yang, Chen,
+  Aykol, Herring, Fraggedakis, Bazant, Harris, Chueh, and Braatz]{ref_severson}
+Kristen~A. Severson, Peter~M. Attia, Norman Jin, Nicholas Perkins, Benben
+  Jiang, Zi~Yang, Michael~H. Chen, Muratahan Aykol, Patrick~K. Herring,
+  Dimitrios Fraggedakis, Martin~Z. Bazant, Stephen~J. Harris, William~C. Chueh,
+  and Richard~D. Braatz.
+\newblock Data-driven prediction of battery cycle life before capacity
+  degradation.
+\newblock \emph{Nature Energy}, 4:\penalty0 383--391, 2019.
+\newblock \doi{10.1038/s41560-019-0356-8}.
+
+\bibitem[Zhou et~al.(2025)Zhou, Wang, and Chen]{ref_zhou2025}
+Yuan Zhou, Cong Wang, and Yunxia Chen.
+\newblock Early prediction of lithium-ion battery capacity and remaining useful
+  life based on cycle-consistency learning and an improved transformer.
+\newblock \emph{Journal of Energy Storage}, 134:\penalty0 118147, 2025.
+\newblock \doi{10.1016/j.est.2025.118147}.
+
+\end{thebibliography}
