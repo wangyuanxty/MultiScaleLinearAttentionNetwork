@@ -1395,41 +1395,41 @@ uncertainty, and deployment studies validated under the same protocol discipline
 are as follows:
 
 \begin{enumerate}
-\item \textbf{Verified edge deployment.} The full multi-scale model runs in
-freestanding C99 on an STM32F407ZGT6 (Cortex-M4F, 168\,MHz). Its C
-implementation matches the PyTorch forward within floating-point rounding.
-The recurrent state is fixed and does not grow with the window. The model
-fits the device within a static footprint known at compile time, and INT8
-quantization brings the weights to $504$\,KB.
+\item \textbf{Multi-scale modeling of capacity regeneration and trajectory accuracy.}
+Multi-scale patch branches coupled with per-layer cross-scale exchange track non-monotonic
+capacity recovery rather than smoothing it away. A parameter-matched control on PANASONIC
+attributes a $5.7\,\%$ reduction in per-SP MAE to the cross-scale exchange, concentrated in
+the regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with
+no difference outside them), while the coarse branch's representation encodes the degradation
+stage without supervision. Across all six datasets, the model ranks first in mean per-SP MAE
+on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE, ahead of every generic
+time-series transformer.
 
-\item \textbf{Multi-scale branches with cross-scale exchange.} A
-parameter-matched control on PANASONIC attributes a $5.7\,\%$ reduction in
-per-SP MAE to the cross-scale exchange, concentrated in the
-regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with no
-difference outside them), and the coarse branch's
-representation encodes the degradation stage without supervision.
+\item \textbf{Calibrated interval estimation in one forward pass.} Rather than producing point
+estimates alone, a single pinball-trained model outputs P2.5/P50/P97.5 directly. Conformal
+calibration on a held-out cell, using two scalar parameters and no ensembling, raises empirical
+coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$, providing calibrated risk
+bounds for maintenance decisions.
 
-\item \textbf{Trajectory accuracy across six datasets.} On mean per-SP MAE the
-model ranks first on PANASONIC, TJU, GOTION and MIT and second on NASA and
-CALCE, ahead of every generic time-series transformer. It can track non-monotonic capacity recovery rather than
-smoothing it away.
+\item \textbf{Accumulated capacity-loss state for long-horizon forecasting.} Carrying the
+accumulated capacity loss as an internal degradation state that conditions the first
+cross-scale query and producing its per-cycle increment from the fused multi-scale
+representation turns the one-step readout into a stable long-horizon rollout. Launched at the
+earliest starting point and run to the end of each series, it lowers MAE against the same
+model without the state on every dataset, including CALCE ($0.167$ to $0.1125$) and GOTION
+($1.667$ to $0.459$); the smallest gain is on MIT, where the training cells' fade rates span
+an order of magnitude.
 
-\item \textbf{Calibrated uncertainty in one forward pass.} A single
-pinball-trained model produces P2.5/P50/P97.5 directly, and conformal
-calibration on a held-out cell, using two scalar parameters and no ensembling,
-raises coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
-
-\item \textbf{Degradation state inside the encoder.} Carrying the accumulated capacity
-loss as a state that conditions the first cross-scale query and producing its per-cycle
-increment from the fused multi-scale representation turns the one-step readout into a
-long-horizon rollout. Launched at the earliest starting point and run to the end of each series,
-it lowers MAE against the same model without the state on every dataset, including CALCE
-($0.167$ to $0.1125$) and GOTION ($1.667$ to $0.459$); the smallest gain is on MIT, where the
-training cells' fade rates span an order of magnitude.
+\item \textbf{Fixed-state linear attention for verified edge deployment.} Because the Gated
+DeltaNet-2 linear-attention backbone maintains a fixed-size recurrent state that does not grow
+with the window, the full multi-scale model runs in freestanding C99 on an STM32F407ZGT6
+(Cortex-M4F, 168\,MHz) within a static footprint known at compile time. Its C implementation
+matches the PyTorch forward within floating-point rounding, and INT8 quantization brings the
+weights to $504$\,KB.
 \end{enumerate}
 
-These results show that on-device feasibility, cross-scale exchange, trajectory
-accuracy, calibrated uncertainty and degradation-state conditioning can be achieved
+These results show that multi-scale regeneration modeling, calibrated interval estimation,
+degradation-state long-horizon forecasting, and verified on-device deployment can be achieved
 together in one model.
 Looking ahead, in terms of deployment, there remains room for further optimization of the INT8 version. Specifically, 
 whether techniques such as mixed-precision or pruning could be employed to further reduce the model's footprint 
