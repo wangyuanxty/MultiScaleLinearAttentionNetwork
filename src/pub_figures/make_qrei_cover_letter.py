@@ -46,7 +46,7 @@ def main() -> None:
 
     add_p(doc, "Editorial Office", bold=True, size=10.0, space_after=1.0)
     add_p(doc, "Quality and Reliability Engineering International", italic=True, size=10.0, space_after=1.0, color=teal)
-    add_p(doc, "13 December 2026", size=10.0, space_after=10.0)
+    add_p(doc, "15 December 2026", size=10.0, space_after=10.0)
 
     add_p(doc, "Dear Editor,", bold=True, size=10.0, space_after=6.0)
 
@@ -76,22 +76,22 @@ def main() -> None:
     )
 
     bullets = [
-        ("Fixed-state linear-attention backbone & MCU verification: ",
-         "Built on Gated DeltaNet-2, the encoder maintains a constant-size recurrent state (8 KB per layer) "
-         "regardless of context length and is verified in freestanding C99 on an STM32F407ZGT6 microcontroller "
-         "(90 KB static SRAM, 504 KB INT8 weights, 0.103 s per inference, and 12 ULPs agreement with host C)."),
         ("Multi-scale exchange & interpretable stage awareness: ",
          "Three parallel patch branches (2/4/8) exchange coarse stage-query context at every layer, lowering "
-         "regeneration-segment MAE while unsupervisedly encoding early/mid/late life stages (93.2% linear separability)."),
+         "regeneration-segment MAE while unsupervisedly encoding early/mid/late life stages (93.2% linear separability), "
+         "and ranking #1 on four and top-2 on all six public benchmarks spanning four chemistries "
+         "(LCO, NCA, NCM, LFP; up to 27 Ah cells) in one-step MAE."),
         ("Single-pass calibrated prediction intervals: ",
          "A pinball-trained quantile head paired with split conformalized quantile regression (CQR) outputs calibrated "
          "95% intervals (93.5% ± 0.9% empirical coverage across 10 seeds) in one forward pass, directly supporting "
          "conservative P2.5 EOL replacement policies without ensembling."),
         ("Long-horizon degradation-state rollout: ",
          "An explicit, irreversible internal capacity-loss state trained on multi-step targets suppresses self-fed "
-         "rollout drift, lowering full-horizon rollout MAE by 1.2×–7.7× across all six public benchmarks spanning "
-         "four chemistries (LCO, NCA, NCM, LFP; up to 27 Ah cells), while ranking #1 on four and top-2 on all six "
-         "datasets in one-step MAE."),
+         "rollout drift, lowering full-horizon rollout MAE by 1.2×–7.7× across all six benchmarks."),
+        ("Fixed-state linear-attention backbone & MCU verification: ",
+         "Built on Gated DeltaNet-2, the encoder maintains a constant-size recurrent state (8 KB per layer) "
+         "regardless of context length and is verified in freestanding C99 on an STM32F407ZGT6 microcontroller "
+         "(90 KB static SRAM, 504 KB INT8 weights, 0.103 s per inference, and 12 ULPs agreement with host C)."),
     ]
     for lead, body in bullets:
         p = doc.add_paragraph(style="List Bullet")

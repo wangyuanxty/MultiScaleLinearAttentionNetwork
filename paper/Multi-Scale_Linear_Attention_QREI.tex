@@ -55,9 +55,10 @@
   \textbf{Abstract}
 \end{center}
 \vspace{2pt}
-{\small\noindent For battery fleets, maintenance and replacement decisions require several capabilities: 
-on-device accuracy within memory budgets, reliable long-horizon RUL forecasts through the end-of-life tail, 
-and calibrated uncertainty intervals for explicit risk-cost trade-offs. However,
+{\small\noindent For battery fleets, maintenance and replacement decisions require several capabilities:
+accurate trajectory tracking across non-monotonic capacity regeneration, calibrated uncertainty intervals
+for explicit risk-cost trade-offs, reliable long-horizon RUL forecasts through the end-of-life tail,
+and deterministic on-device execution within memory budgets. However,
 existing prognostics models rarely provide these capabilities simultaneously.
 To address this issue, we propose a deployment-oriented prognostics framework that operates on the capacity sequence.
 We implement a Gated DeltaNet-2-based fixed-state linear-attention backbone and deploy the fully INT8-quantized
