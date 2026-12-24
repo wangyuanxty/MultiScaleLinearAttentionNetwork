@@ -14,7 +14,7 @@ PANELS = [
     ("calce",     "a", "CALCE (CS2_35 · LCO)"),
     ("nasa",      "b", "NASA (B0005 · LCO)"),
     ("panasonic", "c", "PANASONIC (NCA)"),
-    ("tju",       "d", "TJU (CY25_1 · NCM)"),
+    ("tju",       "d", "TJU (CY25_1 · NCM+NCA)"),
     ("gotion",    "e", "GOTION (Cell01 · LFP)"),
     ("mit",       "f", "MIT/Stanford (LFP)"),
 ]
@@ -45,16 +45,18 @@ def main() -> None:
         y_all = np.concatenate([full, pred, [eol]])
         ymin, ymax = float(y_all.min()), float(y_all.max())
         yr = max(ymax - ymin, 1e-3)
-        ax.set_ylim(ymin - 0.08 * yr, ymax + 0.19 * yr)
+        ax.set_ylim(ymin - 0.08 * yr, ymax + 0.24 * yr)
         ax.set_xlim(-0.02 * len(full), 1.02 * len(full))
 
+        tight_sp = (sps[1] - sps[0]) / max(len(full), 1) < 0.14 if len(sps) > 1 else False
         for i_sp, sp in enumerate(sps):
             ax.axvline(sp, color=FOREST, lw=0.72, ls="--", alpha=0.82, zorder=1)
             lbl = f"SP{sp}" if i_sp == 0 else f"{sp}"
+            y_pos = ymax + (0.115 * yr if (tight_sp and i_sp % 2 == 1) else 0.215 * yr)
             ax.text(
-                sp, ymax + 0.16 * yr, lbl,
-                ha="center", va="top", fontsize=5.7, color=FOREST,
-                bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.92),
+                sp, y_pos, lbl,
+                ha="center", va="top", fontsize=5.5, color=FOREST,
+                bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.94),
                 zorder=5,
             )
 

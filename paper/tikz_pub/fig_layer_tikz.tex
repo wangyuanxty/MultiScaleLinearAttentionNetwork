@@ -66,14 +66,21 @@
 \draw[arr] (cq) -- (nq); \draw[arr] (ck) -- (nk);
 
 % ------------------------------------------------------------
-% MIDDLE-BOTTOM BUS: Shared F_proj -> alpha_t, b_t, w_t
+% MIDDLE-BOTTOM BUS: Three SEPARATE gate projections -> alpha_t, b_t, w_t
 % Ordered top-to-bottom (Decay -> Erase -> Write) and routed
 % strictly BELOW S_{t-1} and diag(alpha_t) bottom (y=29.5)
 % with zero wire-wire or wire-box collisions
 % ------------------------------------------------------------
-\node[blk, draw=cOchre, fill=cOchreBg!60, minimum width=16.5mm, minimum height=14.8mm] (fproj) at (26.2, 19.2)
-  {$F_{\mathrm{proj}}$\\[-1pt]\fontsize{5.1}{5.9}\selectfont shared gate\\[-1pt]\fontsize{5.1}{5.9}\selectfont projection};
-\draw[arr] (14.2, 33.5) |- (fproj.west);
+\node[blk, draw=cOchre, fill=cOchreBg!60, minimum width=17.5mm, minimum height=4.8mm] (pf) at (26.2, 24.4)
+  {\fontsize{5.3}{6.1}\selectfont $f_{\mathrm{proj}}$ (2-layer)};
+\node[blk, draw=cOchre, fill=cOchreBg!60, minimum width=17.5mm, minimum height=4.5mm] (pb) at (26.2, 19.2)
+  {\fontsize{5.3}{6.1}\selectfont $\mathbf{W}_b\,(64\!\to\!64)$};
+\node[blk, draw=cOchre, fill=cOchreBg!60, minimum width=17.5mm, minimum height=4.5mm] (pw) at (26.2, 14.2)
+  {\fontsize{5.3}{6.1}\selectfont $\mathbf{W}_w\,(64\!\to\!128)$};
+
+\draw[arr] (14.2, 33.5) |- (pf.west);
+\draw[arr] (14.2, 33.5) |- (pb.west);
+\draw[arr] (14.2, 33.5) |- (pw.west);
 
 \node[blk, draw=cOchre, fill=white, minimum width=24.0mm, minimum height=4.8mm] (ga) at (50.0, 24.4)
   {\fontsize{5.4}{6.2}\selectfont Decay $\boldsymbol{\alpha}_t = \exp(\mathbf{g}_t)$};
@@ -82,9 +89,9 @@
 \node[blk, draw=cOchre, fill=white, minimum width=24.0mm, minimum height=4.5mm] (gw) at (50.0, 14.2)
   {\fontsize{5.6}{6.4}\selectfont Write $\mathbf{w}_t = \sigma(\cdot)$};
 
-\draw[oarr] (fproj.east) |- (ga.west);
-\draw[oarr] (fproj.east) -- (gb.west);
-\draw[oarr] (fproj.east) |- (gw.west);
+\draw[oarr] (pf.east) -- (ga.west);
+\draw[oarr] (pb.east) -- (gb.west);
+\draw[oarr] (pw.east) -- (gw.west);
 
 % ------------------------------------------------------------
 % OUTER BOTTOM SKIP BUS: SiLU output gate g_proj(x_t)
@@ -98,8 +105,8 @@
 % ------------------------------------------------------------
 \draw[draw=cTeal, fill=cTealBg!35, densely dashed, line width=0.8pt, rounded corners=3pt]
   (73.5, 7.8) rectangle (139.0, 61.8);
-\node[anchor=north west, font=\fontsize{5.9}{6.8}\selectfont\bfseries, text=cTeal] at (75.0, 60.5)
-  {Fixed-Size State ($\mathbf{S}_t \in \mathbb{R}^{4\times 16\times 32} = 8$\,KB/layer, zero growth)};
+\node[anchor=north west, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=cTeal] at (74.6, 60.5)
+  {Fixed-Size State ($\mathbf{S}_t \in \mathbb{R}^{4\times 16\times 32} = 8$\,KB fp32 / $4$\,KB int16)};
 
 % Prev state S_{t-1}: y in [29.5, 37.5]
 \node[blk, draw=cTeal, fill=cTealBg!85, minimum width=9.8mm, minimum height=8.0mm] (sprev) at (80.5, 33.5)
@@ -112,7 +119,7 @@
 % Erase + Write Delta rule step: x in [104.7, 125.7], y in [26.25, 40.75]
 \node[blk, draw=cTeal, fill=white, minimum width=21.0mm, minimum height=14.5mm] (supd) at (115.2, 33.5)
   {\fontsize{5.5}{6.3}\selectfont Erase \& Write:\\[1pt]
-   \fontsize{5.2}{6.0}\selectfont $(\mathbf{I}{-}\mathbf{k}_t(\mathbf{b}_t{\odot}\mathbf{k}_t)^\top)$\\[0.5pt]
+   \fontsize{5.2}{6.0}\selectfont $(\mathbf{I}{-}(\mathbf{b}_t{\odot}\mathbf{k}_t)\mathbf{k}_t^\top)$\\[0.5pt]
    \fontsize{5.2}{6.0}\selectfont $+\,\mathbf{k}_t(\mathbf{w}_t{\odot}\mathbf{v}_t)^\top$};
 
 % Updated state S_t: y in [29.5, 37.5]

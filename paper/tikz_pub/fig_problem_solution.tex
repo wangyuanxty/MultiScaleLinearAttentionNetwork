@@ -66,7 +66,7 @@
 \node[anchor=east, font=\fontsize{6.6}{7.6}\selectfont, text=cInk] at (41.9, 51.4) {PANASONIC};
 
 \draw[fill=cOchreBg!55, draw=cOchre!60, line width=0.50pt, rounded corners=2pt] (2.4, 39.4) rectangle (43.1, 46.6);
-\node[anchor=west, font=\fontsize{7.0}{8.0}\selectfont\bfseries, text=cOchre!85!black] at (3.6, 43.0) {NCM};
+\node[anchor=west, font=\fontsize{7.0}{8.0}\selectfont\bfseries, text=cOchre!85!black] at (3.6, 43.0) {NCM+NCA};
 \node[anchor=east, font=\fontsize{6.6}{7.6}\selectfont, text=cInk] at (41.9, 43.0) {TJU};
 
 \draw[fill=cTerraBg!55, draw=cTerra!50, line width=0.50pt, rounded corners=2pt] (2.4, 31.0) rectangle (43.1, 38.2);
@@ -121,11 +121,11 @@
 \draw[fill=cPanelBg, draw=cBorder, line width=0.50pt, rounded corners=2.2pt]
   (52.8, 12.2) rectangle (130.5, 19.8);
 \node[font=\fontsize{6.8}{7.8}\selectfont\bfseries, text=cInk, align=center] at (91.65, 16.0)
-  {Multi-Scale GDN-2 ($P{=}2/4/8$) · Stage Query · Loss State $L_t$};
+  {Multi-Scale GDN-2 Backbone ($P{=}2/4/8$) · Stage Query};
 
 % 4 uniform enlarged hardware verification pills
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont static pool};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {504\,KB INT8\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont $-73.4\%$ flash};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont total budget};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {504\,KB W8\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 528\,KB flash};
 \node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {0.10\,s / inf.\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 17.2M cycles};
 \node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {12 ULPs\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont vs.\ host C99};
 
@@ -139,20 +139,20 @@
 \draw[stage] (137.8, 0) rectangle (183.0, 79);
 \StageHeader{137.8}{45.2}{3}{Outputs \& Policy}
 
-% Card 1: One-Step SOH Tracking (y = 48.2..67.6)
+% Card 1: One-Step SOH (deployed STM32 backbone)
 \draw[subcard, fill=cTealBg!50, draw=cTeal!65] (140.2, 48.2) rectangle (180.6, 67.6);
-\node[font=\fontsize{8.0}{10.0}\selectfont\bfseries, text=cTeal, align=center] at (160.4, 57.9)
-  {1.\; One-Step\\SOH Tracking};
+\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cTeal, align=center] at (160.4, 57.9)
+  {1.\; One-Step SOH\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (STM32 backbone)};
 
-% Card 2: Long-Horizon Rollout (y = 25.5..44.9)
-\draw[subcard, fill=cOchreBg!50, draw=cOchre!75] (140.2, 25.5) rectangle (180.6, 44.9);
-\node[font=\fontsize{8.0}{10.0}\selectfont\bfseries, text=cOchre!85!black, align=center] at (160.4, 35.2)
-  {2.\; Long-Horizon\\Rollout ($L_t$)};
+% Card 2: 95% CQR (UQ extension)
+\draw[subcard, fill=cSteelBg!50, draw=cSteel!65] (140.2, 25.5) rectangle (180.6, 44.9);
+\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cSteel, align=center] at (160.4, 35.2)
+  {2.\; 95\% CQR\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (UQ extension)};
 
-% Card 3: 95% CQR & Policy (y = 2.8..22.2)
-\draw[subcard, fill=cSteelBg!50, draw=cSteel!65] (140.2, 2.8) rectangle (180.6, 22.2);
-\node[font=\fontsize{8.0}{10.0}\selectfont\bfseries, text=cSteel, align=center] at (160.4, 12.5)
-  {3.\; 95\% CQR\\\& Policy};
+% Card 3: Long-Horizon Rollout (L_t extension)
+\draw[subcard, fill=cOchreBg!50, draw=cOchre!75] (140.2, 2.8) rectangle (180.6, 22.2);
+\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cOchre!85!black, align=center] at (160.4, 12.5)
+  {3.\; Long-Horizon\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont ($L_t$ extension)};
 
 \end{tikzpicture}
 \end{document}

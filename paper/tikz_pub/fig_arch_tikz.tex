@@ -116,7 +116,7 @@
 
 % Concat spans all three branches cleanly
 \node[blk, fill=cPanelBg, draw=cInk!75, minimum width=8.8mm, minimum height=46mm] (cat) at (97.2, 30.5)
-  {\rotatebox{90}{\fontsize{6.1}{7.0}\selectfont\bfseries Concat Last Token [192]}};
+  {\rotatebox{90}{\fontsize{6.1}{7.0}\selectfont\bfseries Concat Readout [192]}};
 
 \draw[arr] (f_ex2.east) -- (cat.west |- f_ex2.east);
 \draw[arr] (c_g2.east)  -- (cat.west |- c_g2.east);
@@ -143,8 +143,8 @@
   {$\mathbf{W}_q$};
 \draw[qarr] (b_sc) -- (b_wq);
 
-\node[blk, draw=cOchre!80, fill=cOchreBg!35, densely dashed, minimum width=16.5mm, minimum height=5.0mm] (b_lt) at (142.0, 46.8)
-  {\fontsize{5.3}{6.1}\selectfont $+\,\mathbf{W}_{\text{link}}(10L_t)$};
+\node[blk, draw=cOchre!80, fill=cOchreBg!35, densely dashed, minimum width=18.0mm, minimum height=5.0mm] (b_lt) at (142.0, 46.8)
+  {\fontsize{5.0}{5.8}\selectfont $+\,\mathbf{W}_{\text{link}}(10L_t)\text{ (L1)}$};
 \draw[qarr, densely dashed] (b_lt.north) -- (b_wq.south);
 
 \node[blk, draw=cSteel, fill=cSteelBg!65, minimum width=10.5mm, minimum height=6.5mm] (b_ha) at (128.2, 35.5)
@@ -154,7 +154,7 @@
 \draw[arr] (b_ha) -- (b_kv);
 
 \node[blk, draw=cTeal, fill=cTealBg!65, minimum width=14.0mm, minimum height=14.0mm] (b_attn) at (163.5, 46.5)
-  {Single-Query\\[-1pt]Softmax\\[-1pt]\fontsize{5.3}{6.1}\selectfont $O(L)$ readout};
+  {Per-Pos.\\[-1pt]Softmax\\[-1pt]\fontsize{5.2}{6.0}\selectfont $O(L)$ reweight};
 \draw[qarr] (b_wq.east) -| (153.2, 56.5) |- (156.5, 50.5);
 \node[anchor=south, font=\fontsize{5.5}{6.4}\selectfont\bfseries, color=cOchre!85!black] at (151.0, 56.8) {$\mathbf{q}$};
 \draw[arr] (b_kv.east) -| (153.2, 35.5) |- (156.5, 42.5);
