@@ -1,15 +1,14 @@
-"""Shared publication visual system for Measurement / IEEE / Nature-grade figures."""
+"""Shared publication visual system for publication-grade figures."""
 from __future__ import annotations
 
+import os
 import pathlib
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PAPER_DIR = ROOT / "paper"
-PREVIEW_DIR = pathlib.Path(
-    r"C:\Users\evari\.gemini\antigravity\brain\da22a052-ffd8-4bea-aa13-e5886191fd5e\scratch\fig_previews"
-)
+PREVIEW_DIR = pathlib.Path(os.environ.get("FIG_PREVIEW_DIR", str(pathlib.Path(__file__).resolve().parent / "cache" / "previews")))
 CACHE_DIR = pathlib.Path(__file__).resolve().parent / "cache"
 
 # Double-column and single-column print widths for elsarticle 5p,twocolumn

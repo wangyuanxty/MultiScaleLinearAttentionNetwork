@@ -86,7 +86,7 @@ def main() -> None:
     ax1.plot(x_full[z0:z1], seg_p[z0:z1], color=TEAL, lw=1.05, marker="s", ms=2.2,
              label="Predicted (Ours)", zorder=4)
     ax1.text(
-        0.97, 0.94, f"+{rise_ah:.3f} Ah recovery\n(no overshoot)",
+        0.97, 0.94, f"+{rise_ah:.3f} Ah recovery\n(minimal overshoot)",
         transform=ax1.transAxes, ha="right", va="top", fontsize=6.5, color=TEAL, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#E6F4F1", ec=TEAL, lw=0.45),
     )

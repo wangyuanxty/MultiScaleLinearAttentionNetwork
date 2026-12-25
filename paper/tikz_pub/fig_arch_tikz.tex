@@ -95,7 +95,9 @@
 
 % Distinct token sequence labels on Coarse h_c stream (left of overpass crossings)
 \node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cInk] at (46.8, 28.4) {$\mathbf{h}_c^{(1)}$};
+\node[anchor=north, font=\fontsize{4.4}{5.0}\selectfont, color=cOchre!85!black] at (47.3, 27.6) {tile$\to$32};
 \node[anchor=south, font=\fontsize{5.3}{6.1}\selectfont, color=cInk] at (77.8, 28.4) {$\mathbf{h}_c^{(2)}$};
+\node[anchor=south, font=\fontsize{4.4}{5.0}\selectfont, color=cSteel] at (60.15, 14.6) {tile$\to$32};
 
 % Ochre recurrent-state extraction & vertical exchange to Fine/Mid Stage Exch.
 \draw[qarr] (39.5, 31.3) |- (c_s1.west);
@@ -127,7 +129,7 @@
 \draw[arr] (cat.east) -- (mlp.west);
 
 \node[anchor=north, font=\fontsize{5.5}{6.4}\selectfont, color=cInk, align=center] at (109.8, 20.5)
-  {$\hat{c}_{t+1}$ /\\[-1pt]CQR / $z_t$};
+  {$\hat{z}_{t+1}$ /\\[-1pt]CQR / $z_t$};
 \draw[arr] (mlp.south) -- (109.8, 20.7);
 
 % ============================================================

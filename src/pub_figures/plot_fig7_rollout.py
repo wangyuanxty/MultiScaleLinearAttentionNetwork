@@ -39,7 +39,7 @@ def main() -> None:
         pre_len = min(sp, max(95, int(0.24 * len(truth))))
         x_pre = np.arange(sp - pre_len, sp + 1)
         y_pre = full[sp - pre_len : sp + 1]
-        x_roll = np.arange(sp + 1, sp + len(truth) + 1)
+        x_roll = np.arange(sp, sp + len(truth))
 
         ax.axvspan(x_pre[0], sp, color="#F1F5F9", alpha=0.85, lw=0, zorder=0)
         ax.plot(x_pre, y_pre, color=SLATE, lw=0.95, alpha=0.65, zorder=2)

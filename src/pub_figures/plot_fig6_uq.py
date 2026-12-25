@@ -87,7 +87,7 @@ def main() -> None:
     handles = [
         Line2D([0], [0], color=INK, lw=1.05, label="Measured"),
         Line2D([0], [0], color=TEAL, lw=1.05, label="P50 median"),
-        Patch(facecolor=TEAL_MID, alpha=0.55, edgecolor=TEAL, lw=0.4, label="95% CQR (93.5%±0.9%)"),
+        Patch(facecolor=TEAL_MID, alpha=0.55, edgecolor=TEAL, lw=0.4, label="95% CQR band (seed 42)"),
     ]
     ax.legend(handles=handles, loc="upper right", fontsize=6.2, handlelength=1.4, labelspacing=0.25)
 

@@ -7,12 +7,9 @@
 
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{subcaption}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage[hidelinks]{hyperref}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 \usepackage{xcolor}
 
 % Journal-neutral build: clear elsarticle "Preprint submitted to ..." footer
@@ -27,11 +24,6 @@
 % the identifying repository URL.
 \newif\ifanon
 \ifdefined\anonflag\anontrue\fi
-
-% True column width inside a double-column float: LaTeX's \@dblfloat sets
-% \columnwidth to \textwidth there, so derive the column from the geometry.
-\newlength{\colw}
-\setlength{\colw}{\dimexpr(\textwidth-\columnsep)/2\relax}
 
 % center the "Abstract" heading (elsarticle hardcodes \noindent) and give
 % the abstract paragraph the same first-line indent as the body text
@@ -381,7 +373,9 @@ layer), $A_{\log}$ is the per-head log-rate parameter, $f_{\mathrm{proj}}(\cdot)
 is a separate two-layer linear projection ($64\to 32\to 64$), and
 $\mathbf{d}$ is a learned static per-channel bias. Each layer output passes
 through per-head RMSNorm, a $\mathrm{SiLU}(g_{\mathrm{proj}}(\mathbf{x}_t))$
-output gate, a $128\to 64$ linear projection, a residual connection
+output gate (where $g_{\mathrm{proj}}$ is a two-layer low-rank projection,
+$64\to 32\to 128$, without bias), a $128\to 64$ linear projection with
+$\mathrm{Dropout}_{0.1}$ during training, a residual connection
 ($+\mathbf{x}_t$), and layer RMSNorm. The state
 $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$ is fixed-size and
 updated incrementally, yielding $O(L)$ scan complexity with
@@ -410,10 +404,12 @@ recurrence of one linear-attention layer below.
 \includegraphics[width=0.98\textwidth]{fig_arch_tikz.pdf}\\[2pt]
 \includegraphics[width=0.98\textwidth]{fig_layer_tikz.pdf}
 \caption{Backbone structure. \textbf{Top:} multi-scale linear-attention encoder and cross-scale
-exchange; the window is encoded at patch sizes 2/4/8 with two linear-attention layers per branch,
+exchange; the window is encoded at patch sizes 2/4/8 with two linear-attention layers per branch
+(after Layer~1, all branches are aligned/tiled to $L_p{=}32$ tokens for exchange and Layer~2),
 the coarse branch's state forms the query of each exchange (per-position softmax reweighting;
-optional degradation-state term $\mathbf{W}_{\mathrm{link}}(10L_t)$ is added after $\mathbf{W}_q$ at Layer~1 only), and the
-fused readout concatenates fine/mid final tokens with the mean-pooled coarse branch. \textbf{Bottom:}
+optional degradation-state term $\mathbf{W}_{\mathrm{link}}(10L_t)$ is added after $\mathbf{W}_q$ at Layer~1 only),
+the fused readout concatenates single fine/mid tokens with the mean-pooled coarse branch, and the MLP outputs
+standardized $\hat{z}_{t+1}$ before de-normalization. \textbf{Bottom:}
 one linear-attention layer. The input token $\mathbf{x}_t$ is projected to queries, keys, and values
 ($\mathbf{W}_q$: $64\to64$, $\mathbf{W}_k$: $64\to64$, $\mathbf{W}_v$: $64\to128$), each through a
 causal 1-D convolution with SiLU activation (kernel $k{=}4$, with full-vector $L_2$ normalization on $\mathbf{q}_t$ and
@@ -423,7 +419,7 @@ and write ($\mathbf{w}_t$, sigmoid) gates. The gated update
 $(\mathbf{I}-(\mathbf{b}_t\odot\mathbf{k}_t)\mathbf{k}_t^{\top})\operatorname{diag}(\boldsymbol{\alpha}_t)\mathbf{S}_{t-1}+\mathbf{k}_t(\mathbf{w}_t\odot\mathbf{v}_t)^{\top}$
 produces the fixed-size state $\mathbf{S}_t$ ($4\times16\times32$ elements $= 8$\,KB fp32 /
 $4$\,KB int16), read as $\mathbf{o}_t = \mathbf{S}_t^{\top}\mathbf{q}_t$ and passed through
-RMSNorm, a SiLU gate $g_{\mathrm{proj}}(\mathbf{x}_t)$, and Linear $128\to64$ (residual
+RMSNorm, a SiLU gate $g_{\mathrm{proj}}(\mathbf{x}_t)$ (2-layer, $64\to32\to128$), and Linear $128\to64$ with $\mathrm{Dropout}_{0.1}$ (residual
 $+\mathbf{x}_t$ and layer RMSNorm omitted for clarity).}
 \label{fig:arch}
 \end{figure*}
@@ -438,9 +434,12 @@ $8$ for patch sizes $2$, $4$, and $8$ at $W{=}64$, totaling $56$ token passes),
 and the branches are then aligned to the longest length $L_p{=}32$ for the
 cross-scale exchange. In our implementation, this aligned length $L_p{=}32$ is
 retained into Layer~2 (so Layer~2 scans $3\times 32 = 96$ token passes, totaling
-$152$ passes across the two-layer stack), after which readout slices the final $(W{-}1)//2$ fine tokens ($31$ at
-$W{=}64$), the final $(W{-}1)//4$ mid tokens ($15$), and mean-pools the first
-$W//8$ coarse tokens ($8$), discarding the tiled positions. The two length operations differ: aligning tiles
+$152$ passes across the two-layer stack), after which length restoration and readout extract a single 64-D token from
+the fine branch at 0-based index $(W{-}1)//2$ (index $31$ at $W{=}64$, $14$ at $W{=}30$),
+a single 64-D token from the mid branch at index $(W{-}1)//4$ (index $15$ at $W{=}64$,
+$7$ at $W{=}30$), and mean-pool the restored coarse branch of length $W$ (uniform over the
+first $8$ tokens at $W{=}64$, or weights $(8,8,8,6)/30$ over the first $4$ tokens at $W{=}30$),
+discarding all tiled positions. The two length operations differ: aligning tiles
 the whole sequence to the longest token count
 ($[a,b,c]\mapsto[a,b,c,a,b,c]$), whereas restoring a branch to the full
 input length repeats each token ($[a,b,c]\mapsto[a,a,b,b,c,c]$).
@@ -466,14 +465,15 @@ The exchange is additive (residual, no gating) and applied
 per layer. A parameter-matched ablation
 (Section~\ref{sec:ablation}) isolates its contribution: with all three arms
 grown to the same parameter count on PANASONIC, the exchange lowers
-per-SP MAE by $5.7\,\%$ on average ($p=0.049$), winning $23$ of the $30$
-(starting point, seed) pairs, with the gain confined to the regeneration
-segments (Section~\ref{sec:ablation}).
+per-SP MAE by $5.7\,\%$ on average ($p=0.049$, paired Wilcoxon on $10$
+seed-averaged profiles; $8/10$ seeds lower), winning $24$ of the $30$ paired
+(starting point, seed) runs ($p=0.0014$, two-sided sign test), with the gain
+confined to the regeneration segments (Section~\ref{sec:ablation}).
 
 An exploratory representation check (Section~\ref{sec:stages}) examines the
 coarse branch (patch 8) pooled representation via PCA on PANASONIC windows,
-where PC1 captures $99.2\,\%$ of variance and a linear probe achieves
-$93.2\,\%$ three-stage separability into early/mid/late terciles.
+where PC1 captures $99.2\,\%$ of variance and an in-sample linear probe achieves $93.2\,\%$ three-stage separability into early/mid/late
+terciles ($93.1\,\%$ shuffled / $92.2\,\%$ unshuffled under 5-fold stratified CV on the 2-D PCA).
 
 \subsection{Readout and training protocol}
 \label{sec:readout}
@@ -587,14 +587,17 @@ During autoregressive inference, $z_t$ is clamped to $[-5, 5]$, the residual $\s
 clipped at the 99.5th percentile of training residuals, the output capacity is clamped to
 $[0, c_0]$, and the state is advanced by Equation~\ref{eq:state-update} only.
 
-Training minimizes five terms computed solely on training-cell segments (no test-segment
-capacity after SP enters any objective): (i)~a one-step normalized residual MAE loss against
-a detached baseline target $\big(c_{t+1}-(c_0 - L_t(1+k)-\beta_t)\big)/\sigma_t$ clipped to $[-5,5]$ (note that this detached baseline omits the $e^{\delta_t}$ factor); (ii)~a
-global tail-rate anchor loss (weight $100$) matching $(1+k)^{\Delta t}$ to the training-cell
-50\%--90\% capacity decay ratio; (iii)~a batch residual-debiasing term (weight $100$) aligning
-mean predicted and true residuals; (iv)~a 20-step rolled trend loss (weight $15$, sampled
-from $4$ starts per batch); and (v)~an end-of-life horizon loss (weight $15$, up to $60$ steps,
-sampled from $2$ starts per batch). The multi-step terms roll Equation~\ref{eq:state-update}
+Training minimizes five terms with no post-SP test data entering any objective:
+terms~(i), (iii), and~(iv) are computed on the per-SP training set (training cells plus
+the test cell's cycles strictly prior to SP), while terms~(ii) and~(v) and the residual
+clip percentile use training cells only. The terms are: (i)~a one-step normalized residual
+MAE loss against a detached baseline target $\big(c_{t+1}-(c_0 - L_t(1+k)-\beta_t)\big)/\sigma_t$
+clipped to $[-5,5]$ (note that this detached baseline omits the $e^{\delta_t}$ factor);
+(ii)~a global tail-rate anchor loss (weight $100$) matching $(1+k)^{\Delta t}$ to the
+training-cell 50\%--90\% cycle-life interval (fraction of sequence length, not SOH);
+(iii)~a batch residual-debiasing term (weight $100$) aligning mean predicted and true
+residuals; (iv)~a 20-step rolled trend loss (weight $15$, sampled from $4$ starts per batch);
+and (v)~an end-of-life horizon loss (weight $15$, up to $60$ steps, sampled from $2$ starts per batch). The multi-step terms roll Equation~\ref{eq:state-update}
 along the true loss trajectory so gradients act on $\delta_t$ and $\beta_t$ over the rollout horizon.
 
 \section{Experiments}
@@ -709,7 +712,9 @@ as well as a benchmark comparison against state-of-the-art results reported on t
 \includegraphics[width=\textwidth]{fig_traj}
 \caption{Capacity prediction on one test cell per
 dataset. Green dashed lines mark the starting points (SPs); red
-dotted lines mark the EOL thresholds.}
+dotted lines mark the EOL thresholds. Predictions prior to SP1 are
+in-sample fits from the SP1 checkpoint (seed~1), while segments after
+SP1 are out-of-sample.}
 \label{fig:traj}
 \end{figure*}
 
@@ -729,10 +734,11 @@ PatchFormer/RUL-Mamba; gray: other baselines.}
 
 \begin{table}[htbp]
 \centering
-\caption{Per-SP one-step-ahead trajectory results, mean $\pm$ std
+\caption{Per-SP one-step-ahead trajectory results, mean $\pm$ sample std ($\mathrm{ddof}=1$)
 over ten seeds (1--10) per SP under the PatchFormer-consistent
 per-SP protocol (a fresh model per (SP, seed)). MAE and RMSE in Ah;
-AE is the ten-seed mean in cycles.}
+AE is the ten-seed mean in cycles. For MIT, TRUL ($406/306/206$) shows the
+integer-truncated mean of the two test cells ($288/525$, $188/425$, $88/325$).}
 \label{tab:tableA}
 \footnotesize
 \setlength{\tabcolsep}{1pt}
@@ -836,7 +842,6 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & RUL-Mamba & 0.0175 &0.9782&11.5& 0.0201 &0.9733&13.1& 0.0245 &0.9605&15.7 \\
   & PatchFormer & \textbf{0.0057} &\textbf{0.9962}&\textbf{0.9}& \textbf{0.0068} &\textbf{0.9951}&\textbf{0.9}& \textbf{0.0081} &\textbf{0.9930}&\textbf{1.0} \\
   & Ours &0.0066&0.9951&3.0&0.0077&0.9932&2.4&0.0091&0.9898&2.4 \\
-\midrule
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -921,8 +926,8 @@ test cells. Both cells contribute only their cycles before SP to
 training, as Section~\ref{sec:protocol} specifies, and the same model per
 (SP, seed) is evaluated on both, so no model is dedicated to a single
 cell. Over the two test cells the model achieves R$^2 \ge 0.9995$ at
-every SP (Table~\ref{tab:tableA}), with mean AE $0.2$ cycles on one test
-cell and $2.0$ on the other (10-seed means), exceeding the published MIT
+every SP (Table~\ref{tab:tableA}), with 10-seed mean AE across the three SPs of $0.33$ cycles on \texttt{batch2\_cell5}
+and $1.70$ cycles on \texttt{batch2\_cell47} ($0.2$ and $2.0$ cycles at SP200), exceeding the published MIT
 result of Zhou et al.\ \cite{ref_zhou2025}
 (R\textsuperscript{2} $0.9902$) under a different protocol (7-step multi-point).
 Against the two self-run baselines on this dataset
@@ -1004,26 +1009,27 @@ therefore architectural rather than capacity.
 Over the whole post-SP trajectory the exchange lowers MAE against the
 no-exchange arm at every starting point, by $7.6\,\%$, $4.9\,\%$ and
 $4.6\,\%$ (paired two-sided Wilcoxon over ten seeds, $p=0.014$ and
-$p=0.037$ at the first two, $p=0.322$ at SP500). Averaged per seed over
-the three starting points it wins $23$ of the $30$ pairs ($p=0.005$,
-sign test) with a $5.7\,\%$ mean reduction ($p=0.049$).
+$p=0.037$ at the first two, $p=0.322$ at SP500). Across all $30$ paired (SP, seed) runs it outperforms the no-exchange arm in
+$24$ of $30$ cases ($p=0.0014$, two-sided sign test), with a $5.7\,\%$ mean
+per-SP MAE reduction ($p=0.049$, paired Wilcoxon on $10$ seed-averaged profiles;
+$8/10$ seeds lower).
 
 That average is dominated by stationary cycles, so we also split the
 metric. A regeneration segment starts at the first cycle of a one-cycle
 capacity rise above 0.004\,Ah and ends when the capacity falls back below
-its pre-rise level; the segments cover $162$--$231$ of the $423$--$623$
+its pre-rise level; the segments cover $162$--$231$ of the $424$--$624$
 post-SP cycles. Inside them the main model has the lowest MAE at every
 starting point against both controls, by $6.1$--$12.7\,\%$ against the
 no-exchange arm and $9.2$--$15.4\,\%$ against the single branch,
 significant in four of the six comparisons. Outside the segments the
-three arms are indistinguishable (within $5\,\%$, all $p \ge 0.43$). The
+three arms are indistinguishable (within $5.4\,\%$, all $p \ge 0.43$). The
 exchange therefore acts on the non-stationary part of the trajectory and
 leaves the stationary part unchanged.
 \begin{table}[htbp]
 \centering
 \caption{Architecture ablation on PANASONIC, under the per-SP protocol of Table~\ref{tab:tableA}.
 All three arms sit within $0.1\,\%$ of the main model's parameter count. MAE in Ah, mean over ten
-seeds. \emph{Segment}: complete regeneration segments ($162$--$231$ of the $423$--$623$ post-SP
+seeds. \emph{Segment}: complete regeneration segments ($162$--$231$ of the $424$--$624$ post-SP
 cycles); \emph{rest}: the remaining cycles. $p$ is the paired two-sided Wilcoxon of
 multi + stage-query against each control; bold marks the lowest segment MAE.}
 \label{tab:ablation}
@@ -1045,6 +1051,18 @@ SP & Zone & single & multi & multi + query & single & multi \\
 \end{tabular}
 \end{table}
 
+\emph{Cross-dataset scope.} Additional parameter-matched per-SP ablations already run on
+CALCE (smooth monotonic fade) and NASA (short $168$-cycle history) clarify where the
+cross-scale exchange helps. On CALCE ($10$ seeds for main vs.\ no-exchange), the two
+arms are statistically neutral across SPs ($0.0066/0.0077/0.0091$\,Ah vs.\ $0.0069/0.0078/0.0088$\,Ah;
+$p=0.322$ at SP300, $p=0.695$ at SP400). On NASA ($10$ seeds across all three arms),
+stage-query lowers mean MAE against no-exchange at SP70 ($0.0076$ vs.\ $0.0080$\,Ah) and
+SP90 ($0.0069$ vs.\ $0.0075$\,Ah) but underperforms at SP50 ($0.0081$ vs.\ $0.0073$\,Ah,
+$p=0.037$; single branch $0.0072$\,Ah), leaving the 3-SP means nearly tied ($0.0075$ vs.\ $0.0076$
+no-exchange and $0.0073$ single branch). Per-layer stage-query therefore delivers its clear,
+statistically significant gain on staircase regeneration-rich profiles (PANASONIC), while
+behaving neutrally on smooth or very short-history regimes.
+
 \subsection{Degradation-stage representation}
 \label{sec:stages}
 
@@ -1052,7 +1070,9 @@ Figure~\ref{fig:regen}(b,c) shows an exploratory PCA projection of the
 coarse-branch pooled representations on PANASONIC windows. Because PC1
 alone captures $99.2\,\%$ of the variance (reflecting the monotonic
 capacity level), early/mid/late-life terciles separate cleanly with a
-$93.2\,\%$ three-stage linear-probe score in 5-fold cross-validation.
+$93.2\,\%$ in-sample three-stage linear-probe score (computed on a single
+full-sequence seed-42 PANASONIC model; 5-fold stratified cross-validation on
+the same 2-D PCA projection gives $93.1\,\%$ shuffled / $92.2\,\%$ unshuffled).
 This confirms that the coarse branch preserves global progression
 information, though it does not constitute a cell-independent stage
 detector.
@@ -1061,7 +1081,7 @@ detector.
 \label{sec:conf}
 
 Table~\ref{tab:quantile} reports the quantile and conformal results on
-CALCE. The P50 estimate has MAE $0.0070\pm0.0006$\,Ah (converting normalized JSON metrics by the CS2\_37/38 span $0.92548$\,Ah). Raw pinball quantiles are miscalibrated. The P2.5--P97.5
+CALCE. The P50 estimate has MAE $0.0070\pm0.0007$\,Ah (converting normalized JSON metrics by the CS2\_37/38 span $0.92548$\,Ah). Raw pinball quantiles are miscalibrated. The P2.5--P97.5
 interval covers only $89.1\%$ of observations against the nominal
 $95\%$, a known failure mode of quantile regression under
 distribution shift. Conformal calibration on a held-out cell
@@ -1086,8 +1106,9 @@ work.
 \centering
 \includegraphics[width=\linewidth]{fig_uq_band}
 \caption{CQR-calibrated P2.5--P97.5 interval on the CALCE test cell
-(shaded band) for a representative seed (seed~1), with the P50 trajectory
-and the measured capacity; Table~\ref{tab:quantile} reports 10-seed means.}
+(shaded band) from a standalone seed~42 run, with the P50 trajectory
+and the measured capacity; Table~\ref{tab:quantile} reports 10-seed means
+across seeds 1--10.}
 \label{fig:uq_band}
 \end{figure}
 
@@ -1095,7 +1116,7 @@ and the measured capacity; Table~\ref{tab:quantile} reports 10-seed means.}
 \centering
 \caption{Uncertainty quantification: pinball quantiles with
 conformalized quantile regression (CQR), CALCE. MAE and interval width
-in Ah.}
+in Ah; subscripts report 10-seed population std ($\mathrm{ddof}=0$).}
 \label{tab:quantile}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -1103,9 +1124,9 @@ in Ah.}
 \toprule
 Metric & Raw pinball & CQR & Target \\
 \midrule
-P50 MAE & 0.0070$_{\pm 0.0006}$ & --- & --- \\
+P50 MAE & 0.0070$_{\pm 0.0007}$ & --- & --- \\
 Coverage (overall) & 0.891$_{\pm 0.014}$ & 0.935$_{\pm 0.009}$ & 0.95 \\
-Interval width & 0.0309 & 0.0390$_{\pm 0.0035}$ & --- \\
+Interval width & 0.0309$_{\pm 0.0033}$ & 0.0390$_{\pm 0.0035}$ & --- \\
 \multicolumn{4}{@{}p{\dimexpr\columnwidth-6pt\relax}@{}}{\footnotesize Ten seed-verified models (mean values; per-SP coverage is not broken out here -- the seed-to-seed spread 0.919--0.951 dominates the per-SP variation).}\\
 \bottomrule
 \end{tabular}
@@ -1130,11 +1151,13 @@ strongest (0.0145), and CALCE, where the parameter-free linear fit is lower (0.1
 50\%-to-90\% fade rates span an order of magnitude, from 0.0023 to 0.0242 per cycle, the launch
 loss is still small, and the constant increment that would have to carry the early trajectory can
 only be weakly identified from the window. Across datasets, the 10-seed rollout MAE exhibits
-substantial variance (coefficient of variation $34\%$--$77\%$, Table~\ref{tab:rollout});
+substantial variance (coefficient of variation $34\%$--$78\%$, Table~\ref{tab:rollout});
 notably, $0/10$ GOTION seeds cross the $21.60$\,Ah EOL threshold within $970$ steps (versus
-$5/10$ on MIT, $7/10$ on NASA, $9/10$ on CALCE, and $10/10$ on PANASONIC and TJU), indicating
-that reducing trajectory drift does not yet guarantee calibrated EOL crossing times across all
-chemistries.
+$5/10$ on MIT, $7/10$ on NASA, $9/10$ on CALCE, and $10/10$ on PANASONIC and TJU). On GOTION,
+this reflects a structural training/evaluation boundary rather than chemistry alone: because
+the two training cells end at $21.70$\,Ah ($>21.60$\,Ah EOL), term~(v) EOL horizon loss has
+zero crossing examples during training, and the $[0,c_0]$ normalized evaluation clamp floors
+predictions at $21.70$\,Ah (though all ten seeds bottomed out between $21.85$ and $23.19$\,Ah).
 
 \begin{table*}[!t]
 \centering
@@ -1173,9 +1196,9 @@ vertical: launch; red dashed horizontal: EOL threshold.}
 
 All main results are aggregated over ten training seeds per
 starting point (seeds 1--10, per-SP protocol,
-Table~\ref{tab:tableA}); the architecture ablation is PANASONIC-only,
-under the same protocol and with parameter-matched arms, so it
-isolates the cross-scale mechanism; the
+Table~\ref{tab:tableA}); the primary segment-split architecture ablation is conducted on PANASONIC
+(with parameter-matched cross-dataset summary checks on CALCE and NASA,
+Section~\ref{sec:ablation}); the
 uncertainty study uses a
 single calibration cell (CS2\_36), with its coverage verified over
 ten training seeds ($93.5\%\pm0.9\%$). \emph{Epoch
@@ -1241,14 +1264,14 @@ STM32F407ZGT6, and compare outputs on an identical test window.
   $1.07\times10^{-6}$;
 \item STM32F407ZGT6 W8A32 (weight-only INT8 storage, 16-bit integer
   recurrent state) built with soft-float ABI (\texttt{-mfloat-abi=soft},
-  confirmed by \texttt{EF\_ARM\_ABI\_FLOAT\_SOFT} and
-  \texttt{\_\_aeabi\_fmul} in the ELF binary) against the matching host
+  confirmed by \texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak SOFT} and
+  \texttt{\_\_aeabi\_\allowbreak fmul} in the ELF binary) against the matching host
   C W8A32+16-bit-state build on the same window: $12$ ULPs in the 32-bit
   output ($\mathtt{0xBF42A78B}$ against $\mathtt{0xBF42A797}$), a
   relative difference of about $10^{-6}$. The two share the same C
   source, weights, and 16-bit recurrent state, differing only in math
   library rounding (newlib against host libc). The hard-float ABI build
-  (\texttt{EF\_ARM\_ABI\_FLOAT\_HARD}) differs by $927$ ULPs
+  (\texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak HARD}) differs by $927$ ULPs
   ($\mathtt{0xBF42A3F8}$, $|\mathtt{0xBF42A797}-\mathtt{0xBF42A3F8}|=\mathtt{0x39F}$);
   the reported build uses the soft-float ABI for closer host agreement.
   Compared directly against the PyTorch fp32 reference on the same window, the
@@ -1343,7 +1366,8 @@ recurrent state ($48$\,KB fp32, $24$\,KB int16, strictly $O(1)$ in $L$).
 $d_{\text{model}}{=}64$): naive materialized attention score matrix
 ($O(L^2)$), total unchunked C working RAM ($44{+}1.375L$\,KB), and the
 fixed six-layer recurrent state ($48$\,KB fp32 / $24$\,KB int16, strictly
-$O(1)$), against the $64$\,KB CCM bank and $128$\,KB main SRAM limits.}
+$O(1)$), against the $64$\,KB CCM pool bank and $192$\,KB total SRAM
+($64$\,KB CCM $+$ $128$\,KB main).}
 \label{fig:board}
 \end{figure}
 
@@ -1352,7 +1376,7 @@ $16$\,KB (and IO-aware tiled softmax methods such as FlashAttention
 \cite{ref_dao_flashattn} avoid materializing the full $L{\times}L$
 matrix on GPU-class hardware), while at $L{=}32$ the deployed CCM pool peaks at $56.1$\,KB (hitting the
 $64$\,KB CCM bank near $L\approx 40$) and total working RAM sits near
-$90$\,KB (hitting the $128$\,KB main SRAM limit near $L\approx 61$ for
+$90$\,KB (hitting the $192$\,KB total SRAM ceiling near $L\approx 108$ for
 unchunked buffers). Note that the \emph{recurrent state} alone is strictly
 $O(1)$ in $L$: if $L$ were extended to $1024$, the naive score matrix would
 reach $16$\,MB and unchunked C working RAM would grow linearly to $1.42$\,MB,
@@ -1397,7 +1421,8 @@ capacity recovery rather than smoothing it away. A parameter-matched control on 
 attributes a $5.7\,\%$ reduction in per-SP MAE to the cross-scale exchange, concentrated in
 the regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with
 no difference outside them), while an exploratory PCA projection shows that the coarse branch preserves
-global progression information ($93.2\%$ linear-probe tercile score). Across all six datasets, the model ranks first in mean per-SP MAE
+global progression information ($93.2\%$ in-sample linear-probe tercile score;
+$93.1\%$ shuffled / $92.2\%$ unshuffled under 5-fold stratified CV). Across all six datasets, the model ranks first in mean per-SP MAE
 on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE, ahead of every generic
 time-series transformer.
 
@@ -1411,9 +1436,11 @@ accumulated capacity loss as an internal degradation state that conditions the f
 cross-scale query and producing its per-cycle increment from the fused multi-scale
 representation turns the one-step readout into a lower-drift long-horizon rollout. Launched at the
 earliest starting point and run to the end of each series, it lowers mean MAE against the
-base model on every dataset, including CALCE ($0.167$ to $0.1125\pm 0.0872$) and GOTION
-($1.667$ to $0.4585\pm 0.1578$), though seed-to-seed variance remains substantial
-(CV $34\%$--$77\%$) and $0/10$ GOTION seeds reach the EOL threshold within $970$ steps.
+base model on every dataset, including CALCE ($0.1670$ to $0.1125\pm 0.0872$) and GOTION
+($1.6672$ to $0.4585\pm 0.1578$), though seed-to-seed variance remains substantial
+(CV $34\%$--$78\%$) and $0/10$ GOTION seeds reach the EOL threshold within $970$ steps
+(owing to the training-cell capacity floor above EOL disabling the EOL horizon loss and
+clamping evaluation outputs at $21.70$\,Ah).
 
 \item \textbf{Fixed-state linear attention for verified edge deployment.} Because the Gated
 DeltaNet-2 linear-attention backbone maintains a fixed-size recurrent state that does not grow

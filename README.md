@@ -19,7 +19,7 @@ src/
   gdn_model.py                  Multi-scale encoder, stage-query exchange, quantile & rollout heads
   load_datasets.py              Dataset loaders (CALCE/NASA/MIT/PANASONIC/TJU/GOTION)
   train_per_sp.py               Per-SP one-step-ahead training (z-score protocol, L1 loss)
-  test_eval_tableA.py           Per-SP trajectory evaluation from checkpoints
+  build_tableA_unbiased.py      Aggregates Table 2 per-SP trajectory results from checkpoints
   test_quantile_uq_seeds.py     10-seed pinball quantile training + split CQR calibration
   train_state_rate_floor_v7c.py 10-seed long-horizon rollout with cumulative loss feature
   export_gdn_weights.py         W8A32 weight export for C deployment
@@ -31,7 +31,7 @@ src/
 paper/
   Multi-Scale_Linear_Attention.tex   Main LaTeX manuscript
   refs.bib                           Verified BibTeX bibliography
-  tikz_pub/                          TikZ vector diagram sources (Figs. 1-3)
+  tikz_pub/                          TikZ vector diagram sources (Figs. 1-2; Fig. 2 = arch + layer)
 ```
 
 Upstream reference implementations (PatchFormer, RUL-Mamba, GatedDeltaNet, etc.) live outside this repository under `reference_repos/` (git-ignored).
@@ -56,8 +56,8 @@ Upstream reference implementations (PatchFormer, RUL-Mamba, GatedDeltaNet, etc.)
 ## Reproduction
 
 ```bash
-# Main backbone: per-SP one-step-ahead training
-python src/train_per_sp.py --dataset calce --seed 42
+# Main backbone: per-SP one-step-ahead training (run from src/ so ../checkpoints resolves inside repo)
+cd src && python train_per_sp.py --dataset calce --seeds 10 --start-seed 1 && cd ..
 
 # 10-seed uncertainty quantification (pinball quantiles + split CQR)
 python src/test_quantile_uq_seeds.py
@@ -66,7 +66,7 @@ python src/test_quantile_uq_seeds.py
 python src/train_state_rate_floor_v7c.py
 
 # Export W8A32 weights for C / STM32F407 deployment
-python src/export_gdn_weights.py
+python src/export_gdn_weights.py --arch ms --quant int8 --from-ckpt checkpoints/per_sp/calce/SP300_seed1.pt --out src/gdn_ms_weights_q8.h
 ```
 
 Checkpoints and raw experiment outputs are stored under `checkpoints/` and `results/` (or `src/results/`).
