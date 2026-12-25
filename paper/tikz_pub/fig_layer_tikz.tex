@@ -55,9 +55,9 @@
 \draw[arr] (14.2, 33.5) |- (wk.west);
 \draw[arr] (14.2, 33.5) |- (wv.west);
 
-\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (cq) at (45.2, 54.6) {Conv1D ($k{=}4$)};
-\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (ck) at (45.2, 47.0) {Conv1D ($k{=}4$)};
-\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.2mm] (cv) at (45.2, 39.8) {Conv1D ($k{=}4$)};
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.5mm] (cq) at (45.2, 54.6) {Conv1D ($k{=}4$)\\[-1pt]\fontsize{4.9}{5.5}\selectfont + SiLU};
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.5mm] (ck) at (45.2, 47.0) {Conv1D ($k{=}4$)\\[-1pt]\fontsize{4.9}{5.5}\selectfont + SiLU};
+\node[blk, draw=cSteel, fill=white, minimum width=14.5mm, minimum height=5.5mm] (cv) at (45.2, 39.8) {Conv1D ($k{=}4$)\\[-1pt]\fontsize{4.9}{5.5}\selectfont + SiLU};
 
 \draw[arr] (wq) -- (cq); \draw[arr] (wk) -- (ck); \draw[arr] (wv) -- (cv);
 

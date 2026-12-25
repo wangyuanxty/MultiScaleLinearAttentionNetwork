@@ -1,88 +1,76 @@
 # Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals
 
-Official code for the accompanying paper (battery SOH/RUL prediction).
+Code and verification artifacts for the accompanying paper on lithium-ion battery capacity trajectory forecasting, calibrated prediction intervals, long-horizon rollout, and microcontroller deployment.
 
 ## Overview
 
-The model is a multi-scale linear-attention architecture for lithium-ion battery
-capacity trajectory and remaining-useful-life (RUL) prediction:
+- **Backbone (`src/gdn_v2.py`, `src/gdn_model.py`)**: Multi-scale Gated DeltaNet-2 encoder with three parallel patch branches (`P = 2, 4, 8`) and fixed-size recurrent matrix states (`48 KB` fp32 / `24 KB` int16 across 6 layers).
+- **Cross-scale exchange**: After every layer, the coarse branch's recurrent state queries the fine and mid branches via per-position softmax reweighting (`O(L)` complexity).
+- **One-step trajectory protocol (`src/train_per_sp.py`)**: Per-start-point sliding-window training and evaluation in z-score standardized capacity space with L1 (MAE) loss, aligned with PatchFormer / RUL-Mamba / OmniTIEFormer conventions.
+- **Uncertainty extension (`src/test_quantile_uq_seeds.py`)**: Single-pass pinball-quantile head (`P2.5 / P50 / P97.5`) paired with split conformalized quantile regression (CQR), evaluated over 10 seeds in PyTorch.
+- **Long-horizon rollout extension (`src/train_state_rate_floor_v7c.py`)**: Optional cumulative capacity-loss feature ($L_t$) with lower-bounded rate modulation ($\delta_t > -1.5\ln 2$) and constant-rate increment ($\beta_t > 0$) across 6 datasets (10 seeds each) in PyTorch.
+- **STM32F407ZGT6 deployment (`src/export_gdn_weights.py`, `src/gdn2_mcu_stream.c`, `src/gdn2_multiscale_stream.c`, `src/mcu_f407/`)**: Freestanding C99 implementation of the main backbone using weight-only INT8 storage (W8A32: `503.5 KB` exported header, `478.4 KB` active weights excluding unused `head_rul`), `int16` recurrent states (`24 KB`), `540,612 B` (`527.9 KB`) soft-float flash image (`535,740 B` / `523.2 KB` hard-float), `56.1 KB` peak CCM RAM heap (`~90 KB` total SRAM), and `12 ULPs` agreement with host C99 (within `4.97e-3` relative to PyTorch fp32).
 
-- **Backbone**: Gated DeltaNet-2 recurrence (fixed-size matrix state, linear time),
-  three parallel branches over patch sizes 2/4/8.
-- **Cross-scale exchange**: stage-query attention — the coarse branch's recurrent state
-  queries the fine/mid branches after every layer.
-- **Physics-consistent rate head** (extension): `r = softplus(w·h) + softplus(γ)·IR`
-  with γ ≥ 0, `Q̂_t = Q_{t-1} − r`, trained in absolute capacity space.
-- **Uncertainty**: pinball-quantile regression with conformalized quantile
-  regression (CQR), one forward pass, P2.5/P50/P97.5.
-- **Deployment**: full C implementation of the linear-attention scan matching PyTorch within
-  floating-point rounding (< 3e-6), fixed 8 KB recurrent state, no dynamic
-  allocation, INT8 at −75% weight memory.
+## Repository Layout
 
-## Repository layout
-
-```
+```text
 src/
-  gdn_v2.py            GDN2Block core (recurrence, scan)
-  gdn_model.py         core model + physics rate head + quantile/CQR
-  load_datasets.py     dataset loaders (CALCE/NASA/MIT/PANASONIC/TJU/GOTION)
-  test_full_train.py   main-model training (multiscale + stage-query, z-score protocol)
-  test_eval_tableA.py  per-SP trajectory evaluation from checkpoints
-  eval_mit_2test.py    MIT two-test-cell evaluation
-  run_ablation.py      architecture/physics ablations
-  test_ablation_robust.py  corrupted-input robustness (drop30/gauss/impulse)
-  test_phys_irhead.py  physics rate-head training + unseen-tail extrapolation
-  test_quantile_uq.py  quantile training + CQR calibration
-  make_figures*.py     paper figure generation
-  export_gdn_weights.py  weight export for the C deployment
-  *.c / *.h            MCU deployment (gdn2_mcu.c scan kernel, verification harnesses)
-
-Upstream reference implementations (PatchFormer, RUL-Mamba, GatedDeltaNet, etc.)
-live outside this repository under `reference_repos/` (git-ignored); clone them
-from their original repositories. Third-party paper markdown conversions live
-under `literature/` (git-ignored, not redistributed).
+  gdn_v2.py                     GDN2Block core (recurrence, causal Conv1D+SiLU, scan)
+  gdn_model.py                  Multi-scale encoder, stage-query exchange, quantile & rollout heads
+  load_datasets.py              Dataset loaders (CALCE/NASA/MIT/PANASONIC/TJU/GOTION)
+  train_per_sp.py               Per-SP one-step-ahead training (z-score protocol, L1 loss)
+  test_eval_tableA.py           Per-SP trajectory evaluation from checkpoints
+  test_quantile_uq_seeds.py     10-seed pinball quantile training + split CQR calibration
+  train_state_rate_floor_v7c.py 10-seed long-horizon rollout with cumulative loss feature
+  export_gdn_weights.py         W8A32 weight export for C deployment
+  gdn2_mcu.h                    MCU tensor and state struct definitions
+  gdn2_mcu_stream.c             Streaming single-layer GDN-2 C99 kernel
+  gdn2_multiscale_stream.c      Multi-scale encoder + stage-query C99 driver
+  mcu_f407/                     STM32F407ZGT6 linker script, startup, firmware ELFs & main
+  pub_figures/                  Publication figure generation scripts (Matplotlib + style)
+paper/
+  Multi-Scale_Linear_Attention.tex   Main LaTeX manuscript
+  refs.bib                           Verified BibTeX bibliography
+  tikz_pub/                          TikZ vector diagram sources (Figs. 1-3)
 ```
 
-Other `test_*.py` / `diag_*.py` files are one-off experiments kept for
-reproducibility; the pipeline-relevant entry points are listed above.
+Upstream reference implementations (PatchFormer, RUL-Mamba, GatedDeltaNet, etc.) live outside this repository under `reference_repos/` (git-ignored).
 
 ## Setup
 
-- Python 3.12, PyTorch ≥ 2.0 with CUDA (CPU works, slower).
+- Python 3.12, PyTorch >= 2.0 (CUDA optional for CPU-only evaluation).
 - `pip install numpy pandas matplotlib scipy scikit-learn openpyxl h5py`
+- For STM32 cross-compilation / binary inspection: `arm-none-eabi-gcc`, `arm-none-eabi-size`, `arm-none-eabi-objdump`.
 
-## Data
+## Datasets
 
-Public datasets used (download and place under `data/` as below; loaders expect
-the standard formats):
-
-| Dataset | Source | Loader |
-|---|---|---|
-| CALCE | Center for Advanced Life Cycle Engineering (request access) | `data/calce/<cell>/` xlsx files |
-| NASA PCoE | [NASA Prognostics Data Repository](https://www.nasa.gov/prognostics-data-repository) | `data/nasa/` |
-| MIT/Stanford | [data.matr.io/1](https://data.matr.io/1/) | `data/mit_stanford/` .mat (v7.3) |
-| PANASONIC | as distributed by OmniTIEFormer / TJU sources | `data/panasonic/` |
-| TJU | as distributed by PatchFormer / RUL-Mamba | `reference_repos/ref_rul_mamba/Data/TJU_Data/` (clone the upstream repo first) |
+| Dataset | Chemistry | Nominal / Test Setup | Loader Path |
+|---|---|---|---|
+| CALCE | LCO | CS2 prismatic cells (`CS2_35/36/37/38`) | `data/calce/` |
+| NASA PCoE | LCO | B0005 / B0006 / B0007 / B0018 | `data/nasa/` |
+| PANASONIC | NCA | Cylindrical cells | `data/panasonic/` |
+| TJU | NCM+NCA | Batch cycling data | `reference_repos/ref_rul_mamba/Data/TJU_Data/` |
+| GOTION | LFP | 27 Ah pouch/prismatic cells | `data/gotion/` |
+| MIT/Stanford | LFP | Severson et al. fast-charging dataset | `data/mit_stanford/` |
 
 ## Reproduction
 
 ```bash
-# Train the main model (multiscale + stage-query, z-score protocol)
-python src/test_full_train.py --dataset calce --seed 42     # calce|nasa|mit|panasonic|tju
+# Main backbone: per-SP one-step-ahead training
+python src/train_per_sp.py --dataset calce --seed 42
 
-# Per-SP trajectory metrics (Table 2 in the paper) from saved checkpoints
-python src/test_eval_tableA.py
+# 10-seed uncertainty quantification (pinball quantiles + split CQR)
+python src/test_quantile_uq_seeds.py
 
-# Physics extension: rate head + unseen-tail extrapolation + robustness
-python src/test_phys_irhead.py
-python src/test_ablation_robust.py
+# 10-seed long-horizon rollout (cumulative capacity-loss extension)
+python src/train_state_rate_floor_v7c.py
 
-# Uncertainty quantification (quantiles + CQR)
-python src/test_quantile_uq.py
+# Export W8A32 weights for C / STM32F407 deployment
+python src/export_gdn_weights.py
 ```
 
-Checkpoints and results are git-ignored (`checkpoints/`, `results/`).
+Checkpoints and raw experiment outputs are stored under `checkpoints/` and `results/` (or `src/results/`).
 
 ## Citation
 
-If you use this code, please cite the paper (link added upon publication).
+If you use this code, please cite the accompanying paper (citation details added upon publication).

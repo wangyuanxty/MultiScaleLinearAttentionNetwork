@@ -125,8 +125,8 @@
 
 % 4 uniform enlarged hardware verification pills
 \node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont total budget};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {504\,KB W8\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 528\,KB flash};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {0.10\,s / inf.\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 17.2M cycles};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {24\,KB state\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 6 layers int16};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {504\,KB W8\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 528\,KB flash};
 \node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {12 ULPs\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont vs.\ host C99};
 
 % Arrow 2 -> 3
@@ -144,15 +144,15 @@
 \node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cTeal, align=center] at (160.4, 57.9)
   {1.\; One-Step SOH\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (STM32 backbone)};
 
-% Card 2: 95% CQR (UQ extension)
+% Card 2: 95% CQR (PyTorch UQ ext.)
 \draw[subcard, fill=cSteelBg!50, draw=cSteel!65] (140.2, 25.5) rectangle (180.6, 44.9);
 \node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cSteel, align=center] at (160.4, 35.2)
-  {2.\; 95\% CQR\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (UQ extension)};
+  {2.\; 95\% CQR\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (PyTorch UQ ext.)};
 
-% Card 3: Long-Horizon Rollout (L_t extension)
+% Card 3: Long-Horizon Rollout (PyTorch L_t ext.)
 \draw[subcard, fill=cOchreBg!50, draw=cOchre!75] (140.2, 2.8) rectangle (180.6, 22.2);
 \node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cOchre!85!black, align=center] at (160.4, 12.5)
-  {3.\; Long-Horizon\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont ($L_t$ extension)};
+  {3.\; Long-Horizon\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (PyTorch $L_t$ ext.)};
 
 \end{tikzpicture}
 \end{document}

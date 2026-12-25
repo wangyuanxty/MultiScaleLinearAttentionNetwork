@@ -1,7 +1,7 @@
 % ============================================================
 % Multi-Scale Linear Attention for On-Device Battery Prognostics with Prediction Intervals
 %
-% Target: Measurement (Elsevier, elsarticle)
+% Journal-neutral preprint (Elsevier elsarticle layout)
 % ============================================================
 \documentclass[final,5p,times,twocolumn]{elsarticle}
 
@@ -15,7 +15,11 @@
 \usepackage{algpseudocode}
 \usepackage{xcolor}
 
-\journal{Measurement}
+% Journal-neutral build: clear elsarticle "Preprint submitted to ..." footer
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{}\let\@evenfoot\@oddfoot}
+\makeatother
 
 % Double-anonymized review build.  Build the review copy with
 %   pdflatex -jobname=<name> "\def\anonflag{}\input{Multi-Scale_Linear_Attention.tex}"
@@ -69,19 +73,19 @@ for On-Device Battery Prognostics with Prediction Intervals}
 \begin{abstract}
 For battery fleets, maintenance and replacement decisions require several capabilities:
 accurate trajectory tracking across non-monotonic capacity regeneration, calibrated uncertainty intervals
-for explicit risk-cost trade-offs, reliable long-horizon RUL forecasts through the end-of-life tail,
+for explicit risk-cost trade-offs, lower-drift long-horizon RUL forecasts through the end-of-life tail,
 and deterministic on-device execution within memory budgets. However,
 existing prognostics models rarely provide these capabilities around a single lightweight backbone.
 To address this issue, we propose a deployment-oriented prognostics framework operating on the capacity sequence.
 The core multi-scale Gated DeltaNet-2 encoder maintains a fixed-size recurrent state ($8$\,KB/layer in fp32;
-$4$\,KB/layer in 16-bit integer storage) and is deployed with weight-only INT8 quantization (W8A32: $504$\,KB of
-weights, $528$\,KB total flash image) in freestanding C99 on an STM32F407ZGT6 microcontroller within $90$\,KB of
-total SRAM, achieving $0.103$\,s inference latency and $12$\,ULPs agreement with host C.
+$4$\,KB/layer in 16-bit integer storage) and is deployed with weight-only INT8 storage (W8A32: $504$\,KB exported /
+$478.4$\,KB active weights, $528$\,KB total flash image) in freestanding C99 on an STM32F407ZGT6 microcontroller
+within $90$\,KB of total SRAM ($56.1$\,KB peak in the $64$\,KB CCM pool), achieving $12$\,ULPs agreement with host C.
 Three patch branches capture local regeneration and global fade through per-layer
 stage-query cross-scale exchange. Two modular extensions are validated on the same encoder backbone in PyTorch:
 a pinball-trained quantile head with conformal calibration yields calibrated one-step prediction intervals in a
 single forward pass ($93.5\%\pm0.9\%$ empirical coverage at nominal $95\%$), and an internal irreversible
-degradation state conditions the first cross-scale query and enables stable long-horizon autoregressive rollout.
+degradation state conditions the first cross-scale query and enables lower-drift long-horizon autoregressive rollout.
 Across six public datasets spanning four chemistries, the backbone ranks first
 in mean one-step MAE on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE among protocol-matched baselines.
 In long-horizon autoregressive rollout, the degradation-state extension reduces MAE by $1.2\times$--$7.7\times$
@@ -159,9 +163,10 @@ raise empirical one-step coverage toward the nominal $95\,\%$ level.
 \item \textbf{Irreversible degradation state for long-horizon rollout (modular extension).}
 We incorporate the accumulated normalized capacity loss as an internal state
 that conditions the first-layer cross-scale query, while the fused multi-scale
-representation predicts two strictly non-negative per-cycle increments. Trained
-with multi-step horizon objectives, this extension turns the one-step readout
-into a stable autoregressive rollout that lowers MAE across all six datasets
+representation predicts a lower-bounded log-rate modulation $\delta_t$ and a strictly positive
+constant-rate increment $\beta_t$. Trained with multi-step horizon objectives,
+this extension turns the one-step readout into a lower-drift autoregressive rollout
+that lowers MAE across all six datasets
 (Section~\ref{sec:rollout}).
 
 \item \textbf{Fixed-state linear-attention backbone and verified MCU deployment.}
@@ -169,9 +174,9 @@ Built on Gated DeltaNet-2 \cite{ref_gdn2}, the encoder maintains a fixed-size
 matrix state ($8$\,KB/layer in fp32; $4$\,KB/layer in 16-bit integer storage)
 that does not grow with window length. The core multi-scale encoder (single
 scalar output) is deployed in freestanding C99 on an STM32F407ZGT6
-(Cortex-M4F, $168$\,MHz) using weight-only INT8 storage (W8A32: $504$\,KB
-weights, $528$\,KB flash image), $90$\,KB total SRAM, and $0.103$\,s latency
-(Section~\ref{sec:deploy}), while the CQR and degradation-state extensions are
+(Cortex-M4F, $168$\,MHz) using weight-only INT8 storage (W8A32: $504$\,KB exported / $478.4$\,KB active
+weights, $528$\,KB flash image), $90$\,KB total SRAM ($56.1$\,KB peak in CCM),
+and $12$\,ULPs agreement with host C (Section~\ref{sec:deploy}), while the CQR and degradation-state extensions are
 validated in PyTorch.
 \end{enumerate}
 
@@ -180,7 +185,7 @@ validated in PyTorch.
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
 \caption{End-to-end prognostics workflow:
 \textbf{(1)} sliding capacity windows $\mathbf{X}_t$ across four chemistries and six benchmarks,
-\textbf{(2)} fixed-state multi-scale GDN-2 backbone deployed in freestanding C99 on an STM32F407ZGT6 microcontroller ($504$\,KB W8 weights, $528$\,KB flash image, $90$\,KB total SRAM, $0.103$\,s/inference), and
+\textbf{(2)} fixed-state multi-scale GDN-2 backbone deployed in freestanding C99 on an STM32F407ZGT6 microcontroller ($504$\,KB exported / $478.4$\,KB active W8 weights, $528$\,KB flash image, $90$\,KB total SRAM, $12$\,ULPs vs.\ host C), and
 \textbf{(3)} deployed one-step SOH output alongside modular PyTorch extensions for single-pass CQR intervals and $L_t$-conditioned long-horizon rollout.}
 \label{fig:overview}
 \end{figure*}
@@ -289,7 +294,7 @@ view, and the two families are sometimes presented as one; we keep
 them apart because the battery-SSM literature above frames
 efficiency as a GPU concern, while the delta-rule family below is
 the technical lineage of our backbone. Linear attention \cite{ref_katharopoulos_linear} replaces the softmax attention map with a recurrent
-matrix state, achieving $O(N)$ complexity (complementing IO-aware tiled softmax approaches such as FlashAttention \cite{ref_dao_flashattn} that reduce memory materialization on GPUs). Gated DeltaNet
+matrix state, achieving $O(L)$ complexity (complementing IO-aware tiled softmax approaches such as FlashAttention \cite{ref_dao_flashattn} that reduce memory materialization on GPUs). Gated DeltaNet
 \cite{ref_gdn} combined the delta rule with learned gating, and
 Gated DeltaNet-2 \cite{ref_gdn2} decoupled channel-wise erase
 and write gates, improving long-context retrieval in language
@@ -355,6 +360,9 @@ $d_v$, the recurrence is
 \end{equation}
 where $\mathbf{q}_t,\mathbf{k}_t \in \mathbb{R}^{d_k}$ and
 $\mathbf{v}_t \in \mathbb{R}^{d_v}$ are query, key, and value vectors
+produced by linear projections $\mathbf{W}_q\,(64\to 64)$,
+$\mathbf{W}_k\,(64\to 64)$, and $\mathbf{W}_v\,(64\to 128)$ followed
+by depthwise causal 1-D convolution ($k{=}4$) with SiLU activation
 (with $\mathbf{q}_t, \mathbf{k}_t$ $L_2$-normalized across the full
 $H d_k = 64$ key vector);
 $\mathbf{b}_t \in \mathbb{R}^{d_k}$ is the channel-wise erase gate and
@@ -376,7 +384,7 @@ through per-head RMSNorm, a $\mathrm{SiLU}(g_{\mathrm{proj}}(\mathbf{x}_t))$
 output gate, a $128\to 64$ linear projection, a residual connection
 ($+\mathbf{x}_t$), and layer RMSNorm. The state
 $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$ is fixed-size and
-updated incrementally, yielding $O(N)$ scan complexity with
+updated incrementally, yielding $O(L)$ scan complexity with
 constant state memory. With $H=4$ heads, $d_k=16$, and $d_v=32$, the total
 state per layer is $H \cdot d_k \cdot d_v \cdot 4$ bytes $= 8$\,KB in fp32
 ($4$\,KB per layer in the 16-bit integer MCU storage of Section~\ref{sec:deploy}).
@@ -404,11 +412,11 @@ recurrence of one linear-attention layer below.
 \caption{Backbone structure. \textbf{Top:} multi-scale linear-attention encoder and cross-scale
 exchange; the window is encoded at patch sizes 2/4/8 with two linear-attention layers per branch,
 the coarse branch's state forms the query of each exchange (per-position softmax reweighting;
-optional degradation-state term $\mathbf{W}_{\mathrm{link}}(10L_t)$ enters at Layer~1 only), and the
+optional degradation-state term $\mathbf{W}_{\mathrm{link}}(10L_t)$ is added after $\mathbf{W}_q$ at Layer~1 only), and the
 fused readout concatenates fine/mid final tokens with the mean-pooled coarse branch. \textbf{Bottom:}
 one linear-attention layer. The input token $\mathbf{x}_t$ is projected to queries, keys, and values
 ($\mathbf{W}_q$: $64\to64$, $\mathbf{W}_k$: $64\to64$, $\mathbf{W}_v$: $64\to128$), each through a
-causal 1-D convolution (kernel $k{=}4$, with full-vector $L_2$ normalization on $\mathbf{q}_t$ and
+causal 1-D convolution with SiLU activation (kernel $k{=}4$, with full-vector $L_2$ normalization on $\mathbf{q}_t$ and
 $\mathbf{k}_t$), while three separate projections ($f_{\mathrm{proj}}$, $\mathbf{W}_b$, $\mathbf{W}_w$)
 generate the decay ($\boldsymbol{\alpha}_t = \exp(\mathbf{g}_t)$), erase ($\mathbf{b}_t$, sigmoid),
 and write ($\mathbf{w}_t$, sigmoid) gates. The gated update
@@ -430,9 +438,9 @@ $8$ for patch sizes $2$, $4$, and $8$ at $W{=}64$, totaling $56$ token passes),
 and the branches are then aligned to the longest length $L_p{=}32$ for the
 cross-scale exchange. In our implementation, this aligned length $L_p{=}32$ is
 retained into Layer~2 (so Layer~2 scans $3\times 32 = 96$ token passes, totaling
-$152$ passes across the two-layer stack), after which length restoration and
-readout slice the fine/mid final patch positions and mean-pool the coarse
-branch. The two length operations differ: aligning tiles
+$152$ passes across the two-layer stack), after which readout slices the final $(W{-}1)//2$ fine tokens ($31$ at
+$W{=}64$), the final $(W{-}1)//4$ mid tokens ($15$), and mean-pools the first
+$W//8$ coarse tokens ($8$), discarding the tiled positions. The two length operations differ: aligning tiles
 the whole sequence to the longest token count
 ($[a,b,c]\mapsto[a,b,c,a,b,c]$), whereas restoring a branch to the full
 input length repeats each token ($[a,b,c]\mapsto[a,a,b,b,c,c]$).
@@ -442,15 +450,14 @@ recurrent state, which compresses the degradation history, is projected
 to a query vector of width $d_q = 32$, and the fine and mid branch
 sequences provide keys and values. For branch
 $\mathbf{h}_a$ with the coarse state $\mathbf{S}_c$,
-\begin{equation}
+\begin{align}
 \label{eq:stagequery}
-\mathbf{q} \;=\; \mathbf{W}_q \operatorname{vec}(\mathbf{S}_c) \in \mathbb{R}^{d_q},
+\mathbf{q} &= \mathbf{W}_q \operatorname{vec}(\mathbf{S}_c) \in \mathbb{R}^{d_q},
 \qquad
-\alpha_t \;=\; \frac{\exp\!\big(\mathbf{k}_t^{\top}\mathbf{q}/\sqrt{d_q}\big)}
-{\sum_{s} \exp\!\big(\mathbf{k}_s^{\top}\mathbf{q}/\sqrt{d_q}\big)},
-\qquad
-\mathbf{h}_a'[t] \;=\; \mathbf{h}_a[t] \;+\; \alpha_t\,\mathbf{v}_t,
-\end{equation}
+\alpha_t = \frac{\exp\!\big(\mathbf{k}_t^{\top}\mathbf{q}/\sqrt{d_q}\big)}
+{\sum_{s} \exp\!\big(\mathbf{k}_s^{\top}\mathbf{q}/\sqrt{d_q}\big)}, \nonumber \\
+\mathbf{h}_a'[t] &= \mathbf{h}_a[t] + \alpha_t\,\mathbf{v}_t,
+\end{align}
 where $\mathbf{k}_t = \mathbf{W}_k \mathbf{h}_a[t] \in \mathbb{R}^{d_q}$ and
 $\mathbf{v}_t = \mathbf{W}_v \mathbf{h}_a[t] \in \mathbb{R}^{d_{\mathrm{model}}}$.
 This performs a per-position softmax reweighting with $O(L)$ cost per layer
@@ -476,19 +483,19 @@ $\mathbf{h}_{t}$ (concatenation of the fine and mid final tokens and the
 mean-pooled coarse branch) is passed through a readout
 \begin{equation}
 \label{eq:head}
-\hat{c}_{t+1}
+\hat{z}_{t+1}
 \;=\; \operatorname{Head}(\mathbf{h}_t)
-\;=\; \mathbf{W}_2\, \mathrm{GELU}(\mathbf{W}_1 \mathbf{h}_t),
+\;=\; \mathbf{W}_2\,\mathrm{Dropout}_{0.1}\!\Big(\mathrm{GELU}(\mathbf{W}_1 \mathbf{h}_t + \mathbf{b}_1)\Big) + b_2,
 \end{equation}
 with $d = 3 \cdot d_{\text{model}} = 192$,
-$\mathbf{W}_1 \in \mathbb{R}^{128 \times d}$, and
-$\mathbf{W}_2 \in \mathbb{R}^{1 \times 128}$. The model is trained
-with the per-window z-score target protocol of PatchFormer and
+$\mathbf{W}_1 \in \mathbb{R}^{128 \times d}$, $\mathbf{b}_1 \in \mathbb{R}^{128}$,
+$\mathbf{W}_2 \in \mathbb{R}^{1 \times 128}$, and $b_2 \in \mathbb{R}$. The model is
+trained with L1 (MAE) loss under the per-window z-score target protocol of PatchFormer and
 RUL-Mamba for baseline comparability: the input window is normalized
 globally with training-cell min--max statistics, the target is
-$(c_{t+1} - \bar{c})/\sigma_c$ with window statistics
-$(\bar{c}, \sigma_c)$, and predictions are de-normalized with the
-same window statistics at evaluation.
+$z_{t+1} = (c_{t+1} - \bar{c})/\sigma_c$ with window statistics
+$(\bar{c}, \sigma_c)$, and predictions are de-normalized via
+$\hat{c}_{t+1} = \bar{c} + \sigma_c \hat{z}_{t+1}$ at evaluation.
 
 \subsection{Uncertainty quantification with conformal calibration}
 \label{sec:quantile}
@@ -503,13 +510,13 @@ with the pinball (quantile) loss \cite{ref_koenker_quantile}
 \begin{equation}
 \begin{split}
 \mathcal{L}_{\text{pin}} &=
-\frac{1}{N}\sum_{i}\sum_{q \in \{0.025,0.5,0.975\}}
-\rho_q\!\left( c_i - \hat{c}_i^{(q)} \right), \\
+\frac{1}{3N}\sum_{i=1}^{N}\sum_{q \in \{0.025,0.5,0.975\}}
+\rho_q\!\left( z_i - \hat{z}_i^{(q)} \right), \\
 &\quad \rho_q(u) = \max(q u, (q-1) u),
 \end{split}
 \end{equation}
-where $c_i$ is the observed capacity, $\hat{c}_i^{(q)}$ is the
-predicted $q$-quantile, and the pinball function $\rho_q$ penalizes
+where $z_i$ is the standardized target capacity, $\hat{z}_i^{(q)}$ is the
+predicted $q$-quantile in z-score space (de-normalized to capacity $c$ before calibration and evaluation), and the pinball function $\rho_q$ penalizes
 under-prediction (when $\hat{c}^{(q)} < c$) by a factor $q$ and
 over-prediction (when $\hat{c}^{(q)} > c$) by $1-q$, so that the minimizer is the conditional
 $q$-quantile. In practice, the P2.5 and P97.5 trajectories crossing the
@@ -551,7 +558,7 @@ L_{t+1} = L_t\left(1 + k\,e^{\delta_t}\right) + \beta_t,
 where $k=\operatorname{softplus}(k_{\mathrm{raw}})$ is one learned scalar, and
 letting $\mathbf{u}_t = [\mathbf{h}_t;\,\log(1+10\max(L_t,0))]$, the two increments are
 parameterized with $\operatorname{softplus}$ to guarantee non-negativity of $\beta_t$ and
-bounded modulation of $\delta_t$:
+lower-bounded smooth rate modulation of $\delta_t$ ($\delta_t > -1.5\ln 2$, unbounded above):
 $\delta_t = 1.5\big(\operatorname{softplus}(\mathbf{w}_\delta^{\top}\mathbf{u}_t + b_\delta) - \ln 2\big)$
 (zero-initialized so $\delta_t=0$ at start) and
 $\beta_t = \operatorname{softplus}(\mathbf{w}_\beta^{\top}\mathbf{u}_t + b_\beta)$
@@ -582,7 +589,7 @@ $[0, c_0]$, and the state is advanced by Equation~\ref{eq:state-update} only.
 
 Training minimizes five terms computed solely on training-cell segments (no test-segment
 capacity after SP enters any objective): (i)~a one-step normalized residual MAE loss against
-a detached baseline target $c_{t+1}-(c_0 - L_t(1+k)-\beta_t)$ clipped to $[-5,5]$; (ii)~a
+a detached baseline target $\big(c_{t+1}-(c_0 - L_t(1+k)-\beta_t)\big)/\sigma_t$ clipped to $[-5,5]$ (note that this detached baseline omits the $e^{\delta_t}$ factor); (ii)~a
 global tail-rate anchor loss (weight $100$) matching $(1+k)^{\Delta t}$ to the training-cell
 50\%--90\% capacity decay ratio; (iii)~a batch residual-debiasing term (weight $100$) aligning
 mean predicted and true residuals; (iv)~a 20-step rolled trend loss (weight $15$, sampled
@@ -800,7 +807,7 @@ Dataset & Method & MAE & R\textsuperscript{2} & AE & MAE & R\textsuperscript{2} 
   & RUL-Mamba & 0.0525 &0.9960&15.2& 0.0552 &0.9946&15.9& 0.0598 &0.9917&15.7 \\
   & Ours &\textbf{0.0476}&\textbf{0.9970}&17.8\;(3.2)$^{\ast}$&\textbf{0.0519}&\textbf{0.9958}&10.1\;(10.9)&\textbf{0.0552}&\textbf{0.9937}&14.9\;(6.3) \\
 \midrule
-\multirow{3}{*}{\shortstack[l]{MIT\\\emph{200/300/400}}} & PatchFormer & 0.0008 &0.9997&\textbf{0.6}& 0.0008 &\textbf{0.9997}&\textbf{0.8}& 0.0009 &0.9995&\textbf{0.4} \\
+\multirow{3}{*}{\shortstack[l]{MIT\\\emph{200/300/400}}} & PatchFormer & 0.0008 &\textbf{0.9997}&\textbf{0.6}& 0.0008 &\textbf{0.9997}&\textbf{0.8}& 0.0009 &0.9995&\textbf{0.4} \\
   & RUL-Mamba & 0.0011 &0.9994&1.4& 0.0016 &0.9991&1.1& 0.0022 &0.9979&1.0 \\
   & Ours &\textbf{0.0005}&\textbf{0.9997}&1.1&\textbf{0.0006}&\textbf{0.9997}&0.9&\textbf{0.0007}&\textbf{0.9996}&1.1 \\
 \midrule
@@ -845,7 +852,7 @@ vs.\ $0.0038$, $p<10^{-3}$ over ten seeds). At SP400, the two are
 indistinguishable ($p=0.12$) and ours leads SP500 by $\sim$4$\times$
 (MAE $0.0041$ vs.\ $0.0167$). Figure~\ref{fig:regen}
 shows the readout following a $0.024$\,Ah local rise
-without overshoot, which is what scheduling around recovery events in
+with minimal overshoot, which is what scheduling around recovery events in
 non-monotonic fleet data requires.
 
 
@@ -854,7 +861,7 @@ non-monotonic fleet data requires.
 \includegraphics[width=\textwidth]{fig_regen_stages.pdf}
 \caption{\textbf{(a)} PANASONIC test cell: full trajectory (left, green bands mark
 regeneration segments) and zoom on the strongest regeneration zone
-(right); the model tracks the local capacity rise without
+(right); the model tracks the local capacity rise with minimal
 overshoot. \textbf{(b)} Coarse-branch (patch 8) pooled representations of
 PANASONIC windows: PCA projection colored by degradation
 stage terciles. \textbf{(c)} Normalized three-stage confusion matrix of a
@@ -1054,14 +1061,14 @@ detector.
 \label{sec:conf}
 
 Table~\ref{tab:quantile} reports the quantile and conformal results on
-CALCE. The P50 estimate has MAE $0.0075\pm0.0007$. Raw pinball quantiles are miscalibrated. The P2.5--P97.5
+CALCE. The P50 estimate has MAE $0.0070\pm0.0006$\,Ah (converting normalized JSON metrics by the CS2\_37/38 span $0.92548$\,Ah). Raw pinball quantiles are miscalibrated. The P2.5--P97.5
 interval covers only $89.1\%$ of observations against the nominal
 $95\%$, a known failure mode of quantile regression under
 distribution shift. Conformal calibration on a held-out cell
 ($n = 869$ windows) lifts coverage to
 $93.5\%\pm0.9\%$ overall (ten training seeds, range
 $91.9$--$95.1\%$), at a modest
-$+25\%$ interval-width cost. The small residual gap to $95\%$
+$+26.2\%$ interval-width cost ($0.0309$\,Ah raw to $0.0390\pm0.0035$\,Ah CQR). The small residual gap to $95\%$
 reflects finite-sample calibration ($n{=}869$) and cross-cell
 distribution drift.
 Figure~\ref{fig:uq_band} shows the calibrated band on the test cell.
@@ -1071,7 +1078,7 @@ translates into an operational policy directly: the simplest
 risk-aware rule is ``schedule replacement at the first cycle where
 the P2.5 trajectory crosses the EOL threshold.'' With CQR the
 $93.5\%\pm0.9\%$ coverage bounds the missed-EOL rate, at the
-$+25\%$ interval width quantified above. Quantifying the associated
+$+26.2\%$ interval width quantified above. Quantifying the associated
 maintenance-cost trade-off under a concrete cost model is left to future
 work.
 
@@ -1079,7 +1086,8 @@ work.
 \centering
 \includegraphics[width=\linewidth]{fig_uq_band}
 \caption{CQR-calibrated P2.5--P97.5 interval on the CALCE test cell
-(shaded band), with the P50 trajectory and the measured capacity.}
+(shaded band) for a representative seed (seed~1), with the P50 trajectory
+and the measured capacity; Table~\ref{tab:quantile} reports 10-seed means.}
 \label{fig:uq_band}
 \end{figure}
 
@@ -1095,9 +1103,9 @@ in Ah.}
 \toprule
 Metric & Raw pinball & CQR & Target \\
 \midrule
-P50 MAE & 0.0075 & --- & --- \\
-Coverage (overall) & 0.891 & 0.935 & 0.95 \\
-Interval width & 0.0334 & 0.0418 & --- \\
+P50 MAE & 0.0070$_{\pm 0.0006}$ & --- & --- \\
+Coverage (overall) & 0.891$_{\pm 0.014}$ & 0.935$_{\pm 0.009}$ & 0.95 \\
+Interval width & 0.0309 & 0.0390$_{\pm 0.0035}$ & --- \\
 \multicolumn{4}{@{}p{\dimexpr\columnwidth-6pt\relax}@{}}{\footnotesize Ten seed-verified models (mean values; per-SP coverage is not broken out here -- the seed-to-seed spread 0.919--0.951 dominates the per-SP variation).}\\
 \bottomrule
 \end{tabular}
@@ -1121,26 +1129,32 @@ strongest (0.0145), and CALCE, where the parameter-free linear fit is lower (0.1
 0.1125). The smallest gain is on MIT, and it is a property of the training cells: their
 50\%-to-90\% fade rates span an order of magnitude, from 0.0023 to 0.0242 per cycle, the launch
 loss is still small, and the constant increment that would have to carry the early trajectory can
-only be weakly identified from the window.
+only be weakly identified from the window. Across datasets, the 10-seed rollout MAE exhibits
+substantial variance (coefficient of variation $34\%$--$77\%$, Table~\ref{tab:rollout});
+notably, $0/10$ GOTION seeds cross the $21.60$\,Ah EOL threshold within $970$ steps (versus
+$5/10$ on MIT, $7/10$ on NASA, $9/10$ on CALCE, and $10/10$ on PANASONIC and TJU), indicating
+that reducing trajectory drift does not yet guarantee calibrated EOL crossing times across all
+chemistries.
 
 \begin{table*}[!t]
 \centering
 \caption{Long-horizon rollout at the earliest starting point of each dataset. MAE in Ah over
 the full horizon; ten seeds for every learned model (base, PatchFormer, RUL-Mamba and
-degradation state); the linear fit is parameter-free. Bold marks the lowest MAE.}
+degradation state); the linear fit is parameter-free. For degradation state, subscripts report
+10-seed population std and \emph{EOL cross.} reports seeds reaching the EOL threshold. Bold marks the lowest mean MAE.}
 \label{tab:rollout}
 \footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{lrrrrr}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrc}
 \toprule
-Dataset (SP, steps) & Base & PatchFormer & RUL-Mamba & Degrad.-state & Linear \\
+Dataset (SP, steps) & Base & PatchFormer & RUL-Mamba & Degrad.-state & Linear & EOL cross. \\
 \midrule
-CALCE (300, 581) & 0.1670 & 0.1906 & 0.1941 & 0.1125 & \textbf{0.1014} \\
-NASA (50, 118) & 0.1257 & 0.1714 & 0.2301 & \textbf{0.0685} & 0.1021 \\
-PANASONIC (300, 624) & 0.2845 & 0.2499 & 0.2910 & \textbf{0.1193} & 0.1269 \\
-TJU (200, 686) & 0.1424 & 0.0277 & 0.0446 & \textbf{0.0186} & 0.0525 \\
-GOTION (450, 970) & 1.6672 & 1.2761 & 1.8022 & \textbf{0.4585} & 2.0132 \\
-MIT (200, 307) & 0.0386 & 0.1368 & \textbf{0.0145} & 0.0309 & 0.0463 \\
+CALCE (300, 581) & 0.1670 & 0.1906 & 0.1941 & 0.1125$_{\pm 0.0872}$ & \textbf{0.1014} & 9/10 \\
+NASA (50, 118) & 0.1257 & 0.1714 & 0.2301 & \textbf{0.0685}$_{\pm 0.0381}$ & 0.1021 & 7/10 \\
+PANASONIC (300, 624) & 0.2845 & 0.2499 & 0.2910 & \textbf{0.1193}$_{\pm 0.0597}$ & 0.1269 & 10/10 \\
+TJU (200, 686) & 0.1424 & 0.0277 & 0.0446 & \textbf{0.0186}$_{\pm 0.0097}$ & 0.0525 & 10/10 \\
+GOTION (450, 970) & 1.6672 & 1.2761 & 1.8022 & \textbf{0.4585}$_{\pm 0.1578}$ & 2.0132 & 0/10 \\
+MIT (200, 307) & 0.0386 & 0.1368 & \textbf{0.0145} & 0.0309$_{\pm 0.0155}$ & 0.0463 & 5/10 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -1234,9 +1248,12 @@ STM32F407ZGT6, and compare outputs on an identical test window.
   relative difference of about $10^{-6}$. The two share the same C
   source, weights, and 16-bit recurrent state, differing only in math
   library rounding (newlib against host libc). The hard-float ABI build
-  (\texttt{EF\_ARM\_ABI\_FLOAT\_HARD}) differs by $915$ ULPs
-  ($\mathtt{0xBF42A3F8}$); the reported build uses the soft-float ABI
-  for closer host agreement. Full-trajectory combined INT8+INT16
+  (\texttt{EF\_ARM\_ABI\_FLOAT\_HARD}) differs by $927$ ULPs
+  ($\mathtt{0xBF42A3F8}$, $|\mathtt{0xBF42A797}-\mathtt{0xBF42A3F8}|=\mathtt{0x39F}$);
+  the reported build uses the soft-float ABI for closer host agreement.
+  Compared directly against the PyTorch fp32 reference on the same window, the
+  combined STM32 W8A32+int16 output ($-0.760369$ vs.\ $-0.764169$) differs by
+  $4.97\times 10^{-3}$ relative error ($\approx 0.50\%$). Full-trajectory combined INT8+INT16
   accuracy verification across all cells is left to future work.
 \end{itemize}
 
@@ -1249,7 +1266,9 @@ fp32 on read inside the C kernel, while 1-D biases, norms, $A_{\log}$,
 and $\mathbf{d}$ remain fp32. No INT8 integer MAC or CMSIS-NN SIMD
 kernel is used. The fp32 weights occupy 1.85\,MB; over ten seeds at
 CALCE SP300 (PyTorch check with INT8 weights and fp32 states), W8A32
-reduces weight storage by $73.4\%$ to 504\,KB at no measurable MAE cost
+reduces exported weight storage by $73.4\%$ to $503.5$\,KB ($504$\,KB rounded;
+note that the exported header includes $25.1$\,KB of unused \texttt{head\_rul} weights,
+leaving $478.4$\,KB of active encoder/readout weights) at no measurable MAE cost
 ($0.00655$ both, R\textsuperscript{2} $0.9951\pm0.0009$ both). The
 end-of-life error is $3.0\pm2.2$ cycles at both fp32 and INT8. Four-bit
 weights raise MAE by $8.7\,\%$ ($0.00712$, R\textsuperscript{2}
@@ -1273,78 +1292,71 @@ $57{,}488$\,B ($56.1$\,KB), of which $24$\,KB is the recurrent state and
 the remainder is activation scratch. Static buffers add
 $12$\,KB and the compiler reports about $20$\,KB of stack for the deepest
 call chain, so the whole model needs about $90$\,KB of SRAM, known at
-compile time. The INT8 image occupies $540{,}672$\,B ($528$\,KB) of the
-1\,MB flash. The implementation is non-recursive and allocates nothing at
-run time beyond that fixed pool, a property that safety-related firmware
-reviews specifically require. Consequently, the memory argument can be
+compile time. The soft-float INT8 ELF image occupies $540{,}612$\,B ($527.9$\,KB) of the
+1\,MB flash ($535{,}740$\,B / $523.2$\,KB for the hard-float ABI build, verified
+via \texttt{arm-none-eabi-size}). The implementation is non-recursive and uses no
+\texttt{malloc}/\texttt{free} heap allocation beyond the fixed static pool (though
+the streaming C99 kernel uses stack-allocated variable-length arrays for local per-head
+buffers, so strict MISRA-C compliance would require replacing those with fixed-bound
+arrays). Consequently, the memory argument can be
 made without relying on any timing measurement.
 
-\subsection{On latency and energy}
+\subsection{Token-pass complexity and profiling scope}
 \label{sec:latency}
 
-On the STM32F407ZGT6 clocked at $168\,\mathrm{MHz}$, one inference of the
-multi-scale W8A32 encoder (weights dequantized to fp32 on read, 16-bit
-integer recurrent state) at the deployed $W{=}64$ window takes
-$17{,}246{,}340$ core cycles measured with the DWT cycle counter, i.e.\
-$0.103\,\mathrm{s}$ for the soft-float ABI build, and $17{,}280{,}713$
-cycles ($0.2\,\%$ more) for the hard-float ABI build. Both builds execute
-floating-point arithmetic after weight dequantization (no integer INT8
-MAC kernels are invoked). The cycle count scales linearly with the total
-tokens scanned rather than quadratically: at $W{=}64$, Layer~1 scans the
-three branches at their native token counts ($32$, $16$, and $8$, i.e.\
-$56$ token passes), while Layer~2 scans all three branches at the aligned
-length $L_p{=}32$ ($96$ passes), totaling $152$ token passes across the
-two-layer stack. What remains fixed with window length is the recurrent
-state and the weight footprint.
+Compute scales linearly with the total number of tokens scanned rather
+than quadratically: at $W{=}64$, Layer~1 scans the three branches at
+their native token counts ($32$, $16$, and $8$, i.e.\ $56$ token passes),
+while Layer~2 scans all three branches at the aligned length $L_p{=}32$
+($96$ passes), totaling $152$ token passes across the two-layer stack.
+What remains strictly fixed with window length is the recurrent state
+($24$\,KB in 16-bit integer storage) and the weight footprint.
 
-Energy follows from the same count and is clock-invariant: with core
-current $c$ in $\mu\mathrm{A}/\mathrm{MHz}$ and supply $V$, an inference
-of $N$ cycles costs
-\begin{equation}
-E \;=\; c \, V \, N \times 10^{-12}~\mathrm{J}.
-\end{equation}
-At $c = 300\,\mu\mathrm{A}/\mathrm{MHz}$ and $V = 3.3\,\mathrm{V}$ an
-inference costs $1.7\times10^{-2}\,\mathrm{J}$; spread over a
-charge--discharge cycle hours apart, that is an average draw below a
-milliwatt. The energy figure is a core-current estimate, not a
-board-level power measurement, and the deployment argument rests on the
-memory bound rather than on timing.
+Because the current reference firmware executes unoptimized scalar
+floating-point arithmetic after on-the-fly INT8 weight dequantization
+(an $O(d_k^2 d_v)$ state scan without CMSIS-NN SIMD kernels), and because
+the existing \texttt{DWT\_CYCCNT} harness brackets model initialization
+and blocking UART output together with inference, we intentionally omit
+isolated cycle-count, latency, and energy numbers from this study.
+Hardware-isolated latency benchmarking and board-level power measurement
+with optimized kernels are deferred to future work; the deployment claim
+established here rests on binary-verified flash/SRAM footprints and
+numerical agreement.
 
 \subsection{Comparison of state and buffer memory scaling}
 \label{sec:memctx}
 
-Figure~\ref{fig:board} separates the asymptotic memory terms as context
-length $L$ grows from $16$ to $1024$ tokens (for $H{=}4$,
-$d_{\text{model}}{=}64$): naive materialized softmax attention scores
-($HL^2{\times}4$\,B, $O(L^2)$), our current C streaming implementation's
-linear inter-layer activation and exchange buffers ($352L{\times}4$\,B
-$=1.375L$\,KB, covering \texttt{h[0..2]}, \texttt{tmp}, and
-\texttt{ms\_cross} key/value arrays), and the fixed six-layer recurrent
-state ($48$\,KB in fp32, $24$\,KB in 16-bit integer storage, strictly
-$O(1)$ in $L$).
+Figure~\ref{fig:board} separates the asymptotic memory terms against the
+STM32F407ZGT6's physically split SRAM ($64$\,KB CCM RAM bank for the pool
+allocator and $128$\,KB main SRAM for static buffers and stack) as context
+length $L$ grows from $16$ to $1024$ tokens ($H{=}4$, $d_{\text{model}}{=}64$):
+naive materialized softmax attention scores ($HL^2{\times}4$\,B, $O(L^2)$),
+total unchunked C working RAM ($44 + 1.375L$\,KB, combining the $24$\,KB
+16-bit state, $1.375L$\,KB of \texttt{h[0..2]}/\texttt{tmp}/\texttt{ms\_cross}
+scratch, and $\approx 20$\,KB stack/overhead), and the fixed six-layer
+recurrent state ($48$\,KB fp32, $24$\,KB int16, strictly $O(1)$ in $L$).
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\linewidth]{fig_dep_memctx}
-\caption{Memory scaling with context length $L$ ($H{=}4$,
+\caption{Split-SRAM memory scaling with context length $L$ ($H{=}4$,
 $d_{\text{model}}{=}64$): naive materialized attention score matrix
-($O(L^2)$), our current C implementation's linear stream/exchange
-scratch buffers ($O(L)$), and the fixed six-layer recurrent state
-($48$\,KB fp32 / $24$\,KB int16, strictly $O(1)$).}
+($O(L^2)$), total unchunked C working RAM ($44{+}1.375L$\,KB), and the
+fixed six-layer recurrent state ($48$\,KB fp32 / $24$\,KB int16, strictly
+$O(1)$), against the $64$\,KB CCM bank and $128$\,KB main SRAM limits.}
 \label{fig:board}
 \end{figure}
 
 At the deployed length $L{=}32$, naive score materialization requires
 $16$\,KB (and IO-aware tiled softmax methods such as FlashAttention
 \cite{ref_dao_flashattn} avoid materializing the full $L{\times}L$
-matrix on GPU-class hardware), while our current C firmware uses
-$24$\,KB of 16-bit recurrent states plus $44$\,KB of linear scratch
-buffers---comfortably below the $192$\,KB STM32F407 SRAM limit. Note
-that the \emph{recurrent state} alone is strictly $O(1)$ in $L$: if $L$
-were extended to $1024$, the naive score matrix would reach $16$\,MB
-and our current unchunked C stream buffers would also grow linearly to
-$1.38$\,MB, exceeding on-chip SRAM unless refactored to chunked
-exchange. Thus the linear-attention benefit established here is
+matrix on GPU-class hardware), while at $L{=}32$ the deployed CCM pool peaks at $56.1$\,KB (hitting the
+$64$\,KB CCM bank near $L\approx 40$) and total working RAM sits near
+$90$\,KB (hitting the $128$\,KB main SRAM limit near $L\approx 61$ for
+unchunked buffers). Note that the \emph{recurrent state} alone is strictly
+$O(1)$ in $L$: if $L$ were extended to $1024$, the naive score matrix would
+reach $16$\,MB and unchunked C working RAM would grow linearly to $1.42$\,MB,
+exceeding on-chip SRAM unless refactored to chunked exchange. Thus the linear-attention benefit established here is
 constant recurrent-state memory, while total end-to-end activation
 memory requires careful buffer design at very long contexts.
 
@@ -1353,10 +1365,10 @@ memory requires careful buffer design at very long contexts.
 
 The deployment measurements above are from one STM32F407ZGT6 part at
 room temperature, with a $168\,\mathrm{MHz}$ core clock and a software
-floating-point build. Flash wait states and bus contention are included
-in the cycle count, but board-level power, thermal behaviour, and
-part-to-part variation are not; the energy figure is a core-current
-estimate. The capacity series is taken as given: producing it from the
+floating-point build. Reported on-device evidence is restricted to binary-verified flash/SRAM
+footprints and single-window numerical fidelity; isolated inference latency,
+board-level power, thermal behaviour, and part-to-part variation are not
+characterized here. The capacity series is taken as given: producing it from the
 raw voltage, current and temperature streams is a separate estimation
 problem and is not modelled here.
 
@@ -1364,8 +1376,9 @@ problem and is not modelled here.
 \label{sec:conclusion}
 
 This paper presents a battery monitoring loop that operates on the capacity sequence and is built on a 
-recurrent linear-attention backbone. The proposed loop transforms battery health monitoring from 
-cloud-side accuracy benchmarking into a calibrated capability running directly on the device. 
+recurrent linear-attention backbone. It integrates a microcontroller-verified fixed-state encoder backbone with
+modular PyTorch extensions for calibrated one-step intervals and lower-drift
+long-horizon rollout. 
 The backbone is built on a gated DeltaNet-2 layer with a fixed-size matrix state,
 which occupies $8$\,KB per layer in fp32 ($4$\,KB per layer / $24$\,KB total in 16-bit integer storage).
 This bounded state footprint keeps recurrent memory constant with window length and supports
@@ -1383,8 +1396,8 @@ Multi-scale patch branches coupled with per-layer cross-scale exchange track non
 capacity recovery rather than smoothing it away. A parameter-matched control on PANASONIC
 attributes a $5.7\,\%$ reduction in per-SP MAE to the cross-scale exchange, concentrated in
 the regeneration segments ($6$--$13\,\%$ against the model without cross-scale exchange, with
-no difference outside them), while the coarse branch's representation encodes the degradation
-stage without supervision. Across all six datasets, the model ranks first in mean per-SP MAE
+no difference outside them), while an exploratory PCA projection shows that the coarse branch preserves
+global progression information ($93.2\%$ linear-probe tercile score). Across all six datasets, the model ranks first in mean per-SP MAE
 on PANASONIC, TJU, GOTION, and MIT and second on NASA and CALCE, ahead of every generic
 time-series transformer.
 
@@ -1396,18 +1409,19 @@ one-step coverage from $89.1\,\%$ to $93.5\%\pm0.9\,\%$ at a nominal $95\,\%$.
 \item \textbf{Accumulated capacity-loss state for long-horizon forecasting.} Carrying the
 accumulated capacity loss as an internal degradation state that conditions the first
 cross-scale query and producing its per-cycle increment from the fused multi-scale
-representation turns the one-step readout into a stable long-horizon rollout. Launched at the
-earliest starting point and run to the end of each series, it lowers MAE against the same
-model without the state on every dataset, including CALCE ($0.167$ to $0.1125$) and GOTION
-($1.667$ to $0.459$); the smallest gain is on MIT, where the training cells' fade rates span
-an order of magnitude.
+representation turns the one-step readout into a lower-drift long-horizon rollout. Launched at the
+earliest starting point and run to the end of each series, it lowers mean MAE against the
+base model on every dataset, including CALCE ($0.167$ to $0.1125\pm 0.0872$) and GOTION
+($1.667$ to $0.4585\pm 0.1578$), though seed-to-seed variance remains substantial
+(CV $34\%$--$77\%$) and $0/10$ GOTION seeds reach the EOL threshold within $970$ steps.
 
 \item \textbf{Fixed-state linear attention for verified edge deployment.} Because the Gated
 DeltaNet-2 linear-attention backbone maintains a fixed-size recurrent state that does not grow
 with the window, the core multi-scale encoder (single scalar output) runs in freestanding C99 on an STM32F407ZGT6
-(Cortex-M4F, 168\,MHz) within $90$\,KB total SRAM and $0.103$\,s latency. Its C implementation
-matches host C within $12$\,ULPs (soft-float ABI), and weight-only INT8 storage (W8A32) compresses
-the weights to $504$\,KB ($528$\,KB total flash image).
+(Cortex-M4F, 168\,MHz) within $90$\,KB total SRAM ($56.1$\,KB peak in the $64$\,KB CCM bank).
+Its C implementation matches host C within $12$\,ULPs (soft-float ABI; $4.97\times 10^{-3}$ vs.\ PyTorch fp32),
+and weight-only INT8 storage (W8A32) compresses weights to $504$\,KB exported / $478.4$\,KB active
+($528$\,KB / $540{,}612$\,B total flash image).
 \end{enumerate}
 
 These results show that multi-scale regeneration modeling, calibrated one-step interval estimation,

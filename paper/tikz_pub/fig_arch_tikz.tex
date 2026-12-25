@@ -137,15 +137,17 @@
 \node[anchor=north west, font=\fontsize{7.8}{9.0}\selectfont\bfseries, color=cInk] at (123.0, 67.4)
   {(b)\; Per-Layer Stage-Query Exchange};
 
-\node[blk, draw=cOchre, fill=cOchreBg!70, minimum width=10.5mm, minimum height=6.5mm] (b_sc) at (128.2, 56.5)
+\node[blk, draw=cOchre, fill=cOchreBg!70, minimum width=9.6mm, minimum height=6.5mm] (b_sc) at (127.0, 56.5)
   {$\mathbf{S}_c$\\[-1pt]\fontsize{5.1}{5.9}\selectfont $\operatorname{vec}(\cdot)$};
-\node[blk, draw=cOchre, fill=white, minimum width=9.5mm, minimum height=6.5mm] (b_wq) at (142.0, 56.5)
+\node[blk, draw=cOchre, fill=white, minimum width=7.8mm, minimum height=6.5mm] (b_wq) at (137.8, 56.5)
   {$\mathbf{W}_q$};
+\node[opcirc, draw=cOchre!90!black] (b_qplus) at (147.8, 56.5) {$+$};
 \draw[qarr] (b_sc) -- (b_wq);
+\draw[qarr] (b_wq) -- (b_qplus);
 
-\node[blk, draw=cOchre!80, fill=cOchreBg!35, densely dashed, minimum width=18.0mm, minimum height=5.0mm] (b_lt) at (142.0, 46.8)
-  {\fontsize{5.0}{5.8}\selectfont $+\,\mathbf{W}_{\text{link}}(10L_t)\text{ (L1)}$};
-\draw[qarr, densely dashed] (b_lt.north) -- (b_wq.south);
+\node[blk, draw=cOchre!80, fill=cOchreBg!35, densely dashed, minimum width=12.8mm, minimum height=5.8mm] (b_lt) at (147.8, 46.8)
+  {\fontsize{4.9}{5.5}\selectfont $\mathbf{W}_{\text{link}}(10L_t)$\\[-1pt]\fontsize{4.6}{5.2}\selectfont (L1 only)};
+\draw[qarr, densely dashed] (b_lt.north) -- (b_qplus.south);
 
 \node[blk, draw=cSteel, fill=cSteelBg!65, minimum width=10.5mm, minimum height=6.5mm] (b_ha) at (128.2, 35.5)
   {$\mathbf{h}_a$\\[-1pt]\fontsize{5.1}{5.9}\selectfont Fine/Mid};
@@ -153,12 +155,12 @@
   {$\mathbf{W}_k,\,\mathbf{W}_v$};
 \draw[arr] (b_ha) -- (b_kv);
 
-\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=14.0mm, minimum height=14.0mm] (b_attn) at (163.5, 46.5)
+\node[blk, draw=cTeal, fill=cTealBg!65, minimum width=13.6mm, minimum height=14.0mm] (b_attn) at (164.0, 46.5)
   {Per-Pos.\\[-1pt]Softmax\\[-1pt]\fontsize{5.2}{6.0}\selectfont $O(L)$ reweight};
-\draw[qarr] (b_wq.east) -| (153.2, 56.5) |- (156.5, 50.5);
-\node[anchor=south, font=\fontsize{5.5}{6.4}\selectfont\bfseries, color=cOchre!85!black] at (151.0, 56.8) {$\mathbf{q}$};
-\draw[arr] (b_kv.east) -| (153.2, 35.5) |- (156.5, 42.5);
-\node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, color=cSteel] at (150.2, 35.8) {$\mathbf{k}_t,\mathbf{v}_t$};
+\draw[qarr] (b_qplus.east) -| (155.2, 56.5) |- (157.2, 50.5);
+\node[anchor=south, font=\fontsize{5.5}{6.4}\selectfont\bfseries, color=cOchre!85!black] at (152.5, 56.8) {$\mathbf{q}$};
+\draw[arr] (b_kv.east) -| (155.2, 35.5) |- (157.2, 42.5);
+\node[anchor=south, font=\fontsize{5.4}{6.2}\selectfont, color=cSteel] at (150.5, 35.8) {$\mathbf{k}_t,\mathbf{v}_t$};
 
 \node[opcirc] (b_plus) at (175.0, 46.5) {$+$};
 \draw[arr] (b_attn.east) -- (b_plus.west);
