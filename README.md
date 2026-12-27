@@ -9,7 +9,7 @@ Code and verification artifacts for the accompanying paper on lithium-ion batter
 - **One-step trajectory protocol (`src/train_per_sp.py`)**: Per-start-point sliding-window training and evaluation in z-score standardized capacity space with L1 (MAE) loss, aligned with PatchFormer / RUL-Mamba / OmniTIEFormer conventions.
 - **Uncertainty extension (`src/test_quantile_uq_seeds.py`)**: Single-pass pinball-quantile head (`P2.5 / P50 / P97.5`) paired with split conformalized quantile regression (CQR), evaluated over 10 seeds in PyTorch.
 - **Long-horizon rollout extension (`src/train_state_rate_floor_v7c.py`)**: Optional cumulative capacity-loss feature ($L_t$) with lower-bounded rate modulation ($\delta_t > -1.5\ln 2$) and constant-rate increment ($\beta_t > 0$) across 6 datasets (10 seeds each) in PyTorch.
-- **STM32F407ZGT6 deployment (`src/export_gdn_weights.py`, `src/gdn2_mcu_stream.c`, `src/gdn2_multiscale_stream.c`, `src/mcu_f407/`)**: Freestanding C99 implementation of the main backbone using weight-only INT8 storage (W8A32: `503.5 KB` exported header, `478.4 KB` active weights excluding unused `head_rul`), `int16` recurrent states (`24 KB`), `540,612 B` (`527.9 KB`) soft-float flash image (`535,740 B` / `523.2 KB` hard-float), `56.1 KB` peak CCM RAM heap (`~90 KB` total SRAM), and `12 ULPs` agreement with host C99 (within `4.97e-3` relative to PyTorch fp32).
+- **STM32F407ZGT6 deployment (`src/export_gdn_weights.py`, `src/mcu_f407_v2/`)**: Freestanding C99 implementation of the main backbone using weight-only INT8 storage (W8A32: `478.4 KB` active weights after `--gc-sections` strips `25.1 KB` unused `head_rul`), `int16` recurrent states (`24 KB`), **`500,776 B` (`489.0 KB`)** hard-float flash image (`503,652 B` / `491.8 KB` soft-float), `56.1 KB` CCM heap peak (`~90 KB` total SRAM), **`1.083 s` (`181,874,593` cycles @ 168 MHz FPU)** isolated inference latency with an in-place rank-1 $O(d_k d_v)$ zero-VLA state update (`15.9x` faster than the unoptimized soft-float baseline `17.244 s`), and `3 ULPs` (soft-float) / `903 ULPs` (`7.1e-5` rel., FPU) agreement with host C99 (`4.97e-3`–`5.04e-3` vs PyTorch fp32). Legacy builds are preserved in `src/mcu_f407/`.
 
 ## Repository Layout
 
@@ -26,7 +26,12 @@ src/
   gdn2_mcu.h                    MCU tensor and state struct definitions
   gdn2_mcu_stream.c             Streaming single-layer GDN-2 C99 kernel
   gdn2_multiscale_stream.c      Multi-scale encoder + stage-query C99 driver
-  mcu_f407/                     STM32F407ZGT6 linker script, startup, firmware ELFs & main
+  mcu_f407/                     Legacy STM32F407ZGT6 reference builds & main
+  mcu_f407_v2/                  Clean-timed STM32F407ZGT6 builds (rank-1 zero-VLA kernel, FPU, SWD bench)
+    gdn2_mcu_stream_v2.c        In-place O(dk*dv) rank-1 GDN-2 kernel (zero C99 VLAs)
+    gdn2_multiscale_stream_v2.c Multi-scale driver with full NULL checks
+    model_main_v2.c             Isolated DWT_CYCCNT timing + SWD SRAM mailbox
+    swd_bench.py                One-command pyocd flash, reset, SWD readout & wraparound check
   pub_figures/                  Publication figure generation scripts (Matplotlib + style)
 paper/
   Multi-Scale_Linear_Attention.tex   Main LaTeX manuscript

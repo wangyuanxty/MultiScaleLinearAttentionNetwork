@@ -124,10 +124,10 @@
   {Multi-Scale GDN-2 Backbone ($P{=}2/4/8$) · Stage Query};
 
 % 4 uniform enlarged hardware verification pills
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont total budget};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {24\,KB state\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 6 layers int16};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {504\,KB W8\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 528\,KB flash};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {12 ULPs\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont vs.\ host C99};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 56.1\,KB CCM peak};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {489\,KB flash\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 478\,KB active W8};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {1.08\,s / inf.\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 181.9M cyc.\ FPU};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {3--903 ULPs\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont soft / FPU vs.\ C99};
 
 % Arrow 2 -> 3
 \draw[flow] (134.0, 39.5) -- (137.3, 39.5);

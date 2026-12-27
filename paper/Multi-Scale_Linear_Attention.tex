@@ -70,9 +70,11 @@ and deterministic on-device execution within memory budgets. However,
 existing prognostics models rarely provide these capabilities around a single lightweight backbone.
 To address this issue, we propose a deployment-oriented prognostics framework operating on the capacity sequence.
 The core multi-scale Gated DeltaNet-2 encoder maintains a fixed-size recurrent state ($8$\,KB/layer in fp32;
-$4$\,KB/layer in 16-bit integer storage) and is deployed with weight-only INT8 storage (W8A32: $504$\,KB exported /
-$478.4$\,KB active weights, $528$\,KB total flash image) in freestanding C99 on an STM32F407ZGT6 microcontroller
-within $90$\,KB of total SRAM ($56.1$\,KB peak in the $64$\,KB CCM pool), achieving $12$\,ULPs agreement with host C.
+$4$\,KB/layer in 16-bit integer storage) and is deployed with weight-only INT8 storage (W8A32: $478.4$\,KB active weights, $489.0$\,KB total flash image after dead-code stripping) in freestanding C99 on an
+STM32F407ZGT6 microcontroller within $90$\,KB of total SRAM ($56.1$\,KB peak in the $64$\,KB CCM pool), achieving
+$1.08$\,s pure inference latency ($181.9$\,M cycles at $168$\,MHz with hardware FPU and a rank-1 $O(d_k d_v)$ zero-VLA
+state update, $15.9\times$ faster than the unoptimized soft-float baseline) and $3$--$903$\,ULPs agreement with host C
+($7.1\times 10^{-5}$ relative difference under FPU).
 Three patch branches capture local regeneration and global fade through per-layer
 stage-query cross-scale exchange. Two modular extensions are validated on the same encoder backbone in PyTorch:
 a pinball-trained quantile head with conformal calibration yields calibrated one-step prediction intervals in a
@@ -166,9 +168,10 @@ Built on Gated DeltaNet-2 \cite{ref_gdn2}, the encoder maintains a fixed-size
 matrix state ($8$\,KB/layer in fp32; $4$\,KB/layer in 16-bit integer storage)
 that does not grow with window length. The core multi-scale encoder (single
 scalar output) is deployed in freestanding C99 on an STM32F407ZGT6
-(Cortex-M4F, $168$\,MHz) using weight-only INT8 storage (W8A32: $504$\,KB exported / $478.4$\,KB active
-weights, $528$\,KB flash image), $90$\,KB total SRAM ($56.1$\,KB peak in CCM),
-and $12$\,ULPs agreement with host C (Section~\ref{sec:deploy}), while the CQR and degradation-state extensions are
+(Cortex-M4F, $168$\,MHz) using weight-only INT8 storage (W8A32: $478.4$\,KB active weights, $489.0$\,KB flash
+image after dead-code stripping), $90$\,KB total SRAM ($56.1$\,KB peak in CCM),
+$1.08$\,s pure inference latency ($181.9$\,M cycles with hardware FPU and rank-1 update),
+and $3$\,ULPs (soft-float) / $903$\,ULPs (FPU) agreement with host C (Section~\ref{sec:deploy}), while the CQR and degradation-state extensions are
 validated in PyTorch.
 \end{enumerate}
 
@@ -177,7 +180,7 @@ validated in PyTorch.
 \includegraphics[width=\textwidth]{fig_problem_solution.pdf}
 \caption{End-to-end prognostics workflow:
 \textbf{(1)} sliding capacity windows $\mathbf{X}_t$ across four chemistries and six benchmarks,
-\textbf{(2)} fixed-state multi-scale GDN-2 backbone deployed in freestanding C99 on an STM32F407ZGT6 microcontroller ($504$\,KB exported / $478.4$\,KB active W8 weights, $528$\,KB flash image, $90$\,KB total SRAM, $12$\,ULPs vs.\ host C), and
+\textbf{(2)} fixed-state multi-scale GDN-2 backbone deployed in freestanding C99 on an STM32F407ZGT6 microcontroller ($478.4$\,KB active W8 weights, $489.0$\,KB flash image, $90$\,KB total SRAM, $1.08$\,s/inference at $168$\,MHz FPU), and
 \textbf{(3)} deployed one-step SOH output alongside modular PyTorch extensions for single-pass CQR intervals and $L_t$-conditioned long-horizon rollout.}
 \label{fig:overview}
 \end{figure*}
@@ -1262,21 +1265,22 @@ STM32F407ZGT6, and compare outputs on an identical test window.
 \begin{itemize}
 \item host C (fp32) against the PyTorch forward (fp32): relative error
   $1.07\times10^{-6}$;
-\item STM32F407ZGT6 W8A32 (weight-only INT8 storage, 16-bit integer
-  recurrent state) built with soft-float ABI (\texttt{-mfloat-abi=soft},
-  confirmed by \texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak SOFT} and
-  \texttt{\_\_aeabi\_\allowbreak fmul} in the ELF binary) against the matching host
-  C W8A32+16-bit-state build on the same window: $12$ ULPs in the 32-bit
-  output ($\mathtt{0xBF42A78B}$ against $\mathtt{0xBF42A797}$), a
-  relative difference of about $10^{-6}$. The two share the same C
-  source, weights, and 16-bit recurrent state, differing only in math
-  library rounding (newlib against host libc). The hard-float ABI build
-  (\texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak HARD}) differs by $927$ ULPs
-  ($\mathtt{0xBF42A3F8}$, $|\mathtt{0xBF42A797}-\mathtt{0xBF42A3F8}|=\mathtt{0x39F}$);
-  the reported build uses the soft-float ABI for closer host agreement.
-  Compared directly against the PyTorch fp32 reference on the same window, the
-  combined STM32 W8A32+int16 output ($-0.760369$ vs.\ $-0.764169$) differs by
-  $4.97\times 10^{-3}$ relative error ($\approx 0.50\%$). Full-trajectory combined INT8+INT16
+\item host C rank-1 zero-VLA rewrite ($\mathtt{0xBF42A78C}$) vs.\ original
+  triple-loop host C ($\mathtt{0xBF42A797}$): $11$ ULPs ($8.6\times 10^{-7}$
+  relative difference), confirming equivalence of the in-place rank-1 update;
+\item STM32F407ZGT6 W8A32 (weight-only INT8 storage, 16-bit integer recurrent state)
+  built with soft-float ABI (\texttt{-mfloat-abi=soft}, confirmed by
+  \texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak SOFT} and
+  \texttt{\_\_aeabi\_\allowbreak fmul}) against the matching host C build: $3$ ULPs
+  for the rank-1 kernel ($\mathtt{0xBF42A78F}$ vs.\ $\mathtt{0xBF42A78C}$) and
+  $12$ ULPs for the original kernel ($\mathtt{0xBF42A78B}$ vs.\ $\mathtt{0xBF42A797}$),
+  differing only in math-library rounding (newlib against host libc). The hardware-FPU build
+  (\texttt{-mfloat-abi=hard}, \texttt{EF\_\allowbreak ARM\_\allowbreak ABI\_\allowbreak FLOAT\_\allowbreak HARD})
+  differs by $903$ ULPs for rank-1 ($\mathtt{0xBF42A405}$, $7.1\times 10^{-5}$ relative
+  difference due to VFPv4 rounding) and $927$ ULPs for the original kernel
+  ($\mathtt{0xBF42A3F8}$). Relative to PyTorch fp32 ($-0.764169$) on the same window,
+  the combined STM32 W8A32+int16 output differs by $4.97\times 10^{-3}$ (soft-float) and
+  $5.04\times 10^{-3}$ (FPU, $\approx 0.50\%$). Full-trajectory combined INT8+INT16
   accuracy verification across all cells is left to future work.
 \end{itemize}
 
@@ -1315,16 +1319,20 @@ $57{,}488$\,B ($56.1$\,KB), of which $24$\,KB is the recurrent state and
 the remainder is activation scratch. Static buffers add
 $12$\,KB and the compiler reports about $20$\,KB of stack for the deepest
 call chain, so the whole model needs about $90$\,KB of SRAM, known at
-compile time. The soft-float INT8 ELF image occupies $540{,}612$\,B ($527.9$\,KB) of the
-1\,MB flash ($535{,}740$\,B / $523.2$\,KB for the hard-float ABI build, verified
-via \texttt{arm-none-eabi-size}). The implementation is non-recursive and uses no
-\texttt{malloc}/\texttt{free} heap allocation beyond the fixed static pool (though
-the streaming C99 kernel uses stack-allocated variable-length arrays for local per-head
-buffers, so strict MISRA-C compliance would require replacing those with fixed-bound
-arrays). Consequently, the memory argument can be
+compile time. Linking with \texttt{-ffunction-sections -fdata-sections -Wl,--gc-sections}
+automatically strips the unused $25.1$\,KB \texttt{head\_rul} weights, reducing
+the flash image from $540{,}612$\,B ($527.9$\,KB unstripped) to $500{,}776$\,B
+($489.0$\,KB) for the optimized rank-1 FPU build ($503{,}652$\,B / $491.8$\,KB
+soft-float; verified via \texttt{arm-none-eabi-size}). The optimized kernel
+(\texttt{gdn2\_mcu\_stream\_v2.c}) is non-recursive, uses \texttt{-fno-builtin}
+to prevent compiler self-recursion on custom memory routines, allocates nothing
+dynamically beyond the fixed $64$\,KB CCM pool ($57{,}488$\,B peak), and replaces
+all C99 variable-length arrays and the temporary \texttt{Sh\_new} buffer with
+fixed compile-time bounds (\texttt{MAX\_DK=16}, \texttt{MAX\_DV=32}), saving
+$2$\,KB of stack. Consequently, the memory argument can be
 made without relying on any timing measurement.
 
-\subsection{Token-pass complexity and profiling scope}
+\subsection{Measured on-device latency and kernel optimization}
 \label{sec:latency}
 
 Compute scales linearly with the total number of tokens scanned rather
@@ -1332,19 +1340,52 @@ than quadratically: at $W{=}64$, Layer~1 scans the three branches at
 their native token counts ($32$, $16$, and $8$, i.e.\ $56$ token passes),
 while Layer~2 scans all three branches at the aligned length $L_p{=}32$
 ($96$ passes), totaling $152$ token passes across the two-layer stack.
-What remains strictly fixed with window length is the recurrent state
-($24$\,KB in 16-bit integer storage) and the weight footprint.
+The original streaming state update evaluates
+$(\mathbf{I}-(\mathbf{b}_t\odot\mathbf{k}_t)\mathbf{k}_t^{\top})\operatorname{diag}(\boldsymbol{\alpha}_t)\mathbf{S}_{t-1}$
+via a triple loop of cost $O(d_k^2 d_v)$ ($8{,}192$ MACs per head per token).
+Factoring the rank-1 update into two in-place passes---first computing
+$u_j = \sum_{p} k_p (\alpha_p S_{p,j})$, then updating
+$S_{i,j} \leftarrow \alpha_i S_{i,j} - (b_i k_i)u_j + k_i(w_j v_j)$---reduces
+state-update cost to $O(d_k d_v)$ ($1{,}024$ MACs, $8\times$ fewer operations)
+while eliminating the $2$\,KB \texttt{Sh\_new} scratch array.
 
-Because the current reference firmware executes unoptimized scalar
-floating-point arithmetic after on-the-fly INT8 weight dequantization
-(an $O(d_k^2 d_v)$ state scan without CMSIS-NN SIMD kernels), and because
-the existing \texttt{DWT\_CYCCNT} harness brackets model initialization
-and blocking UART output together with inference, we intentionally omit
-isolated cycle-count, latency, and energy numbers from this study.
-Hardware-isolated latency benchmarking and board-level power measurement
-with optimized kernels are deferred to future work; the deployment claim
-established here rests on binary-verified flash/SRAM footprints and
-numerical agreement.
+All four kernel/ABI combinations were flashed onto the STM32F407ZGT6 running
+at $168$\,MHz PLL (verified via \texttt{RCC\_CFGR=0x0000940A}, \texttt{SWS=2})
+and timed strictly around \texttt{GDN2MS\_Infer} using \texttt{DWT\_CYCCNT}
+after model initialization and UART flush. Results were written to an SRAM
+mailbox and read directly over SWD, cross-checking hardware cycle counts
+against host wall-clock polling (agreement within $0.5\%$, confirming zero
+32-bit counter wraparound). Table~\ref{tab:mcu_bench} summarizes the
+measurements.
+
+\begin{table}[htbp]
+\centering
+\caption{Real-chip STM32F407ZGT6 ($168$\,MHz, $-O2$, \texttt{--gc-sections})
+isolated inference benchmarks across kernel and ABI variants ($W{=}64$;
+CCM heap peak is $57{,}488$\,B / $56.14$\,KB for all builds).}
+\label{tab:mcu_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Kernel & ABI & Flash (B) & Cycles & Latency & Speedup & ULP \\
+\midrule
+Orig.\ (triple) & soft & 504{,}444 & 2{,}897.0M & 17.24\,s & 1.0$\times$ & 12 \\
+Rank-1 (no VLA) & soft & 503{,}652 & 1{,}854.9M & 11.04\,s & 1.56$\times$ & \textbf{3} \\
+Orig.\ (triple) & FPU & 500{,}844 & 297.7M & 1.77\,s & 9.73$\times$ & 927 \\
+Rank-1 (no VLA) & FPU & \textbf{500{,}776} & \textbf{181.9M} & \textbf{1.08\,s} & \textbf{15.9$\times$} & 903 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Enabling the Cortex-M4F hardware FPU alone yields a $9.73\times$ speedup,
+and the rank-1 rewrite contributes an additional $1.64\times$ ($15.9\times$
+combined, reducing latency from $17.24$\,s to $1.08$\,s). The remaining
+runtime is dominated by scalar per-weight \texttt{int8}$\to$\texttt{fp32}
+dequantization inside \texttt{g\_linear} and \texttt{expf}/\texttt{sqrtf}
+calls rather than by the recurrent state update; even unoptimized with
+respect to SIMD, $1.08$\,s per inference represents a negligible duty cycle
+for battery health updates executed minutes to hours apart.
 
 \subsection{Comparison of state and buffer memory scaling}
 \label{sec:memctx}
@@ -1388,11 +1429,11 @@ memory requires careful buffer design at very long contexts.
 \label{sec:deploy_limits}
 
 The deployment measurements above are from one STM32F407ZGT6 part at
-room temperature, with a $168\,\mathrm{MHz}$ core clock and a software
-floating-point build. Reported on-device evidence is restricted to binary-verified flash/SRAM
-footprints and single-window numerical fidelity; isolated inference latency,
-board-level power, thermal behaviour, and part-to-part variation are not
-characterized here. The capacity series is taken as given: producing it from the
+room temperature with a $168\,\mathrm{MHz}$ PLL core clock across both
+soft-float and hardware-FPU builds (isolated \texttt{DWT\_CYCCNT} cycles
+cross-checked against host SWD wall-clock timing). Board-level power,
+thermal behaviour, and part-to-part variation are not characterized here
+and remain future work. The capacity series is taken as given: producing it from the
 raw voltage, current and temperature streams is a separate estimation
 problem and is not modelled here.
 
@@ -1445,10 +1486,13 @@ clamping evaluation outputs at $21.70$\,Ah).
 \item \textbf{Fixed-state linear attention for verified edge deployment.} Because the Gated
 DeltaNet-2 linear-attention backbone maintains a fixed-size recurrent state that does not grow
 with the window, the core multi-scale encoder (single scalar output) runs in freestanding C99 on an STM32F407ZGT6
-(Cortex-M4F, 168\,MHz) within $90$\,KB total SRAM ($56.1$\,KB peak in the $64$\,KB CCM bank).
-Its C implementation matches host C within $12$\,ULPs (soft-float ABI; $4.97\times 10^{-3}$ vs.\ PyTorch fp32),
-and weight-only INT8 storage (W8A32) compresses weights to $504$\,KB exported / $478.4$\,KB active
-($528$\,KB / $540{,}612$\,B total flash image).
+(Cortex-M4F, 168\,MHz) within $90$\,KB total SRAM ($56.1$\,KB peak in the $64$\,KB CCM bank)
+and achieves $1.08$\,s isolated inference latency ($181.9$\,M cycles with hardware FPU and an
+in-place rank-1 $O(d_k d_v)$ zero-VLA update, $15.9\times$ faster than the unoptimized soft-float
+baseline of $17.24$\,s). Its C implementation matches host C within $3$\,ULPs (soft-float) and
+$903$\,ULPs ($7.1\times 10^{-5}$ relative, FPU; $\approx 0.50\%$ vs.\ PyTorch fp32), and W8A32
+with dead-code stripping reduces the flash image to $489.0$\,KB ($500{,}776$\,B; $478.4$\,KB
+active weights).
 \end{enumerate}
 
 These results show that multi-scale regeneration modeling, calibrated one-step interval estimation,
