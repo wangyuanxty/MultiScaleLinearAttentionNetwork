@@ -1,6 +1,6 @@
 % ============================================================
 % References - Multi-Scale Linear Attention battery SOH/RUL paper
-% All entries verified via Crossref / arXiv / publisher pages
+% All entries verified via Crossref / publisher pages
 % ============================================================
 
 % ---------- Linear attention / SSM ----------
@@ -9,19 +9,14 @@
   author    = {Yang, Songlin and Kautz, Jan and Hatamizadeh, Ali},
   title     = {{Gated Delta Networks}: Improving {Mamba2} with Delta Rule},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  pages     = {1--22},
-  year      = {2025},
-  note      = {OpenReview; arXiv:2412.06464}
+  year      = {2025}
 }
 
-@misc{ref_gdn2,
+@inproceedings{ref_gdn2,
   author    = {Hatamizadeh, Ali and Choi, Yejin and Kautz, Jan},
   title     = {Gated {DeltaNet-2}: Decoupling Erase and Write in Linear Attention},
-  year      = {2026},
-  note      = {Accepted at NeurIPS 2026},
-  eprint    = {2605.22791},
-  archiveprefix = {arXiv},
-  url       = {https://arxiv.org/abs/2605.22791}
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
 }
 
 % ---------- Battery deep learning baselines ----------
@@ -64,8 +59,7 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   volume    = {34},
   pages     = {22419--22430},
-  year      = {2021},
-  note      = {arXiv:2106.13008}
+  year      = {2021}
 }
 
 @inproceedings{ref_fedformer,
@@ -74,17 +68,14 @@
   booktitle = {International Conference on Machine Learning (ICML)},
   volume    = {162},
   pages     = {27268--27286},
-  year      = {2022},
-  note      = {arXiv:2201.12740}
+  year      = {2022}
 }
 
 @inproceedings{ref_itransformer,
   author    = {Liu, Yong and Hu, Tengge and Zhang, Haoran and Wu, Haixu and Wang, Shiyu and Ma, Lintao and Long, Mingsheng},
   title     = {{iTransformer}: Inverted Transformers Are Effective for Time Series Forecasting},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  pages     = {1--24},
-  year      = {2024},
-  note      = {arXiv:2310.06625}
+  year      = {2024}
 }
 
 % ---------- Grey system models ----------
@@ -144,30 +135,21 @@
   doi     = {10.1162/neco.1997.9.8.1735}
 }
 
-@article{ref_cnn_bilstm,
-  author  = {Zhu, Zhenyu and Yang, Qing and Liu, Xin and Gao, Dexin},
-  title   = {Attention-based {CNN-BiLSTM} for {SOH} and {RUL} estimation of lithium-ion batteries},
-  journal = {Journal of Algorithms and Computational Technology},
-  volume  = {16},
-  year    = {2022},
-  doi     = {10.1177/17483026221130598}
-}
-
 % ---------- Model-based methods ----------
 
 @article{ref_ekf_yan,
-  author  = {Yan, Wuzhao and Zhang, Bo and Zhao, Guangming and Tang, Shijie and Niu, Gang and Wang, Xiaofeng},
+  author  = {Yan, Wuzhao and Zhang, Bin and Zhao, Guangquan and Tang, Shijie and Niu, Guangxing and Wang, Xiaofeng},
   title   = {A battery management system with a {Lebesgue}-sampling-based extended {Kalman} filter},
   journal = {IEEE Transactions on Industrial Electronics},
   volume  = {66},
   number  = {4},
   pages   = {3227--3236},
   year    = {2019},
-  doi     = {10.1109/TIE.2018.2842808}
+  doi     = {10.1109/TIE.2018.2842782}
 }
 
 @article{ref_pf_lui,
-  author  = {Lui, Yuhang and Li, Meng and Downey, Allan and Shen, Siyuan and Nemani, Vishnu Prasad and Ye, Haiying and VanElzen, Cody and Hu, Chao},
+  author  = {Lui, Yu Hui and Li, Meng and Downey, Austin and Shen, Sheng and Nemani, Venkat Pavan and Ye, Hui and VanElzen, Collette and Jain, Gaurav and Hu, Shan and Laflamme, Simon and Hu, Chao},
   title   = {Physics-based prognostics of implantable-grade lithium-ion battery for remaining useful life prediction},
   journal = {Journal of Power Sources},
   volume  = {485},
@@ -177,7 +159,7 @@
 }
 
 @article{ref_pf_echem,
-  author  = {Lyu, Chao and Lai, Qingzhi and Ge, Tengfei and Yu, Honghai and Wang, Lixin and Ma, Ning},
+  author  = {Lyu, Chao and Lai, Qingzhi and Ge, Tengfei and Yu, Honghai and Wang, Lixin and Ma, Na},
   title   = {A lead-acid battery's remaining useful life prediction by using electrochemical model in the particle filtering framework},
   journal = {Energy},
   volume  = {120},
@@ -199,7 +181,7 @@
 % ---------- Traditional ML ----------
 
 @article{ref_svm_klass,
-  author  = {Klass, Viktor and Behm, M{\aa}rten and Lindbergh, G{\"o}ran},
+  author  = {Klass, Verena and Behm, M{\aa}rten and Lindbergh, G{\"o}ran},
   title   = {A support vector machine-based state-of-health estimation method for lithium-ion batteries under electric vehicle operation},
   journal = {Journal of Power Sources},
   volume  = {270},
@@ -208,19 +190,8 @@
   doi     = {10.1016/j.jpowsour.2014.07.116}
 }
 
-@article{ref_svr_wang,
-  author  = {Wang, Shunli and Zhao, Li and Su, Xiaoping and Ma, Peng},
-  title   = {Prognostics of lithium-ion batteries based on battery performance analysis and flexible support vector regression},
-  journal = {Energies},
-  volume  = {7},
-  number  = {10},
-  pages   = {6492--6508},
-  year    = {2014},
-  doi     = {10.3390/en7106492}
-}
-
 @article{ref_svm_patil,
-  author  = {Patil, Mayank A. and Tagade, Piyush and Hariharan, Krishnan S. and Kolake, Subramanya M. and Song, Taewon and Yeo, Taejung and Doo, Seokgwang},
+  author  = {Patil, Meru A. and Tagade, Piyush and Hariharan, Krishnan S. and Kolake, Subramanya M. and Song, Taewon and Yeo, Taejung and Doo, Seokgwang},
   title   = {A novel multistage support vector machine based approach for {Li} ion battery remaining useful life estimation},
   journal = {Applied Energy},
   volume  = {159},
@@ -249,17 +220,17 @@
   volume  = {70},
   pages   = {1--11},
   year    = {2021},
-  doi     = {10.1109/TIM.2021.3057786}
+  doi     = {10.1109/TIM.2021.3111009}
 }
 
 @article{ref_lstm_elman_li,
-  author  = {Li, Xueyi and Zhang, Long and Wang, Zhenpo and Dong, Peng},
+  author  = {Li, Xiaoyu and Zhang, Lei and Wang, Zhenpo and Dong, Peng},
   title   = {Remaining useful life prediction for lithium-ion batteries based on a hybrid model combining the long short-term memory and {Elman} neural networks},
   journal = {Journal of Energy Storage},
   volume  = {21},
   pages   = {510--518},
   year    = {2019},
-  doi     = {10.1016/j.est.2018.12.017}
+  doi     = {10.1016/j.est.2018.12.011}
 }
 
 % ---------- Surveys ----------
@@ -275,7 +246,7 @@
 }
 
 @article{ref_he_review,
-  author  = {He, Wei and Li, Ziyang and Liu, Tong and Liu, Zhiyu and Guo, Xuan and Du, Junfeng and Li, Dongpu and Zou, Zhong},
+  author  = {He, Wenbin and Li, Zongze and Liu, Ting and Liu, Zhaohui and Guo, Xudong and Du, Jinguang and Li, Xiaoke and Sun, Peiyan and Ming, Wuyi},
   title   = {Research progress and application of deep learning in remaining useful life, state of health and battery thermal management of lithium batteries},
   journal = {Journal of Energy Storage},
   volume  = {70},
@@ -292,8 +263,7 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   volume    = {30},
   pages     = {5998--6008},
-  year      = {2017},
-  note      = {arXiv:1706.03762}
+  year      = {2017}
 }
 
 % ---------- SSM foundations ----------
@@ -333,7 +303,7 @@
   title        = {Battery Data Set},
   howpublished = {NASA Ames Prognostics Data Repository},
   year         = {2007},
-  note         = {\url{https://www.nasa.gov/prognostics-data-repository}}
+  note         = {\url{https://www.nasa.gov/prognostics-data-repository} (accessed 2026-12-28)}
 }
 
 @article{ref_severson,
@@ -352,33 +322,27 @@
   author    = {Nie, Yuqi and Nguyen, Nam H. and Sinthong, Phanwadee and Kalagnanam, Jayant},
   title     = {A Time Series is Worth 64 Words: Long-term Forecasting with Transformers},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  pages     = {1--16},
-  year      = {2023},
-  note      = {arXiv:2211.14730}
+  year      = {2023}
 }
 
 @inproceedings{ref_timesnet,
   author    = {Wu, Haixu and Hu, Tengge and Liu, Yong and Zhou, Hang and Wang, Jianmin and Long, Mingsheng},
   title     = {{TimesNet}: Temporal 2D-Variation Modeling for General Time Series Analysis},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  pages     = {1--18},
-  year      = {2023},
-  note      = {arXiv:2210.02186}
+  year      = {2023}
 }
 
 @inproceedings{ref_timemixer,
   author    = {Wang, Shiyu and Wu, Haixu and Shi, Xiaoming and Hu, Tengge and Luo, Huakun and Ma, Lintao and Zhang, James Y. and Zhou, Jun},
   title     = {{TimeMixer}: Decomposable Multiscale Mixing for Time Series Forecasting},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  pages     = {1--23},
-  year      = {2024},
-  note      = {arXiv:2405.14616}
+  year      = {2024}
 }
 
 % ---------- Additional battery DL methods ----------
 
 @article{ref_rvm_guo,
-  author  = {Guo, Weimin and He, Min},
+  author  = {Guo, Wei and He, Mao},
   title   = {An optimal relevance vector machine with a modified degradation model for remaining useful lifetime prediction of lithium-ion batteries},
   journal = {Applied Soft Computing},
   volume  = {124},
@@ -387,17 +351,8 @@
   doi     = {10.1016/j.asoc.2022.108967}
 }
 
-@article{ref_ceemdan_trans,
-  author  = {Cai, Yunhong and Li, Wei and Zahid, Taimoor and Zheng, Chunxian and Zhang, Qi and Xu, Kun},
-  title   = {Early prediction of remaining useful life for lithium-ion batteries based on {CEEMDAN}-transformer-{DNN} hybrid model},
-  journal = {Heliyon},
-  volume  = {9},
-  year    = {2023},
-  doi     = {10.1016/j.heliyon.2023.e17754}
-}
-
 @inproceedings{ref_gru_rnn,
-  author    = {Song, Yongchao and Li, Ling and Peng, Yu and Liu, Datong},
+  author    = {Song, Yuchen and Li, Lyu and Peng, Yu and Liu, Datong},
   title     = {Lithium-ion battery remaining useful life prediction based on {GRU-RNN}},
   booktitle = {2018 12th International Conference on Reliability, Maintainability, and Safety (ICRMS)},
   pages     = {317--322},
@@ -406,42 +361,29 @@
 }
 
 @article{ref_tcn_lstm,
-  author  = {Li, Chuan and Han, Xu and Zhang, Qing and Li, Miao and Rao, Zhonghao and Liao, Wangbin and Yan, Zhuo},
+  author  = {Li, Chaoran and Han, Xianjie and Zhang, Qiang and Li, Menghan and Rao, Zhonghao and Liao, Wei and Liu, Xiaori and Liu, Xinjian and Li, Gang},
   title   = {State-of-health and remaining-useful-life estimations of lithium-ion battery based on temporal convolutional network-long short-term memory},
   journal = {Journal of Energy Storage},
   volume  = {74},
-  pages   = {109413},
+  pages   = {109498},
   year    = {2023},
-  doi     = {10.1016/j.est.2023.109413}
+  doi     = {10.1016/j.est.2023.109498}
 }
 
 % ---------- 2025-2026 reviews added for intro motivation ----------
-
-@article{ref_yang_review,
-  author  = {Yang, Kuo and Wang, Shunli and Zhou, Lei and Fernandez, Carlos and Blaabjerg, Frede},
-  title   = {A critical review of {AI}-based battery remaining useful life prediction for energy storage systems},
-  journal = {Batteries},
-  volume  = {11},
-  number  = {10},
-  pages   = {376},
-  year    = {2025},
-  doi     = {10.3390/batteries11100376}
-}
 
 @inproceedings{ref_pathformer,
   author    = {Chen, Peng and Zhang, Yingying and Cheng, Yunyao and Shu, Yang and Wang, Yihang and Wen, Qingsong and Yang, Bin and Guo, Chenjuan},
   title     = {{PathFormer}: Multi-scale Transformers with Adaptive Pathways for Time Series Forecasting},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2024},
-  note      = {arXiv:2402.05956}
+  year      = {2024}
 }
 
 @inproceedings{ref_moderntcn,
   author    = {Luo, Donghao and Wang, Xue},
   title     = {{ModernTCN}: A Modern Pure Convolution Structure for General Time Series Analysis},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2024},
-  note      = {Spotlight; OpenReview vpJMJerXHU}
+  year      = {2024}
 }
 
 @article{ref_jiang_bms_review,
@@ -583,4 +525,15 @@
   volume    = {35},
   pages     = {16344--16359},
   year      = {2022}
+}
+
+@article{ref_barber_cvplus,
+  author  = {Barber, Rina Foygel and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya and Tibshirani, Ryan J.},
+  title   = {Predictive inference with the jackknife+},
+  journal = {The Annals of Statistics},
+  volume  = {49},
+  number  = {1},
+  pages   = {486--507},
+  year    = {2021},
+  doi     = {10.1214/20-AOS1965}
 }

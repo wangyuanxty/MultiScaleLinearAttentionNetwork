@@ -33,7 +33,7 @@
 % Outer canvas: 183 mm wide x 68.8 mm high
 \draw[zone] (0, 0) rectangle (183, 68.8);
 \node[anchor=north west, font=\fontsize{8.0}{9.2}\selectfont\bfseries, color=cInk] at (2.2, 67.2)
-  {Gated DeltaNet-2 Layer (Fixed-State Recurrent Update \& Readout)};
+  {Gated DeltaNet-2 Layer (Base $d{=}64$; halved for Edge $d{=}32$)};
 
 \node[blk, fill=cPanelBg, draw=cInk!75, minimum width=9.5mm, minimum height=14mm] (xt) at (7.0, 33.5)
   {$\mathbf{x}_t$\\[-1pt]\fontsize{5.2}{6.0}\selectfont $d{=}64$};
@@ -105,8 +105,8 @@
 % ------------------------------------------------------------
 \draw[draw=cTeal, fill=cTealBg!35, densely dashed, line width=0.8pt, rounded corners=3pt]
   (73.5, 7.8) rectangle (139.0, 61.8);
-\node[anchor=north west, font=\fontsize{5.6}{6.5}\selectfont\bfseries, text=cTeal] at (74.6, 60.5)
-  {Fixed-Size State ($\mathbf{S}_t \in \mathbb{R}^{4\times 16\times 32} = 8$\,KB fp32 / $4$\,KB int16)};
+\node[anchor=north west, font=\fontsize{5.2}{6.1}\selectfont\bfseries, text=cTeal] at (74.3, 60.5)
+  {Shared fp32 State (8\,KB Base / 2\,KB Edge, $O(1)$)};
 
 % Prev state S_{t-1}: y in [29.5, 37.5]
 \node[blk, draw=cTeal, fill=cTealBg!85, minimum width=9.8mm, minimum height=8.0mm] (sprev) at (80.5, 33.5)

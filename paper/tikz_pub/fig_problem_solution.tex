@@ -71,21 +71,21 @@
 
 \draw[fill=cTerraBg!55, draw=cTerra!50, line width=0.50pt, rounded corners=2pt] (2.4, 31.0) rectangle (43.1, 38.2);
 \node[anchor=west, font=\fontsize{7.0}{8.0}\selectfont\bfseries, text=cTerra] at (3.6, 34.6) {LFP};
-\node[anchor=east, font=\fontsize{6.6}{7.6}\selectfont, text=cInk] at (41.9, 34.6) {GOTION (27\,Ah), MIT};
+\node[anchor=east, font=\fontsize{6.2}{7.2}\selectfont, text=cInk] at (41.9, 34.6) {GOTION (27\,Ah), MIT (124)};
 
 % Upstream BMS capacity box (clean, enlarged, no parenthetical clutter)
 \draw[-{Stealth[length=1.5mm,width=1.05mm]}, line width=0.70pt, color=cSlate] (22.75, 30.6) -- (22.75, 25.8);
 \draw[fill=cPanelBg, draw=cSlate!70, densely dashed, line width=0.55pt, rounded corners=2.2pt]
   (2.4, 17.2) rectangle (43.1, 25.4);
-\node[font=\fontsize{6.8}{7.8}\selectfont\bfseries, text=cInk, align=center] at (22.75, 21.3)
-  {Upstream BMS $(V,I,T)\!\to\!c_t$};
+\node[font=\fontsize{6.5}{7.6}\selectfont\bfseries, text=cInk, align=center] at (22.75, 21.3)
+  {Upstream BMS $(V,I,T)\!\to\!c_t$ / 5-Ch};
 
 % Sliding window box
 \draw[-{Stealth[length=1.5mm,width=1.05mm]}, line width=0.70pt, color=cTeal] (22.75, 16.8) -- (22.75, 12.6);
 \draw[fill=cTealBg!55, draw=cTeal!70, line width=0.60pt, rounded corners=2.2pt]
   (2.4, 2.8) rectangle (43.1, 12.2);
-\node[font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=cInk, align=center] at (22.75, 7.5)
-  {Sliding Window $\mathbf{X}_t$\\[-0.2pt]\fontsize{6.4}{7.4}\selectfont $[c_{t-W+1},\dots,c_t]$ ($W{=}30/64$)};
+\node[font=\fontsize{6.6}{7.8}\selectfont\bfseries, text=cInk, align=center] at (22.75, 7.5)
+  {Sliding Window $\mathbf{X}_t$\\[-0.2pt]\fontsize{5.9}{6.8}\selectfont $W{\times}C_{\mathrm{in}}$ (1-ch cap.\ / 5-ch BMS)};
 
 % Arrow 1 -> 2
 \draw[flow] (46.0, 39.5) -- (49.3, 39.5);
@@ -120,14 +120,14 @@
 % Model summary bar cleanly below photo
 \draw[fill=cPanelBg, draw=cBorder, line width=0.50pt, rounded corners=2.2pt]
   (52.8, 12.2) rectangle (130.5, 19.8);
-\node[font=\fontsize{6.8}{7.8}\selectfont\bfseries, text=cInk, align=center] at (91.65, 16.0)
-  {Multi-Scale GDN-2 Backbone ($P{=}2/4/8$) · Stage Query};
+\node[font=\fontsize{6.1}{7.1}\selectfont\bfseries, text=cInk, align=center] at (91.65, 16.0)
+  {Unified GDN-2-Edge ($d{=}32, L{=}2$, 124.5K p) · Shared fp32 State};
 
-% 4 uniform enlarged hardware verification pills
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {90\,KB SRAM\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 56.1\,KB CCM peak};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {489\,KB flash\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 478\,KB active W8};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {1.08\,s / inf.\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont 181.9M cyc.\ FPU};
-\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {3--903 ULPs\\[-0.5pt]\fontsize{5.6}{6.2}\selectfont\normalfont soft / FPU vs.\ C99};
+% 4 uniform enlarged hardware verification pills — ALL 100% REAL ON-CHIP STM32F407ZGT6 v3!
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (62.0, 6.2) {150.6\,KB flash\\[-0.5pt]\fontsize{5.2}{5.8}\selectfont\normalfont Edge v3 (487 Base)};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (81.8, 6.2) {18.0\,KB CCM\\[-0.5pt]\fontsize{5.2}{5.8}\selectfont\normalfont 2.0\,KB fp32 state};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (101.5, 6.2) {0.311\,s / inf.\\[-0.5pt]\fontsize{5.2}{5.8}\selectfont\normalfont 52.2M cyc.\ FPU};
+\node[pill, minimum width=18.2mm, minimum height=7.2mm] at (121.3, 6.2) {54 ULPs (FPU)\\[-0.5pt]\fontsize{5.2}{5.8}\selectfont\normalfont $-$0.02\% vs.\ fp32};
 
 % Arrow 2 -> 3
 \draw[flow] (134.0, 39.5) -- (137.3, 39.5);
@@ -139,20 +139,20 @@
 \draw[stage] (137.8, 0) rectangle (183.0, 79);
 \StageHeader{137.8}{45.2}{3}{Outputs \& Policy}
 
-% Card 1: One-Step SOH (deployed STM32 backbone)
+% Card 1: One-Step SOH (residual r_pred)
 \draw[subcard, fill=cTealBg!50, draw=cTeal!65] (140.2, 48.2) rectangle (180.6, 67.6);
-\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cTeal, align=center] at (160.4, 57.9)
-  {1.\; One-Step SOH\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (STM32 backbone)};
+\node[font=\fontsize{7.5}{9.2}\selectfont\bfseries, text=cTeal, align=center] at (160.4, 57.9)
+  {1.\; One-Step SOH\\[-0.8pt]\fontsize{6.0}{7.0}\selectfont\normalfont (residual $r_{\text{pred}}$)};
 
-% Card 2: 95% CQR (PyTorch UQ ext.)
+% Card 2: Dual-ODE RUL
 \draw[subcard, fill=cSteelBg!50, draw=cSteel!65] (140.2, 25.5) rectangle (180.6, 44.9);
-\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cSteel, align=center] at (160.4, 35.2)
-  {2.\; 95\% CQR\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (PyTorch UQ ext.)};
+\node[font=\fontsize{7.5}{9.2}\selectfont\bfseries, text=cSteel, align=center] at (160.4, 35.2)
+  {2.\; Dual-ODE RUL\\[-0.8pt]\fontsize{5.8}{6.8}\selectfont\normalfont (SEI $\sqrt{t}$ + Knee, bisect)};
 
-% Card 3: Long-Horizon Rollout (PyTorch L_t ext.)
+% Card 3: Conformal Risk
 \draw[subcard, fill=cOchreBg!50, draw=cOchre!75] (140.2, 2.8) rectangle (180.6, 22.2);
-\node[font=\fontsize{7.8}{9.6}\selectfont\bfseries, text=cOchre!85!black, align=center] at (160.4, 12.5)
-  {3.\; Long-Horizon\\[-1pt]\fontsize{6.2}{7.2}\selectfont\normalfont (PyTorch $L_t$ ext.)};
+\node[font=\fontsize{7.5}{9.2}\selectfont\bfseries, text=cOchre!85!black, align=center] at (160.4, 12.5)
+  {3.\; Conformal Risk\\[-0.8pt]\fontsize{5.7}{6.7}\selectfont\normalfont (SCP/CQR, 6.5--8.5$\times$$\downarrow$)};
 
 \end{tikzpicture}
 \end{document}

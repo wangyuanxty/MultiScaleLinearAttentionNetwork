@@ -1,0 +1,77 @@
+{
+  "exp_a_table7": {
+    "wilcoxon_15_rows_descriptive": {
+      "DualODE-Global": {
+        "mae_wilcoxon_p": 0.803955078125,
+        "mae_wins_out_of_15": 8,
+        "ae_wilcoxon_p": 0.5614013671875,
+        "ae_wins_out_of_15": 9
+      },
+      "PosODE-Global": {
+        "mae_wilcoxon_p": 0.7197265625,
+        "mae_wins_out_of_15": 7,
+        "ae_wilcoxon_p": 0.803955078125,
+        "ae_wins_out_of_15": 7
+      },
+      "PF+DualODE": {
+        "mae_wilcoxon_p": 0.890380859375,
+        "mae_wins_out_of_15": 8,
+        "ae_wilcoxon_p": 0.638671875,
+        "ae_wins_out_of_15": 8
+      },
+      "MLP4": {
+        "mae_wilcoxon_p": 0.33026123046875,
+        "mae_wins_out_of_15": 9,
+        "ae_wilcoxon_p": 0.03533935546875,
+        "ae_wins_out_of_15": 11
+      }
+    },
+    "max_kh_gdn_test_trajectories": 1.4432,
+    "max_kh_global_test_trajectories": 1.5787,
+    "clip_threshold": 15.0,
+    "per_dataset_max_kh_gdn": {
+      "calce": 1.4432,
+      "tju": 0.0208,
+      "nasa": 0.1073,
+      "panasonic": 0.1466,
+      "gotion": 0.326
+    }
+  },
+  "panasonic_table5": {
+    "per_sp": {
+      "300": {
+        "main_mean": 0.003682960840628109,
+        "noex_mean": 0.003986256307855524,
+        "pct_change": -7.608529000750022,
+        "wilcoxon_p": 0.013671875,
+        "wins": 8,
+        "n": 10
+      },
+      "400": {
+        "main_mean": 0.003646602398631518,
+        "noex_mean": 0.0038342472765661322,
+        "pct_change": -4.893916964652964,
+        "wilcoxon_p": 0.037109375,
+        "wins": 9,
+        "n": 10
+      },
+      "500": {
+        "main_mean": 0.003987105943821077,
+        "noex_mean": 0.004180343530297822,
+        "pct_change": -4.622528868171216,
+        "wilcoxon_p": 0.322265625,
+        "wins": 7,
+        "n": 10
+      }
+    },
+    "n_paired_sp_seed": 30,
+    "wins_sp_seed": 24,
+    "sign_test_sp_seed_p": 0.0014309063553810122,
+    "n_seeds": 10,
+    "wins_seed_avg": 8,
+    "sign_test_seed_avg_p": 0.109375,
+    "wilcoxon_seed_avg_p": 0.048828125,
+    "mean_pct_change_seed_avg": -5.701080307902639,
+    "note": "Primary independent-unit test is 10-seed aggregated Wilcoxon; 30 (SP, seed) runs share the same test cell."
+  }
+}
