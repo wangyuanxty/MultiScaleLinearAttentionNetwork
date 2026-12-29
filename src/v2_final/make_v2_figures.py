@@ -3,7 +3,7 @@
 Outputs (direct vector PDFs in paper/ + 300 DPI previews in src/pub_figures/cache/previews/):
   1. paper/fig_rollout.pdf           — 2x2 zero-shot Dual-Mechanism ODE trajectories (CALCE, TJU, PANASONIC, GOTION)
   2. paper/fig_mit124_dual_track.pdf — 1x3 official MIT-124 dual-track Nested SCP + fleet maintenance utility
-  3. paper/fig_dep_memctx.pdf        — Split-SRAM memory scaling (v3 single-buffer fp32 state vs PatchFormer & naive attn.)
+  3. paper/fig_dep_memctx.pdf        — Split-SRAM memory scaling (single-buffer fp32 state vs PatchFormer & naive attn.)
 """
 from __future__ import annotations
 
@@ -162,18 +162,18 @@ def make_fig_mit124() -> None:
 
     order = [
         # Track C1 (Raw 5-ch BMS stream)
-        ("gdn_ultralite_seq_ode", "GDN-UltraLite\n(17K p)", "C1", TEAL),
+        ("gdn_ultralite_seq_ode", "GDN-2-UltraLite\n(17K p)", "C1", TEAL),
         ("mlp_raw5_ode", "MLP-Raw5\n(0.5K p)", "C1", STEEL),
         ("patchformer_seq_ode", "PatchFormer\n(97K p)", "C1", TERRACOTTA),
         ("patchtst_seq_ode", "PatchTST\n(5.4K p)", "C1", SLATE),
         # Track C2 (16 hand-crafted Severson features)
         ("severson_ridge", "Severson Ridge\n(17 p)", "C2", "#475569"),
         ("mlp_fpre_ode", "MLP-F16\n(0.6K p)", "C2", OCHRE),
-        ("gdn_ultralite_fpre_ode", "GDN+F16\n(17K p)", "C2", "#0D9488"),
+        ("gdn_ultralite_fpre_ode", "GDN-2-UL+F16\n(17K p)", "C2", "#0D9488"),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE_W, 2.75), gridspec_kw={"width_ratios": [1.22, 1.05, 0.98]})
-    fig.subplots_adjust(left=0.105, right=0.985, top=0.815, bottom=0.285, wspace=0.31)
+    fig.subplots_adjust(left=0.118, right=0.985, top=0.815, bottom=0.285, wspace=0.31)
 
     # Panel (a): Nested 5-Fold RUL Error (mean bar + median diamond)
     ax = axes[0]
@@ -207,13 +207,13 @@ def make_fig_mit124() -> None:
     ax.axhline(95.0, color=CRIMSON, lw=0.65, ls="--", zorder=1)
 
     short_legend = [
-        ("gdn_ultralite_seq_ode", "GDN-UL", TEAL),
+        ("gdn_ultralite_seq_ode", "GDN-2-UL", TEAL),
         ("mlp_raw5_ode", "MLP-Raw5", STEEL),
         ("patchformer_seq_ode", "PatchFormer", TERRACOTTA),
         ("patchtst_seq_ode", "PatchTST", SLATE),
         ("severson_ridge", "Ridge", "#475569"),
         ("mlp_fpre_ode", "MLP-F16", OCHRE),
-        ("gdn_ultralite_fpre_ode", "GDN+F16", "#0D9488"),
+        ("gdn_ultralite_fpre_ode", "GDN-2-UL+F16", "#0D9488"),
     ]
     for key, _lbl, trk, col in order:
         nc = arms[key]["nested_cv5_scp"]
@@ -224,7 +224,7 @@ def make_fig_mit124() -> None:
         ax.scatter([w95], [c95], s=26, fc=col, ec="white", lw=0.45, marker="s", zorder=5)
 
     # Unambiguous non-overlapping callouts for the three headline anchors only
-    ax.annotate("GDN-UL", xy=(959, 96.77), xytext=(1010, 97.95),
+    ax.annotate("GDN-2-UL", xy=(959, 96.77), xytext=(1010, 97.95),
                 fontsize=4.9, fontweight="bold", color=TEAL, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", lw=0.5, color=TEAL, shrinkA=1, shrinkB=2.5))
     ax.annotate("PatchFormer", xy=(1554, 96.45), xytext=(1554, 97.55),
@@ -256,9 +256,9 @@ def make_fig_mit124() -> None:
     y_95 = [gdn_u[str(int(r))]["scp95_lo"] for r in ratios]
     y_rd = [rdg_u[str(int(r))]["scp95_lo"] for r in ratios]
 
-    ax.plot(ratios, y_pt, "o-", color=TERRACOTTA, lw=1.35, ms=3.8, label="GDN-UL point RUL", zorder=4)
-    ax.plot(ratios, y_90, "^-", color=OCHRE, lw=1.20, ms=3.6, label="GDN-UL SCP 90%", zorder=4)
-    ax.plot(ratios, y_95, "s-", color=TEAL, lw=1.40, ms=3.8, label="GDN-UL SCP 95%", zorder=5)
+    ax.plot(ratios, y_pt, "o-", color=TERRACOTTA, lw=1.35, ms=3.8, label="GDN-2-UL point RUL", zorder=4)
+    ax.plot(ratios, y_90, "^-", color=OCHRE, lw=1.20, ms=3.6, label="GDN-2-UL SCP 90%", zorder=4)
+    ax.plot(ratios, y_95, "s-", color=TEAL, lw=1.40, ms=3.8, label="GDN-2-UL SCP 95%", zorder=5)
     ax.plot(ratios, y_rd, "d--", color=SLATE, lw=1.05, ms=3.2, label="Ridge SCP 95% (C2)", zorder=3)
 
     ax.annotate(
@@ -303,7 +303,7 @@ def make_fig_deploy() -> None:
     tokens = np.array([32, 64, 128, 256, 512, 1024], dtype=float)
     L_tail = np.geomspace(14.0, 32.0, 40)
     attn_kb = ATTN_H * tokens ** 2 * 4.0 / 1024.0
-    # Streaming v3 CCM pool = single shared fp32 state + 4 * L * d * 4 B
+    # Streaming CCM pool = single shared fp32 state + 4 * L * d * 4 B
     base_ccm_fn = lambda L: STATE_BASE_KB + L * 64.0 * 16.0 / 1024.0
     edge_ccm_fn = lambda L: STATE_EDGE_KB + L * 32.0 * 16.0 / 1024.0
 
@@ -314,7 +314,7 @@ def make_fig_deploy() -> None:
     ax.plot(L_tail, ATTN_H * L_tail ** 2 * 4.0 / 1024.0, color=TERRACOTTA, lw=1.25, zorder=2)
     ax.plot(tokens, attn_kb, "o-", color=TERRACOTTA, lw=1.25, ms=3.2, zorder=4)
 
-    # Streaming v3 CCM heap (single shared fp32 state + 4*L*d*4 B)
+    # Streaming CCM heap (single shared fp32 state + 4*L*d*4 B)
     ax.plot(L_tail, base_ccm_fn(L_tail), color=STEEL, lw=1.20, zorder=2)
     ax.plot(tokens, base_ccm_fn(tokens), "s-", color=STEEL, lw=1.20, ms=3.0, zorder=4)
     ax.plot(L_tail, edge_ccm_fn(L_tail), color=TEAL, lw=1.30, zorder=2)
@@ -390,8 +390,8 @@ def make_fig_deploy() -> None:
 
     handles = [
         Line2D([0], [0], color=TERRACOTTA, lw=1.25, marker="o", ms=3.0, label="Softmax attn. ($H{=}4$, $4HL^2$)"),
-        Line2D([0], [0], color=STEEL, lw=1.20, marker="s", ms=2.9, label="Base v3 CCM ($8{+}L$ KB)"),
-        Line2D([0], [0], color=TEAL, lw=1.30, marker="^", ms=3.1, label="Edge v3 CCM ($2{+}0.5L$ KB)"),
+        Line2D([0], [0], color=STEEL, lw=1.20, marker="s", ms=2.9, label="Base CCM ($8{+}L$ KB)"),
+        Line2D([0], [0], color=TEAL, lw=1.30, marker="^", ms=3.1, label="Edge CCM ($2{+}0.5L$ KB)"),
         Line2D([0], [0], color=STEEL, lw=1.05, ls="--", label="Base state: 8 KB ($O(1)$)"),
         Line2D([0], [0], color=TEAL, lw=1.20, ls=":", label="Edge state: 2 KB ($O(1)$)"),
         Line2D([0], [0], marker="D", color="none", mfc="#F5F3FF", mec="#7E22CE", mew=1.0, ms=3.8, label="PF(16) tensor ($H{=}8$, 32 KB)"),
