@@ -187,8 +187,8 @@ def make_fig_mit124() -> None:
         ax.text(mean_ae + 4.5, yp, f"{mean_ae:.0f}", va="center", ha="left", fontsize=5.6, color=INK, fontweight="bold")
 
     ax.axhline(2.55, color=SLATE, lw=0.75, ls="--", zorder=2)
-    ax.text(298, 6.72, "Track C1: Raw 5-ch", ha="right", va="bottom", fontsize=5.4, fontweight="bold", color=TEAL)
-    ax.text(298, 2.40, "Track C2: 16 Severson", ha="right", va="top", fontsize=5.4, fontweight="bold", color=SLATE)
+    ax.text(298, 6.72, "Track 1: Raw 5-ch", ha="right", va="bottom", fontsize=5.4, fontweight="bold", color=TEAL)
+    ax.text(298, 2.40, "Track 2: 16 Severson", ha="right", va="top", fontsize=5.4, fontweight="bold", color=SLATE)
     ax.set_yticks(y_pos)
     ax.set_yticklabels([o[1] for o in order], fontsize=5.6)
     ax.set_xlim(0, 305)
@@ -259,7 +259,7 @@ def make_fig_mit124() -> None:
     ax.plot(ratios, y_pt, "o-", color=TERRACOTTA, lw=1.35, ms=3.8, label="GDN-2-UL point RUL", zorder=4)
     ax.plot(ratios, y_90, "^-", color=OCHRE, lw=1.20, ms=3.6, label="GDN-2-UL SCP 90%", zorder=4)
     ax.plot(ratios, y_95, "s-", color=TEAL, lw=1.40, ms=3.8, label="GDN-2-UL SCP 95%", zorder=5)
-    ax.plot(ratios, y_rd, "d--", color=SLATE, lw=1.05, ms=3.2, label="Ridge SCP 95% (C2)", zorder=3)
+    ax.plot(ratios, y_rd, "d--", color=SLATE, lw=1.05, ms=3.2, label="Ridge SCP 95% (T2)", zorder=3)
 
     ax.annotate(
         f"{y_pt[-1]/y_95[-1]:.1f}× lower\n({y_pt[-1]:.2f} → {y_95[-1]:.2f})",
